@@ -12,7 +12,7 @@
     <form method="POST" action="{{ route('perfil.cuenta.update') }}" class="sig-panel p-5 sm:p-6 space-y-5" x-data="{ enviando: false }" @submit="enviando = true">
         @csrf
         @method('PUT')
-        <h2 class="text-base font-bold text-slate-900">Datos personales</h2>
+        <h2 class="!mt-0 text-base font-bold text-slate-900">Datos personales</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             @foreach ([['nombre', 'Nombre completo', 100, 'name'], ['area', 'Área', 80, 'organization-title']] as [$campo, $rotulo, $maximo, $auto])
                 <div>
