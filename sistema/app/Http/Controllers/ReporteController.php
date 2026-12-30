@@ -110,6 +110,9 @@ class ReporteController extends Controller
             'por_objetivo' => in_array('objetivos', $secciones, true) ? $this->resumenPorObjetivo($proyectos) : collect(),
             'vencidos' => in_array('vencidos', $secciones, true) ? $this->hitosVencidos($proyectos) : collect(),
             'riesgos' => in_array('riesgos', $secciones, true) ? $this->riesgosAbiertos($proyectos) : collect(),
+            'por_estado' => $this->porEstado($proyectos),
+            'lectura' => $this->lectura($datos['resumen'], $proyectos),
+            'filtros_texto' => $this->filtrosEnTexto($filtros),
             'datos' => $datos,
             'filtros' => $filtros,
             'origen' => $origen,
@@ -119,6 +122,54 @@ class ReporteController extends Controller
             'fecha_emision' => Carbon::now('America/Lima')->format('Y-m-d H:i:s'),
             'usuario_emisor' => Auth::user()->nombre . ' (' . Auth::user()->perfil . ')',
         ];
+    }
+
+    /** Proyectos agrupados por estado: primero lo que está en marcha. */
+    private function porEstado(Collection $proyectos): Collection
+    {
+        return collect(['En curso', 'Pendiente', 'Cerrado'])
+            ->mapWithKeys(fn ($e) => [$e => $proyectos->where('estado', $e)->sortBy('codigo_pgd')->values()])
+            ->filter->isNotEmpty();
+    }
+
+    /** Filtros aplicados, con nombres legibles, para que el documento diga qué abarca. */
+    private function filtrosEnTexto(array $filtros): array
+    {
+        return array_values(array_filter([
+            $filtros['estado'] ? "estado: {$filtros['estado']}" : null,
+            $filtros['id_objetivo'] ? 'objetivo: '.ObjetivoGd::whereKey($filtros['id_objetivo'])->value('codigo') : null,
+            $filtros['id_responsable'] ? 'responsable: '.Responsable::whereKey($filtros['id_responsable'])->value('nombre') : null,
+            $filtros['q'] ? "contienen «{$filtros['q']}»" : null,
+        ]));
+    }
+
+    /** Frases que explican los indicadores con los mismos datos del reporte. */
+    private function lectura(array $resumen, Collection $proyectos): array
+    {
+        $frases = [];
+        $hitos = $resumen['avance_hitos'];
+        if ($hitos['denominador'] > 0) {
+            $frases[] = "Se concluyeron {$hitos['numerador']} de {$hitos['denominador']} hitos de línea base ({$hitos['valor_formateado']}).";
+        }
+        $retrasados = $proyectos->filter(fn ($p) => $p['hitos']['con_retraso'])->pluck('codigo_pgd')->sort()->values();
+        if ($retrasados->isNotEmpty()) {
+            $frases[] = ($retrasados->count() === 1 ? 'Tiene hitos vencidos el proyecto ' : 'Tienen hitos vencidos los proyectos ').$retrasados->join(', ', ' y ').'.';
+        } elseif ($resumen['proyectos_retraso']['denominador'] > 0) {
+            $frases[] = 'Ningún proyecto activo tiene hitos vencidos.';
+        }
+        $d = $resumen['desviacion_presupuestal'];
+        if ($d['presupuesto_planificado'] > 0) {
+            $diferencia = $d['gasto_acumulado'] - $d['presupuesto_planificado'];
+            $frases[] = abs($diferencia) < 0.005
+                ? 'El gasto acumulado es igual al planificado.'
+                : 'El gasto acumulado es S/ '.number_format(abs($diferencia), 2).($diferencia < 0 ? ' menor' : ' mayor').' que el planificado.';
+        }
+        $sinRegistro = $proyectos->filter(fn ($p) => !$p['hitos']['evaluable'] && !$p['financiero']['tiene_corte'])->count();
+        if ($sinRegistro > 0) {
+            $frases[] = $sinRegistro === 1 ? 'Un proyecto no tiene hitos ni cortes en esta fecha.' : "{$sinRegistro} proyectos no tienen hitos ni cortes en esta fecha.";
+        }
+
+        return $frases;
     }
 
     private function resumenPorObjetivo(Collection $proyectos): Collection

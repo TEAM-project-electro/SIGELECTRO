@@ -90,7 +90,7 @@ El perfil de Consulta tiene acceso de solo lectura orientado a la supervisión e
 
 3. **Exportación de Reportes (`/reportes`):**
    - Antes de generar se eligen los proyectos, el contenido (indicadores, objetivos, detalle, hitos vencidos, riesgos), el título, las observaciones y el formato.
-   - **Vista Imprimible / Guardar PDF (`/reportes/imprimir`):** Formato optimizado para A4 apaisado con resumen gerencial, estado de cartera y firma de conformidad.
+   - **Vista Imprimible / Guardar PDF (`/reportes/imprimir`):** Documento A4 en blanco y negro, horizontal o vertical, con ficha de datos, indicadores, cartera por estado, tablas numeradas con totales y número de página. El título, el contenido y las observaciones se eligen antes de generarlo.
    - **Descarga CSV (`/reportes/csv`):** Archivo delimitado por comas con codificación UTF-8 y marca BOM para compatibilidad directa con Microsoft Excel en español.
 
 ---
