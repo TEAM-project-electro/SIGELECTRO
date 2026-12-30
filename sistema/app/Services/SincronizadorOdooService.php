@@ -182,8 +182,10 @@ class SincronizadorOdooService
         if (! $this->odoo->tieneCampo('purchase.order.line', 'move_ids')) {
             return null;
         }
+        // Odoo 16 guarda lo recibido en quantity_done; desde Odoo 17 el campo se llama quantity.
+        $recibido = $this->odoo->tieneCampo('stock.move', 'quantity_done') ? 'quantity_done' : 'quantity';
         $movimientos = $this->odoo->leer('stock.move', [['purchase_line_id', 'in', $lineas], ['state', '!=', 'cancel'], ['picking_id', '!=', false]],
-            ['purchase_line_id', 'picking_id', 'product_uom_qty', 'quantity_done', 'state']);
+            ['purchase_line_id', 'picking_id', 'product_uom_qty', $recibido, 'state']);
         $documentos = collect($movimientos === [] ? [] : $this->odoo->leer('stock.picking',
             [['id', 'in', array_values(array_unique(array_map(fn ($m) => $m['picking_id'][0], $movimientos)))]],
             ['name', 'scheduled_date', 'date_done', 'backorder_id', 'picking_type_code']))->keyBy('id');
@@ -200,7 +202,7 @@ class SincronizadorOdooService
                 'tipo' => $documento['picking_type_code'] === 'outgoing' ? 'Devolución' : 'Recepción',
                 'hecha' => $hecha,
                 // En texto y con dos decimales, para que al releerlo de la base compare igual.
-                'cantidad' => number_format((float) $m[$hecha ? 'quantity_done' : 'product_uom_qty'], 2, '.', ''),
+                'cantidad' => number_format((float) $m[$hecha ? $recibido : 'product_uom_qty'], 2, '.', ''),
                 'fecha' => $this->fecha($hecha ? $documento['date_done'] : $documento['scheduled_date']),
                 'viene_de' => $documento['backorder_id'] ? (string) $documento['backorder_id'][1] : null,
             ];

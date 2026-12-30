@@ -126,7 +126,7 @@ class ClienteOdoo
         $protocolo = strtolower($partes['scheme'] ?? '');
         $servidor = trim(strtolower($partes['host'] ?? ''), '[]');
         if ($servidor === '' || ! in_array($protocolo, ['http', 'https'], true)) {
-            throw new OdooException('La dirección ODOO_URL no es válida. Ejemplo: http://localhost:8069');
+            throw new OdooException('La dirección ODOO_URL no es válida. Ejemplo: http://localhost:8070');
         }
         $esIp = filter_var($servidor, FILTER_VALIDATE_IP) !== false;
         $esLocal = $esIp
