@@ -26,7 +26,7 @@ class RagGemini
                 ->post(config('rag.gemini.url').'/'.config('rag.gemini.modelo').':generateContent', [
                     'systemInstruction' => ['parts' => [['text' => $instruccionSistema]]],
                     'contents' => [['role' => 'user', 'parts' => [['text' => $contenidoUsuario]]]],
-                    'generationConfig' => ['temperature' => 0.1, 'maxOutputTokens' => 800],
+                    'generationConfig' => ['temperature' => 0.1, 'maxOutputTokens' => 2048],
                 ]);
             if (!$respuesta->successful()) {
                 return null;
