@@ -28,6 +28,21 @@ class CuentaYMarcoTest extends TestCase
         }
     }
 
+    public function test_todos_los_modulos_muestran_autores_escuela_y_fecha_de_actualizacion(): void
+    {
+        $ver = function (string $ruta): void {
+            $respuesta = $this->get($ruta)->assertOk()->assertSee(config('autoria.escuela'))->assertSee('Última actualización');
+            foreach (config('autoria.autores') as $autor) {
+                $respuesta->assertSee($autor);
+            }
+        };
+        $ver('/login');
+        $this->actingAs($this->usuario('msalas'));
+        foreach (['tablero', 'proyectos', 'objetivos', 'alertas', 'priorizacion', 'riesgos', 'reportes', 'asistente', 'usuarios', 'auditoria', 'perfil'] as $modulo) {
+            $ver('/'.$modulo);
+        }
+    }
+
     public function test_las_paginas_de_la_cuenta_exigen_sesion(): void
     {
         $this->get('/perfil')->assertRedirect('/login');

@@ -118,9 +118,9 @@
             @yield('content')
         </main>
 
-        <footer class="no-print px-4 sm:px-6 lg:px-8 py-3.5 text-xs text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-1 border-t border-slate-200/80 bg-white/60">
-            <span>Seguimiento del Plan de Gobierno Digital 2023–2026</span>
-            <span translate="no" class="font-medium">SIGELECTRO</span>
+        <footer class="no-print px-4 sm:px-6 lg:px-8 py-3.5 max-lg:pr-24 lg:pr-28 text-xs text-slate-600 space-y-1 border-t border-slate-200/80 bg-white/60">
+            @include('layouts.partials.autoria')
+            <p><span translate="no" class="font-medium">SIGELECTRO</span>, Plan de Gobierno Digital 2023–2026</p>
         </footer>
     </div>
 </div>

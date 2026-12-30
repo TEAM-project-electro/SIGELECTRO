@@ -15,7 +15,9 @@
             <div class="my-auto py-8 w-full" x-data="{ enviando: false }">
                 @yield('formulario')
             </div>
-            <p class="text-xs text-slate-600 text-center">Electrocentro S. A., {{ now()->year }}</p>
+            <div class="text-xs text-slate-600 text-center space-y-1">
+                @include('layouts.partials.autoria')
+            </div>
         </div>
         @include('auth.partials.carrusel')
     </div>
