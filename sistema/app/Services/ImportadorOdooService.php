@@ -7,6 +7,8 @@ use Illuminate\Validation\ValidationException;
 
 class ImportadorOdooService
 {
+    public const SIN_PROYECTO = 'Proyecto no identificado o inexistente en la cartera PGD.';
+
     private const ALIAS_COLUMNAS = [
         'id_externo_linea' => ['id', 'id externo', 'external id', 'id_externo', 'id_externo_linea'],
         'orden_compra' => ['order_id', 'referencia de pedido', 'orden', 'orden de compra', 'order reference', 'orden_compra', 'order_id/name'],
@@ -59,8 +61,8 @@ class ImportadorOdooService
 
         $existentesPorExterno = DB::connection('lector')
             ->table('abastecimiento_compra')
-            ->pluck('id_abastecimiento', 'id_externo_linea')
-            ->all();
+            ->get(['id_externo_linea', 'orden_compra'])
+            ->keyBy(fn ($c) => self::claveLinea($c->id_externo_linea, $c->orden_compra));
 
         $filas = [];
         $idsVistos = [];
@@ -80,6 +82,10 @@ class ImportadorOdooService
                 $idsVistos[] = $fila['id_externo_linea'];
             }
 
+            // Una línea ya traída por la API conserva su identificador: el CSV la actualiza y no la duplica.
+            $existente = $existentesPorExterno[self::claveLinea($fila['id_externo_linea'], $fila['orden_compra'])] ?? null;
+            $fila['id_externo_linea'] = $existente->id_externo_linea ?? $fila['id_externo_linea'];
+
             $proyecto = $fila['codigo_pgd'] !== null ? ($proyectosPorCodigo[$fila['codigo_pgd']] ?? null) : null;
             $comprada = is_numeric($fila['cantidad_comprada']) ? round((float) $fila['cantidad_comprada'], 2) : 0.0;
             $recibida = is_numeric($fila['cantidad_recibida']) ? round((float) $fila['cantidad_recibida'], 2) : 0.0;
@@ -88,7 +94,7 @@ class ImportadorOdooService
             if (!empty($errores)) {
                 $hayErrores = true;
                 $estadoValidacion = 'error';
-            } elseif (isset($existentesPorExterno[$fila['id_externo_linea']])) {
+            } elseif ($existente !== null) {
                 $estadoValidacion = 'actualizacion';
             } else {
                 $estadoValidacion = 'nueva';
@@ -150,11 +156,30 @@ class ImportadorOdooService
             ]);
         }
 
-        return DatabaseTransactionService::run($idResponsable, function ($db) use ($resultado, $idResponsable, $archivoOrigen) {
+        return $this->guardar($resultado['filas'], $idResponsable, $archivoOrigen, 'Importación CSV de compras y recepciones Odoo');
+    }
+
+    /** Odoo nombra la misma línea de dos formas: «purchase.order.line,7» por la API y «__export__.purchase_order_line_7_ab12» al exportar. */
+    public static function claveLinea(string $idExterno, string $orden): string
+    {
+        return preg_match('/^(?:purchase\.order\.line,|__export__\.purchase_order_line_)(\d+)(?:_|$)/', $idExterno, $m)
+            ? "linea-{$m[1]}|{$orden}"
+            : $idExterno;
+    }
+
+    /**
+     * Guarda líneas ya validadas en una sola transacción, sin duplicar por identificador externo.
+     *
+     * @param array<int, array<string, mixed>> $filas
+     * @return array{insertadas: int, actualizadas: int, total: int}
+     */
+    public function guardar(array $filas, int $idResponsable, ?string $archivoOrigen, string $motivo): array
+    {
+        return DatabaseTransactionService::run($idResponsable, function ($db) use ($filas, $idResponsable, $archivoOrigen) {
             $insertadas = 0;
             $actualizadas = 0;
 
-            foreach ($resultado['filas'] as $fila) {
+            foreach ($filas as $fila) {
                 $existente = $db->table('abastecimiento_compra')
                     ->where('id_externo_linea', $fila['id_externo_linea'])
                     ->lockForUpdate()
@@ -193,7 +218,7 @@ class ImportadorOdooService
                 'actualizadas' => $actualizadas,
                 'total' => $insertadas + $actualizadas,
             ];
-        }, 'Importación CSV de compras y recepciones Odoo');
+        }, $motivo);
     }
 
     private function detectarDelimitador(string $encabezado): string
@@ -273,7 +298,7 @@ class ImportadorOdooService
         return $limpio;
     }
 
-    private function extraerCodigoProyecto(string $texto): ?string
+    public function extraerCodigoProyecto(string $texto): ?string
     {
         if (preg_match('/PROYGD-(\d{1,5})/i', $texto, $m)) {
             return str_pad($m[1], 3, '0', STR_PAD_LEFT);
@@ -290,7 +315,7 @@ class ImportadorOdooService
      * @param array<int, string> $idsVistos
      * @return array<int, string>
      */
-    private function validarFila(array $fila, $proyectosPorCodigo, array $idsVistos): array
+    public function validarFila(array $fila, $proyectosPorCodigo, array $idsVistos): array
     {
         $errores = [];
 
@@ -305,7 +330,7 @@ class ImportadorOdooService
         }
 
         if ($fila['codigo_pgd'] === null || !$proyectosPorCodigo->has($fila['codigo_pgd'])) {
-            $errores[] = 'Proyecto no identificado o inexistente en la cartera PGD.';
+            $errores[] = self::SIN_PROYECTO;
         }
 
         if (!is_numeric($fila['cantidad_comprada']) || (float) $fila['cantidad_comprada'] <= 0) {

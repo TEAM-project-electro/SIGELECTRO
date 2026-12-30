@@ -1,5 +1,7 @@
 # Decisión: extensión controlada de intercambio de datos por lotes con Odoo (Capítulo 9)
 
+> Actualización del 30/12/2026: las compras ahora se leen por la API de Odoo; ver [2026-12-30_odoo_por_api.md](2026-12-30_odoo_por_api.md).
+
 Fecha: 24 de noviembre de 2026. Alcance: formalización documental y delimitación de alcance de la tabla técnica `abastecimiento_compra` y del importador CSV desde Odoo 16 Community; sin cambios en el contrato maestro `PROMPT_SIG_ELECTROCENTRO_COMPARTIDO.md` ni en las 6 tablas operativas canónicas (41 columnas).
 
 ## Contexto y motivación académica

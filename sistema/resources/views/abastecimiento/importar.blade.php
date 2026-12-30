@@ -1,81 +1,55 @@
 @extends('layouts.app')
 
-@section('title', 'Importar Compras Odoo')
+@section('title', 'Compras de Odoo')
 
 @section('content')
-<div class="space-y-6 max-w-5xl mx-auto">
-
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-            <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="shopping-cart" tono="solido" size="sm" /><span>Importar Compras y Recepciones desde Odoo</span></h1>
-            <p class="text-sm text-slate-600 mt-1">
-                @if($proyecto)
-                    <span translate="no" class="tabular-nums font-semibold text-brand-800">PGD {{ $proyecto->codigo_pgd }}</span> — {{ $proyecto->nombre }}
-                @else
-                    Carga controlada por CSV con vista previa y actualización idempotente por ID externo
-                @endif
-            </p>
-        </div>
-
-        <div class="flex items-center gap-2 self-start">
-            <a href="{{ route('abastecimiento.plantilla') }}" class="sig-btn-secondary">
-                Descargar plantilla CSV
-            </a>
-            <a href="{{ $proyecto ? route('proyectos.show', $proyecto) : route('proyectos.index') }}" class="sig-btn-secondary">
-                Volver
-            </a>
-        </div>
-    </div>
+<div class="space-y-6">
+    <x-encabezado icono="shopping-cart" titulo="Compras de Odoo">
+        <span>Órdenes confirmadas y recepciones, leídas directamente de Odoo. El SIG nunca modifica Odoo.</span>
+        <x-slot:acciones>
+            <a href="{{ $proyecto ? route('proyectos.show', $proyecto).'#compras' : route('proyectos.index') }}" class="sig-btn-secondary h-10 px-4 text-sm"><x-icon name="arrow-left" class="w-4 h-4" />{{ $proyecto ? 'Volver al proyecto '.$proyecto->codigo_pgd : 'Volver a la cartera' }}</a>
+        </x-slot:acciones>
+    </x-encabezado>
 
     @if ($errors->any())
-        <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-900 text-xs" role="alert" aria-live="assertive">
-            <p class="font-bold mb-1">No se pudo completar la carga:</p>
-            <ul class="list-disc list-inside space-y-0.5 text-rose-800">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
+        <x-alert type="error" title="No se pudo completar">
+            @foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach
+        </x-alert>
     @endif
 
-    {{-- Paso 1: Selección del archivo CSV --}}
-    <div class="sig-panel p-5 sm:p-6" x-data="{ nombreArchivo: '' }">
-        <div class="flex items-center gap-2.5 mb-4">
-            <span class="w-6 h-6 rounded-full bg-brand-900 text-white text-xs font-bold inline-flex items-center justify-center shrink-0">1</span>
-            <h2 class="text-base font-bold text-slate-900">Seleccionar archivo CSV exportado desde Odoo</h2>
-        </div>
-
-        <form method="POST" action="{{ route('abastecimiento.previsualizar') }}" enctype="multipart/form-data" class="space-y-4">
-            @csrf
-            @if($proyecto)
-                <input type="hidden" name="id_proyecto" value="{{ $proyecto->id_proyecto }}">
+    <section class="sig-panel p-5 flex flex-col lg:flex-row lg:items-center gap-5" aria-label="Conexión con Odoo">
+        <x-icon-tile :icon="$configurado ? 'link' : 'power-off'" :tono="$configurado ? 'verde' : 'ambar'" size="lg" class="max-sm:hidden" />
+        <div class="flex-1 min-w-0 text-sm text-slate-600">
+            @if($configurado)
+                <h2 class="text-base font-bold text-slate-900">Conexión configurada</h2>
+                <p class="break-words">Base <strong translate="no" class="text-slate-800">{{ config('odoo.base') }}</strong> en <span translate="no">{{ config('odoo.url') }}</span></p>
+                <p>{{ $ultima ? "Última sincronización con cambios: {$ultima['fecha']}, por {$ultima['usuario']}." : 'Todavía no se ha sincronizado.' }}</p>
+            @else
+                <h2 class="text-base font-bold text-slate-900">Falta configurar la conexión</h2>
+                <p>Complete <code>ODOO_URL</code>, <code>ODOO_BASE</code>, <code>ODOO_USUARIO</code> y <code>ODOO_CLAVE_API</code> en el archivo <code>.env</code>. Los pasos están en el manual técnico.</p>
             @endif
+        </div>
+        @if($configurado)
+        <div class="flex flex-wrap gap-2">
+            <form method="POST" action="{{ route('abastecimiento.probar') }}">
+                @csrf
+                @if($proyecto)<input type="hidden" name="id_proyecto" value="{{ $proyecto->id_proyecto }}">@endif
+                <button type="submit" class="sig-btn-secondary h-11 px-4 text-sm"><x-icon name="activity" class="w-4 h-4" />Probar conexión</button>
+            </form>
+            <form method="POST" action="{{ route('abastecimiento.sincronizar') }}">
+                @csrf
+                @if($proyecto)<input type="hidden" name="id_proyecto" value="{{ $proyecto->id_proyecto }}">@endif
+                <button type="submit" class="sig-btn-primary h-11 px-5 text-sm"><x-icon name="rotate-cw" class="w-4 h-4" />Sincronizar con Odoo</button>
+            </form>
+        </div>
+        @endif
+    </section>
 
-            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-                <label for="archivo_csv"
-                       class="flex-1 flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 hover:bg-brand-50/40 hover:border-brand-400 cursor-pointer transition-colors duration-150 focus-within:ring-2 focus-within:ring-brand-600">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <svg class="w-5 h-5 text-brand-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
-                        </svg>
-                        <div class="min-w-0">
-                            <span class="block text-xs font-semibold text-slate-800 truncate" x-text="nombreArchivo || 'Elegir archivo CSV…'">Elegir archivo CSV…</span>
-                            <span class="block text-2xs text-slate-500">Formato CSV UTF-8 con ID externo, orden, cantidades y código PROYGD-005</span>
-                        </div>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 shrink-0">Examinar</span>
-                    <input id="archivo_csv" name="archivo_csv" type="file" accept=".csv,.txt" required class="sr-only"
-                           @change="nombreArchivo = $event.target.files[0]?.name || ''">
-                </label>
+    @if($odoo)
+        @include('abastecimiento.partials.odoo')
+    @endif
 
-                <button type="submit" class="sig-btn-primary py-3 px-5 shrink-0">
-                    Previsualizar archivo
-                </button>
-            </div>
-        </form>
-    </div>
-
-    {{-- Paso 2: Vista previa y confirmación --}}
+    {{-- Vista previa del CSV --}}
     @if($previsualizacion !== null)
         <div class="sig-panel overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60">
@@ -178,5 +152,73 @@
         </div>
     @endif
 
+
+    @unless($odoo || $previsualizacion)
+    <section class="sig-panel overflow-hidden" aria-labelledby="titulo-registradas">
+        <div class="px-5 py-3.5 border-b border-slate-200"><h2 id="titulo-registradas" class="text-base font-bold text-slate-900">Compras registradas en el SIG</h2></div>
+        <div class="overflow-x-auto">
+            <table class="sig-tabla">
+                <thead><tr><th>Orden y producto</th><th>Proyecto</th><th>Proveedor</th><th class="text-right">Recibida</th><th class="text-right">Total (S/)</th></tr></thead>
+                <tbody>
+                @forelse($compras as $c)
+                    <tr>
+                        <td class="sig-celda-principal"><p class="font-semibold text-slate-900">{{ $c->producto }}</p><p class="text-xs text-slate-600">{{ $c->orden_compra }}{{ $c->fecha_orden ? ', '.$c->fecha_orden->format('d/m/Y') : '' }}</p></td>
+                        <td data-etiqueta="Proyecto"><a class="font-semibold text-brand-700 hover:underline" href="{{ route('proyectos.show', $c->id_proyecto) }}#compras">PGD {{ $c->proyecto->codigo_pgd }}</a></td>
+                        <td data-etiqueta="Proveedor">{{ $c->proveedor }}</td>
+                        <td data-etiqueta="Recibida" class="text-right tabular-nums">{{ number_format((float) $c->cantidad_recibida, 2) }} de {{ number_format((float) $c->cantidad_comprada, 2) }}</td>
+                        <td data-etiqueta="Total (S/)" class="text-right tabular-nums font-semibold">{{ $c->importe_total !== null ? number_format((float) $c->importe_total, 2) : 'Sin dato' }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5" class="!py-12"><x-vacio icono="shopping-cart" texto="Aún no hay compras registradas." /></td></tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
+    </section>
+    @endunless
+
+    <details class="sig-panel overflow-hidden" @if($previsualizacion || (! $configurado)) open @endif>
+        <summary class="px-5 py-4 cursor-pointer text-sm font-semibold text-slate-800">Respaldo: cargar un archivo CSV exportado de Odoo</summary>
+        <div class="px-5 pb-4 text-sm text-slate-600 flex flex-wrap items-center justify-between gap-3">
+            <p>Úselo solo si Odoo no responde.</p>
+            <a href="{{ route('abastecimiento.plantilla') }}" class="sig-btn-secondary"><x-icon name="download" class="w-4 h-4" />Descargar plantilla CSV</a>
+        </div>
+    <div class="p-5 border-t border-slate-200" x-data="{ nombreArchivo: '' }">
+        <div class="flex items-center gap-2.5 mb-4">
+            <span class="w-6 h-6 rounded-full bg-brand-900 text-white text-xs font-bold inline-flex items-center justify-center shrink-0">1</span>
+            <h2 class="text-base font-bold text-slate-900">Seleccionar archivo CSV exportado desde Odoo</h2>
+        </div>
+
+        <form method="POST" action="{{ route('abastecimiento.previsualizar') }}" enctype="multipart/form-data" class="space-y-4">
+            @csrf
+            @if($proyecto)
+                <input type="hidden" name="id_proyecto" value="{{ $proyecto->id_proyecto }}">
+            @endif
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <label for="archivo_csv"
+                       class="flex-1 flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 hover:bg-brand-50/40 hover:border-brand-400 cursor-pointer transition-colors duration-150 focus-within:ring-2 focus-within:ring-brand-600">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <svg class="w-5 h-5 text-brand-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                        <div class="min-w-0">
+                            <span class="block text-xs font-semibold text-slate-800 truncate" x-text="nombreArchivo || 'Elegir archivo CSV…'">Elegir archivo CSV…</span>
+                            <span class="block text-2xs text-slate-500">Formato CSV UTF-8 con ID externo, orden, cantidades y código PROYGD-005</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 shrink-0">Examinar</span>
+                    <input id="archivo_csv" name="archivo_csv" type="file" accept=".csv,.txt" required class="sr-only"
+                           @change="nombreArchivo = $event.target.files[0]?.name || ''">
+                </label>
+
+                <button type="submit" class="sig-btn-primary py-3 px-5 shrink-0">
+                    Previsualizar archivo
+                </button>
+            </div>
+        </form>
+    </div>
+
+    </details>
 </div>
 @endsection

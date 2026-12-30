@@ -148,7 +148,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/proyectos/{proyecto}/beneficios', [\App\Http\Controllers\GestionProyectoController::class, 'registrarBeneficio'])->name('proyectos.beneficios.store');
     Route::patch('/beneficios/{beneficio}/medicion', [\App\Http\Controllers\GestionProyectoController::class, 'medirBeneficio'])->whereNumber('beneficio')->name('beneficios.medir');
 
-    // Integración de Compras y Recepciones Odoo (CSV controlado)
+    // Compras y recepciones de Odoo: lectura directa por su API; el CSV queda como respaldo
+    Route::post('/abastecimiento/probar', [\App\Http\Controllers\AbastecimientoController::class, 'probar'])->middleware('throttle:20,1')->name('abastecimiento.probar');
+    Route::post('/abastecimiento/sincronizar', [\App\Http\Controllers\AbastecimientoController::class, 'sincronizar'])->middleware('throttle:20,1')->name('abastecimiento.sincronizar');
+    Route::post('/abastecimiento/sincronizar/confirmar', [\App\Http\Controllers\AbastecimientoController::class, 'confirmarSincronizacion'])->middleware('throttle:20,1')->name('abastecimiento.sincronizar.confirmar');
     Route::get('/abastecimiento/importar', [\App\Http\Controllers\AbastecimientoController::class, 'importar'])->name('abastecimiento.importar');
     Route::get('/abastecimiento/plantilla', [\App\Http\Controllers\AbastecimientoController::class, 'descargarPlantilla'])->name('abastecimiento.plantilla');
     Route::post('/abastecimiento/previsualizar', [\App\Http\Controllers\AbastecimientoController::class, 'previsualizar'])->name('abastecimiento.previsualizar');

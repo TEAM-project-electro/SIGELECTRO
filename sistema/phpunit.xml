@@ -28,6 +28,8 @@
         <env name="DB_DATABASE_TEST" value="seguimiento_gd_test"/>
         <env name="DW_DB_DATABASE_TEST" value="dw_seguimiento_gd_test"/>
         <env name="MAIL_MAILER" value="array"/>
+        <env name="ODOO_URL" value=""/>
+        <env name="ODOO_CLAVE_API" value=""/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
