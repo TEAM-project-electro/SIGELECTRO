@@ -1,58 +1,10 @@
-@props([
-    'title',
-    'value',
-    'subtitle' => null,
-    'icon' => null,
-    'badge' => null,
-    'variant' => 'neutral', // neutral, primary, success, warning, danger
-])
-
-@php
-    $variantBorder = [
-        'neutral' => 'border-slate-200/90',
-        'primary' => 'border-brand-200 bg-brand-50/20',
-        'success' => 'border-emerald-200 bg-emerald-50/20',
-        'warning' => 'border-amber-200 bg-amber-50/20',
-        'danger' => 'border-rose-200 bg-rose-50/20',
-    ][$variant] ?? 'border-slate-200/90';
-
-    $valueColor = [
-        'neutral' => 'text-slate-900',
-        'primary' => 'text-brand-900',
-        'success' => 'text-emerald-700',
-        'warning' => 'text-amber-800',
-        'danger' => 'text-rose-700',
-    ][$variant] ?? 'text-slate-900';
-@endphp
-
-<div {{ $attributes->merge(['class' => "bg-white p-5 rounded-xl border $variantBorder shadow-xs flex flex-col justify-between transition hover:shadow-sm"]) }}>
-    <div class="flex items-start justify-between gap-2">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 leading-tight">
-            {{ $title }}
-        </span>
-        @if($badge)
-            <div>{{ $badge }}</div>
-        @elseif($icon)
-            <div class="p-1.5 rounded-lg bg-slate-100 text-slate-600">
-                {{ $icon }}
-            </div>
-        @endif
+@props(['titulo', 'valor', 'icono', 'tono' => 'azul', 'alerta' => false])
+{{-- Tarjeta de indicador: icono y nombre, cifra, y detalle o barra (slot). --}}
+<div {{ $attributes->merge(['class' => 'sig-panel p-5 flex flex-col gap-3 min-w-0 '.($alerta ? 'border-rose-200' : '')]) }}>
+    <div class="flex items-center gap-3">
+        <x-icon-tile :icon="$icono" :tono="$tono" />
+        <p class="text-sm font-semibold text-slate-700 leading-snug">{{ $titulo }}</p>
     </div>
-
-    <div class="mt-3">
-        <div class="text-2xl font-extrabold tracking-tight {{ $valueColor }} tabular-nums">
-            {{ $value }}
-        </div>
-        @if($subtitle)
-            <p class="text-xs text-slate-500 mt-1 font-medium">
-                {{ $subtitle }}
-            </p>
-        @endif
-    </div>
-
-    @if(isset($extra))
-        <div class="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
-            {{ $extra }}
-        </div>
-    @endif
+    <p class="text-2xl 2xl:text-3xl font-bold tracking-tight tabular-nums {{ $alerta ? 'text-rose-700' : 'text-slate-900' }}">{{ $valor }}</p>
+    <div class="mt-auto text-xs text-slate-600 tabular-nums space-y-2">{{ $slot }}</div>
 </div>

@@ -7,7 +7,7 @@
 
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Administración de Usuarios y Perfiles</h1>
+            <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="users" tono="solido" size="sm" /><span>Administración de Usuarios y Perfiles</span></h1>
             <p class="text-sm text-slate-600 mt-1 tabular-nums">
                 {{ $usuarios->where('activo', 1)->count() }} activos de {{ $usuarios->count() }} usuarios registrados
             </p>
@@ -36,7 +36,7 @@
 
     <div class="sig-panel overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-[13px]">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50/90 text-slate-600 text-xs">
                     <tr>
                         <th class="px-5 py-3 text-left font-semibold">Usuario</th>
@@ -50,7 +50,7 @@
                 <tbody class="divide-y divide-slate-100 bg-white text-slate-700">
                     @foreach($usuarios as $usr)
                         <tr class="hover:bg-brand-50/35 transition-colors duration-150">
-                            <td translate="no" class="px-5 py-3.5 font-mono text-xs font-bold text-brand-900 whitespace-nowrap">
+                            <td translate="no" class="px-5 py-3.5 tabular-nums text-xs font-bold text-brand-900 whitespace-nowrap">
                                 {{ $usr->usuario }}
                             </td>
                             <td class="px-4 py-3.5 font-semibold text-slate-900 whitespace-nowrap">
@@ -105,7 +105,7 @@
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 id="titulo-modal-nuevo-usr" class="text-base font-bold text-slate-900">Nuevo Usuario</h3>
                 <button type="button" @click="modalNuevo = false" aria-label="Cerrar ventana"
-                        class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                        class="p-1 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -127,7 +127,7 @@
 
                     <div>
                         <label for="nuevo_usr_login" class="block text-xs font-semibold text-slate-700 mb-1">Usuario <span class="text-rose-500">*</span></label>
-                        <input id="nuevo_usr_login" name="usuario" value="{{ old('usuario') }}" required maxlength="30" spellcheck="false" autocomplete="off" class="sig-input font-mono text-xs py-2">
+                        <input id="nuevo_usr_login" name="usuario" value="{{ old('usuario') }}" required maxlength="30" spellcheck="false" autocomplete="off" class="sig-input tabular-nums text-xs py-2">
                     </div>
 
                     <div>
@@ -167,10 +167,10 @@
              @click.outside="usuarioEdit = null">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 id="titulo-modal-edit-usr" class="text-base font-bold text-slate-900">
-                    Editar usuario: <span translate="no" class="font-mono text-brand-800" x-text="usuarioEdit ? usuarioEdit.usuario : ''"></span>
+                    Editar usuario: <span translate="no" class="tabular-nums text-brand-800" x-text="usuarioEdit ? usuarioEdit.usuario : ''"></span>
                 </h3>
                 <button type="button" @click="usuarioEdit = null" aria-label="Cerrar ventana"
-                        class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                        class="p-1 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -195,7 +195,7 @@
 
                         <div>
                             <label for="edit_usr_login" class="block text-xs font-semibold text-slate-700 mb-1">Usuario <span class="text-rose-500">*</span></label>
-                            <input id="edit_usr_login" name="usuario" :value="usuarioEdit.usuario" required maxlength="30" spellcheck="false" autocomplete="off" class="sig-input font-mono text-xs py-2">
+                            <input id="edit_usr_login" name="usuario" :value="usuarioEdit.usuario" required maxlength="30" spellcheck="false" autocomplete="off" class="sig-input tabular-nums text-xs py-2">
                         </div>
 
                         <div>

@@ -86,7 +86,7 @@ class SubsanacionAuditoriaEduardoTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
             ->assertSee('desfase en el devengado, no ahorro')
-            ->assertDontSee('Alertas activas');
+            ->assertDontSee('Requieren atención');
 
         $this->assertNotNull($res);
     }

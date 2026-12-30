@@ -6,9 +6,9 @@
 <div class="max-w-xl mx-auto space-y-6" x-data="{ enviando: false }">
     <div class="flex items-end justify-between gap-4">
         <div class="min-w-0">
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Editar hito</h1>
+            <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="flag" tono="solido" size="sm" /><span>Editar hito</span></h1>
             <p class="text-sm text-slate-600 mt-1 truncate">
-                <span translate="no" class="font-mono font-semibold text-brand-800">PGD {{ $proyecto->codigo_pgd }}</span> — {{ $proyecto->nombre }}
+                <span translate="no" class="tabular-nums font-semibold text-brand-800">PGD {{ $proyecto->codigo_pgd }}</span> — {{ $proyecto->nombre }}
             </p>
         </div>
         <a href="{{ route('proyectos.show', $proyecto) }}" class="sig-btn-secondary shrink-0">Volver</a>
@@ -43,16 +43,16 @@
                 <input type="date" name="fecha_prevista" id="fecha_prevista"
                        value="{{ old('fecha_prevista', $hito->fecha_prevista instanceof \DateTimeInterface ? $hito->fecha_prevista->format('Y-m-d') : $hito->fecha_prevista) }}"
                        required @if($bloquearFechaLb) readonly @endif
-                       class="sig-input font-mono {{ $bloquearFechaLb ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : '' }}">
+                       class="sig-input tabular-nums {{ $bloquearFechaLb ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : '' }}">
                 @if($bloquearFechaLb)
-                    <p class="text-[11px] text-slate-500 mt-1">La fecha prevista de línea base solo puede ser reprogramada por un Administrador.</p>
+                    <p class="text-2xs text-slate-500 mt-1">La fecha prevista de línea base solo puede ser reprogramada por un Administrador.</p>
                 @endif
             </div>
             <div>
                 <label for="fecha_cierre" class="block text-xs font-semibold text-slate-700 mb-1.5">Fecha de cierre</label>
                 <input type="date" name="fecha_cierre" id="fecha_cierre"
                        value="{{ old('fecha_cierre', $hito->fecha_cierre instanceof \DateTimeInterface ? $hito->fecha_cierre->format('Y-m-d') : $hito->fecha_cierre) }}"
-                       class="sig-input font-mono">
+                       class="sig-input tabular-nums">
             </div>
         </div>
 
@@ -75,10 +75,10 @@
                 <input type="hidden" name="en_linea_base" value="{{ $hito->en_linea_base ? 1 : 0 }}">
                 <label for="en_linea_base" class="inline-flex items-center gap-2.5 text-xs font-medium text-slate-500 select-none">
                     <input id="en_linea_base" type="checkbox" disabled @checked($hito->en_linea_base)
-                           class="rounded border-slate-300 text-slate-400 bg-slate-100 cursor-not-allowed">
+                           class="rounded border-slate-300 text-slate-500 bg-slate-100 cursor-not-allowed">
                     <span>Forma parte de la línea base del proyecto</span>
                 </label>
-                <p class="text-[11px] text-slate-500 mt-1">Solo un Administrador puede incorporar o retirar hitos de la línea base.</p>
+                <p class="text-2xs text-slate-500 mt-1">Solo un Administrador puede incorporar o retirar hitos de la línea base.</p>
             @endif
         </div>
 

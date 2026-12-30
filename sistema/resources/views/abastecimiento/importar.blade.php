@@ -7,10 +7,10 @@
 
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Importar Compras y Recepciones desde Odoo</h1>
+            <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="shopping-cart" tono="solido" size="sm" /><span>Importar Compras y Recepciones desde Odoo</span></h1>
             <p class="text-sm text-slate-600 mt-1">
                 @if($proyecto)
-                    <span translate="no" class="font-mono font-semibold text-brand-800">PGD {{ $proyecto->codigo_pgd }}</span> — {{ $proyecto->nombre }}
+                    <span translate="no" class="tabular-nums font-semibold text-brand-800">PGD {{ $proyecto->codigo_pgd }}</span> — {{ $proyecto->nombre }}
                 @else
                     Carga controlada por CSV con vista previa y actualización idempotente por ID externo
                 @endif
@@ -42,7 +42,7 @@
     <div class="sig-panel p-5 sm:p-6" x-data="{ nombreArchivo: '' }">
         <div class="flex items-center gap-2.5 mb-4">
             <span class="w-6 h-6 rounded-full bg-brand-900 text-white text-xs font-bold inline-flex items-center justify-center shrink-0">1</span>
-            <h2 class="text-sm font-bold text-slate-900">Seleccionar archivo CSV exportado desde Odoo</h2>
+            <h2 class="text-base font-bold text-slate-900">Seleccionar archivo CSV exportado desde Odoo</h2>
         </div>
 
         <form method="POST" action="{{ route('abastecimiento.previsualizar') }}" enctype="multipart/form-data" class="space-y-4">
@@ -60,7 +60,7 @@
                         </svg>
                         <div class="min-w-0">
                             <span class="block text-xs font-semibold text-slate-800 truncate" x-text="nombreArchivo || 'Elegir archivo CSV…'">Elegir archivo CSV…</span>
-                            <span class="block text-[11px] text-slate-500">Formato CSV UTF-8 con ID externo, orden, cantidades y código PROYGD-005</span>
+                            <span class="block text-2xs text-slate-500">Formato CSV UTF-8 con ID externo, orden, cantidades y código PROYGD-005</span>
                         </div>
                     </div>
                     <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 shrink-0">Examinar</span>
@@ -82,8 +82,8 @@
                 <div class="flex items-center gap-2.5">
                     <span class="w-6 h-6 rounded-full bg-brand-900 text-white text-xs font-bold inline-flex items-center justify-center shrink-0">2</span>
                     <div>
-                        <h2 class="text-sm font-bold text-slate-900">Vista previa de validación</h2>
-                        <p class="text-xs text-slate-500">Archivo: <span class="font-mono text-slate-700">{{ $archivoNombre }}</span></p>
+                        <h2 class="text-base font-bold text-slate-900">Vista previa de validación</h2>
+                        <p class="text-xs text-slate-500">Archivo: <span class="tabular-nums text-slate-700">{{ $archivoNombre }}</span></p>
                     </div>
                 </div>
                 @if($previsualizacion['valido'])
@@ -109,7 +109,7 @@
 
             @if(!empty($previsualizacion['filas']))
                 <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-slate-200 text-[13px]">
+                    <table class="min-w-full divide-y divide-slate-200 text-sm">
                         <thead class="bg-slate-50/90 text-slate-600 text-xs">
                             <tr>
                                 <th class="px-4 py-3 text-center font-semibold">Fila</th>
@@ -126,7 +126,7 @@
                         <tbody class="divide-y divide-slate-100">
                             @foreach($previsualizacion['filas'] as $fila)
                                 <tr class="{{ $fila['estado_validacion'] === 'error' ? 'bg-rose-50/50' : '' }}">
-                                    <td class="px-4 py-3 text-center font-mono text-xs text-slate-500">{{ $fila['numero_fila'] }}</td>
+                                    <td class="px-4 py-3 text-center tabular-nums text-xs whitespace-nowrap text-slate-500">{{ $fila['numero_fila'] }}</td>
                                     <td class="px-4 py-3 whitespace-nowrap">
                                         @if($fila['estado_validacion'] === 'nueva')
                                             <span class="px-2 py-0.5 rounded text-xs font-semibold bg-energy-50 text-energy-700 border border-energy-100">Nueva</span>
@@ -136,8 +136,8 @@
                                             <span class="px-2 py-0.5 rounded text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200">Error</span>
                                         @endif
                                     </td>
-                                    <td translate="no" class="px-4 py-3 font-mono font-bold text-slate-900">{{ $fila['codigo_pgd'] ?? '—' }}</td>
-                                    <td translate="no" class="px-4 py-3 font-mono text-slate-800">{{ $fila['orden_compra'] ?: '—' }}</td>
+                                    <td translate="no" class="px-4 py-3 tabular-nums font-bold text-slate-900">{{ $fila['codigo_pgd'] ?? '—' }}</td>
+                                    <td translate="no" class="px-4 py-3 tabular-nums text-slate-800">{{ $fila['orden_compra'] ?: '—' }}</td>
                                     <td class="px-4 py-3 text-slate-800">{{ $fila['producto'] ?: '—' }}</td>
                                     <td class="px-4 py-3 text-right tabular-nums">{{ number_format($fila['cantidad_comprada'], 2) }}</td>
                                     <td class="px-4 py-3 text-right tabular-nums">{{ number_format($fila['cantidad_recibida'], 2) }}</td>
@@ -146,7 +146,7 @@
                                         @if(!empty($fila['errores']))
                                             <span class="text-rose-700 font-semibold">{{ implode(' ', $fila['errores']) }}</span>
                                         @else
-                                            <span translate="no" class="font-mono text-slate-500">{{ $fila['id_externo_linea'] }}</span>
+                                            <span translate="no" class="tabular-nums text-slate-500">{{ $fila['id_externo_linea'] }}</span>
                                         @endif
                                     </td>
                                 </tr>

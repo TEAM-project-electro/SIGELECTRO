@@ -7,6 +7,7 @@ use App\Models\Responsable;
 use App\Services\EtlService;
 use App\Services\IndicadoresService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -68,7 +69,8 @@ class TableroController extends Controller
             $metricasDw = $this->etlService->obtenerMetricas();
             $codigosVisibles = collect($datos['proyectos'])->pluck('codigo_pgd')->all();
             $alertas = collect($metricasDw['alertas'])->filter(fn ($a) => in_array($a->codigo_pgd, $codigosVisibles, true))->values();
-            $evolucionCortes = $metricasDw['evolucion_por_corte'];
+            $cortes = DB::connection('dw_lector')->table('fact_avance_proyecto')
+                ->whereIn('id_proyecto', collect($datos['proyectos'])->pluck('id_proyecto')->all());
         } else {
             // Cargar datos en vivo desde el motor operativo de la Etapa 10
             $datos = $this->indicadoresService->calcularCartera($filtros);
@@ -96,22 +98,13 @@ class TableroController extends Controller
                     )
                     ->get();
 
-            // Serie temporal para gráfico de evolución filtrada por los proyectos visibles (P0-2)
-            $evolucionCortes = $idsVisibles === []
-                ? collect()
-                : DB::table('avance_presupuestal')
-                    ->whereIn('id_proyecto', $idsVisibles)
-                    ->select(
-                        'fecha_reporte',
-                        DB::raw('COUNT(DISTINCT id_proyecto) as proyectos_reportados'),
-                        DB::raw('SUM(presupuesto_planificado) as total_planificado'),
-                        DB::raw('SUM(gasto_acumulado) as total_gasto'),
-                        DB::raw('SUM(gasto_acumulado - presupuesto_planificado) as diferencia')
-                    )
-                    ->groupBy('fecha_reporte')
-                    ->orderBy('fecha_reporte', 'asc')
-                    ->get();
+            $cortes = DB::table('avance_presupuestal')->whereIn('id_proyecto', $idsVisibles);
         }
+
+        $evolucion = $this->evolucionComparable(
+            $cortes->select('id_proyecto', 'fecha_reporte', 'presupuesto_planificado', 'gasto_acumulado')->get(),
+            $modo === IndicadoresService::MODO_CORTE_COMUN ? $fechaCorte : null
+        );
 
         return view('tablero', [
             'usuario' => Auth::user(),
@@ -124,7 +117,31 @@ class TableroController extends Controller
             'responsables' => Responsable::orderBy('nombre')->get(),
             'estadoDw' => $estadoDw,
             'alertas' => $alertas,
-            'evolucionCortes' => $evolucionCortes,
+            'evolucion' => $evolucion,
         ]);
+    }
+
+    /**
+     * Plan y gasto acumulados de un mismo grupo de proyectos: los que reportan en el corte elegido (o en el último).
+     * Solo se usan las fechas en que todos ellos reportaron; sumar grupos distintos haría ver caídas que no existen.
+     *
+     * @return array{proyectos:int, puntos:array<int, array{fecha:string, plan:float, gasto:float}>}
+     */
+    private function evolucionComparable(Collection $cortes, ?string $hasta): array
+    {
+        $porFecha = $cortes->when($hasta, fn ($c) => $c->where('fecha_reporte', '<=', $hasta))->groupBy('fecha_reporte')->sortKeys();
+        $grupo = ($hasta ? $porFecha->get($hasta, collect()) : ($porFecha->last() ?? collect()))->pluck('id_proyecto');
+
+        return [
+            'proyectos' => $grupo->count(),
+            'puntos' => $grupo->isEmpty() ? [] : $porFecha
+                ->map(fn ($filas) => $filas->whereIn('id_proyecto', $grupo))
+                ->filter(fn ($filas) => $filas->count() === $grupo->count())
+                ->map(fn ($filas, $fecha) => [
+                    'fecha' => (string) $fecha,
+                    'plan' => (float) $filas->sum('presupuesto_planificado'),
+                    'gasto' => (float) $filas->sum('gasto_acumulado'),
+                ])->values()->all(),
+        ];
     }
 }

@@ -5,7 +5,7 @@
 @section('content')
 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
     <div>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Cartera de Proyectos de Gobierno Digital</h1>
+        <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="folder-kanban" tono="solido" size="sm" /><span>Cartera de Proyectos de Gobierno Digital</span></h1>
         <div class="flex flex-wrap items-center gap-3 mt-1.5 text-sm text-slate-600 tabular-nums">
             <span class="font-medium text-slate-800">{{ $metricas['total_proyectos'] }} proyectos</span>
             <span class="text-slate-300" aria-hidden="true">|</span>
@@ -59,7 +59,7 @@
 
 <div class="sig-panel overflow-hidden">
     <div class="overflow-x-auto">
-        <table class="w-full text-[13px]">
+        <table class="w-full text-sm">
             <thead class="bg-slate-50/90 text-slate-600 text-left text-xs border-b border-slate-200/80">
                 <tr>
                     <th class="px-5 py-3 font-semibold">Proyecto</th>
@@ -77,16 +77,16 @@
                         <td class="px-5 py-3.5 min-w-[260px]">
                             <a href="{{ route('proyectos.show', $proy) }}"
                                class="group inline-flex items-baseline gap-2 font-semibold text-slate-900 hover:text-brand-700">
-                                <span translate="no" class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-brand-50 text-brand-800 border border-brand-200/70 group-hover:bg-brand-100">{{ $proy->codigo_pgd }}</span>
+                                <span translate="no" class="sig-codigo">{{ $proy->codigo_pgd }}</span>
                                 <span class="group-hover:underline">{{ $proy->nombre }}</span>
                             </a>
                         </td>
-                        <td class="px-4 py-3.5 whitespace-nowrap font-mono text-xs text-slate-600">{{ $proy->objetivo->codigo ?? '—' }}</td>
+                        <td class="px-4 py-3.5 whitespace-nowrap tabular-nums text-xs whitespace-nowrap text-slate-600">{{ $proy->objetivo->codigo ?? '—' }}</td>
                         <td class="px-4 py-3.5 whitespace-nowrap text-slate-700">{{ $proy->responsable->nombre ?? 'Sin asignar' }}</td>
                         <td class="px-4 py-3.5 text-center whitespace-nowrap tabular-nums text-slate-600">{{ $proy->anio_inicio }}–{{ $proy->anio_fin }}</td>
                         <td class="px-4 py-3.5 text-right whitespace-nowrap tabular-nums font-semibold text-slate-900">{{ number_format($proy->monto, 2) }}</td>
                         <td class="px-4 py-3.5 whitespace-nowrap">
-                            <x-badge size="sm" :variant="['En curso' => 'success', 'Pendiente' => 'warning'][$proy->estado] ?? 'neutral'">{{ $proy->estado }}</x-badge>
+                            <x-estado-proyecto :estado="$proy->estado" :retraso="$proy->hitos_vencidos > 0" />
                         </td>
                         <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-3 text-xs">
                             <a href="{{ route('proyectos.show', $proy) }}" class="font-medium text-slate-600 hover:text-brand-800">Ver</a>

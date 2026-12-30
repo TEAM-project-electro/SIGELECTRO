@@ -1,13 +1,14 @@
 @props([
     'variant' => 'neutral', // primary, success, warning, danger, neutral, info, purple
     'size' => 'md', // sm, md, lg
+    'icon' => null,
 ])
 
 @php
-    $baseClasses = 'inline-flex items-center font-semibold rounded-full border';
+    $baseClasses = 'inline-flex items-center gap-1 font-semibold rounded-lg border whitespace-nowrap';
 
     $sizeClasses = [
-        'sm' => 'px-2 py-0.5 text-[11px]',
+        'sm' => 'px-2 py-0.5 text-2xs',
         'md' => 'px-2.5 py-0.5 text-xs',
         'lg' => 'px-3 py-1 text-sm',
     ][$size] ?? 'px-2.5 py-0.5 text-xs';
@@ -24,5 +25,5 @@
 @endphp
 
 <span {{ $attributes->merge(['class' => "$baseClasses $sizeClasses $variantClasses"]) }}>
-    {{ $slot }}
+    @if($icon)<x-icon :name="$icon" class="w-3.5 h-3.5" />@endif{{ $slot }}
 </span>

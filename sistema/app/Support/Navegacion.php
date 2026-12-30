@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Support;
+
+use App\Services\Gestion\AlertasService;
+use Illuminate\Support\Facades\Auth;
+
+/** Menú lateral, ruta de navegación de la cabecera y contador de alertas del marco común. */
+class Navegacion
+{
+    /** @return array<string, list<array{ruta:string, activo:string|array, texto:string, icono:string}>> */
+    public static function grupos(): array
+    {
+        $grupos = [
+            'Seguimiento' => [
+                ['ruta' => 'tablero', 'activo' => 'tablero*', 'texto' => 'Tablero', 'icono' => 'layout-dashboard'],
+                ['ruta' => 'proyectos.index', 'activo' => ['proyectos*', 'hitos*', 'avances*', 'abastecimiento*'], 'texto' => 'Proyectos', 'icono' => 'folder-kanban'],
+                ['ruta' => 'alertas.index', 'activo' => 'alertas*', 'texto' => 'Alertas', 'icono' => 'bell-ring'],
+            ],
+            'Decisión' => [
+                ['ruta' => 'priorizacion.index', 'activo' => 'priorizacion*', 'texto' => 'Priorización', 'icono' => 'list-ordered'],
+                ['ruta' => 'riesgos.index', 'activo' => 'riesgos*', 'texto' => 'Riesgos', 'icono' => 'shield-alert'],
+                ['ruta' => 'asistente.index', 'activo' => 'asistente*', 'texto' => 'Asistente', 'icono' => 'bot'],
+                ['ruta' => 'reportes.imprimir', 'activo' => 'reportes*', 'texto' => 'Reportes', 'icono' => 'file-chart-column'],
+            ],
+        ];
+        if (Auth::user()?->esAdmin()) {
+            $grupos['Administración'] = [
+                ['ruta' => 'objetivos.index', 'activo' => 'objetivos*', 'texto' => 'Objetivos PGD', 'icono' => 'target'],
+                ['ruta' => 'usuarios.index', 'activo' => 'usuarios*', 'texto' => 'Usuarios', 'icono' => 'users'],
+                ['ruta' => 'auditoria.index', 'activo' => 'auditoria*', 'texto' => 'Registro de cambios', 'icono' => 'history'],
+            ];
+        }
+
+        return $grupos;
+    }
+
+    /** @return array{0:string, 1:?string, 2:bool, 3:?string} grupo o módulo, su enlace, si es la portada del módulo y el texto de la portada */
+    public static function ubicacion(): array
+    {
+        foreach (self::grupos() as $grupo => $enlaces) {
+            foreach ($enlaces as $e) {
+                if (request()->routeIs($e['ruta'])) {
+                    return [$grupo, null, true, $e['texto']];
+                }
+                if (request()->routeIs($e['activo'])) {
+                    return [$e['texto'], route($e['ruta']), false, null];
+                }
+            }
+        }
+
+        return request()->routeIs('perfil*') ? ['Mi cuenta', route('perfil.show'), false, null] : ['SIGELECTRO', null, false, null];
+    }
+
+    /** Total de alertas a hoy: el mismo que muestra la pantalla Alertas. Nunca impide cargar una página. */
+    public static function totalAlertas(): int
+    {
+        return (int) rescue(fn () => app(AlertasService::class)->generar()['resumen']['total'], 0, false);
+    }
+
+    public static function iniciales(string $nombre): string
+    {
+        $partes = preg_split('/\s+/', trim($nombre));
+
+        return mb_strtoupper(mb_substr($partes[0] ?? 'U', 0, 1).mb_substr($partes[1] ?? '', 0, 1));
+    }
+}
