@@ -80,6 +80,10 @@
       position: relative;
     }
 
+    .sheet:last-of-type {
+      page-break-after: auto;
+    }
+
     .panel {
       width: 99mm;
       height: 210mm;
@@ -470,8 +474,8 @@
 
         <div class="mini-grid">
           <div class="mini-stat">
-            <strong>174 pruebas</strong>
-            <span>1,729 aserciones aprobadas</span>
+            <strong>177 pruebas</strong>
+            <span>Integridad, seguridad y RAG</span>
           </div>
           <div class="mini-stat">
             <strong>0.00 pp</strong>
@@ -545,7 +549,7 @@
             <span>Defensa OWASP LLM01 en Asistente RAG</span>
           </div>
           <div class="cover-kpi">
-            <strong>174 Tests</strong>
+            <strong>177 Tests</strong>
             <span>Integridad, concurrencia y seguridad</span>
           </div>
         </div>
@@ -600,7 +604,7 @@
 
       <div class="panel-footer">
         <span>1 / 3 · Problema e Impacto</span>
-        <span>25 pts evaluación</span>
+        <span>Impacto y Aplicabilidad</span>
       </div>
     </article>
 
@@ -618,7 +622,7 @@
           <h3>Reglas de Integridad en Motor BD (R1–R4)</h3>
           <ul>
             <li><strong>R1 y R2 (Financieras):</strong> impide superar el monto del proyecto y exige gasto acumulado no decreciente.</li>
-            <li><strong>R3 (Cierre formal):</strong> exige 100 % de hitos de línea base concluidos; reabrir obliga a justificar motivo.</li>
+            <li><strong>R3 y Línea Base:</strong> cierre solo con 100 % de hitos LB concluidos; reprogramar fechas LB requiere perfil Administrador y motivo en BD.</li>
             <li><strong>R4 (Auditoría inmutable):</strong> triggers registran todo cambio con usuario actor y bloquean borrados.</li>
           </ul>
         </div>
@@ -642,7 +646,7 @@
 
       <div class="panel-footer">
         <span>2 / 3 · Arquitectura y Viabilidad</span>
-        <span>25 pts evaluación</span>
+        <span>Viabilidad Técnica</span>
       </div>
     </article>
 
@@ -665,20 +669,20 @@
 
         <h3>Defensa en 8 Capas (OWASP LLM01 / 02 / 06)</h3>
         <ul class="layer-list">
-          <li><span class="layer-num">1</span><span><strong>Corpus cerrado:</strong> lista blanca fija; sin carga de archivos por usuarios.</span></li>
+          <li><span class="layer-num">1</span><span><strong>Corpus gobernado:</strong> lista blanca + carga exclusiva del Administrador.</span></li>
           <li><span class="layer-num">2</span><span><strong>Escaneo al indexar:</strong> bloquea fragmentos con instrucciones ocultas.</span></li>
           <li><span class="layer-num">3</span><span><strong>Guardia de entrada:</strong> rechaza intentos de <em>jailbreak</em>, SQL y pedido de claves.</span></li>
           <li><span class="layer-num">4</span><span><strong>Separación regla/dato:</strong> delimitadores neutralizados entre sistema y consulta.</span></li>
           <li><span class="layer-num">5</span><span><strong>Mínimo privilegio:</strong> sin herramientas, sin escritura ni SQL generado por IA.</span></li>
           <li><span class="layer-num">6</span><span><strong>Salida saneada:</strong> exige citas reales, elimina URLs/HTML y escapa XSS.</span></li>
           <li><span class="layer-num">7</span><span><strong>Límite y auditoría:</strong> máx. 10 consultas/min registradas en <code>rag_consulta</code>.</span></li>
-          <li><span class="layer-num">8</span><span><strong>Pruebas <em>red team</em>:</strong> 10 tests automatizados de ataques directos e indirectos.</span></li>
+          <li><span class="layer-num">8</span><span><strong>Pruebas <em>red team</em>:</strong> tests automatizados de ataques directos, indirectos y fuera de dominio.</span></li>
         </ul>
       </div>
 
       <div class="panel-footer">
         <span>3 / 3 · Innovación IA Segura</span>
-        <span>30 pts evaluación</span>
+        <span>Innovación Tecnológica</span>
       </div>
     </article>
 

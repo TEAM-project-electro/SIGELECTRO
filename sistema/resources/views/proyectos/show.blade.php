@@ -311,7 +311,7 @@
                                 </div>
                             </td>
                             <td data-etiqueta="Total (S/)" class="text-right tabular-nums font-semibold text-slate-900">{{ $compra->importe_total !== null ? number_format((float) $compra->importe_total, 2) : 'Sin dato' }}</td>
-                            <td data-etiqueta="Control de carga"><div class="text-xs text-slate-600"><p class="text-sm text-slate-800">{{ $compra->responsableCarga?->usuario ?? 'Usuario n.º '.$compra->id_responsable_carga }}</p><p class="tabular-nums">{{ $compra->fecha_carga?->format('Y-m-d H:i') }}</p><p translate="no" class="max-w-[11rem] truncate" title="{{ $compra->id_externo_linea }}">ID: {{ $compra->id_externo_linea }}</p></div></td>
+                            <td data-etiqueta="Control de carga"><div class="text-xs text-slate-600"><p class="text-sm font-medium text-slate-800">{{ $compra->responsableCarga?->usuario ?? 'Usuario n.º '.$compra->id_responsable_carga }}</p><p class="tabular-nums">{{ $compra->fecha_carga?->format('Y-m-d H:i') }}</p>@if($compra->archivo_origen)<p class="text-slate-500">{{ $compra->archivo_origen === 'Odoo (API)' ? 'Sincronizado vía API' : 'Carga CSV' }}</p>@endif</div></td>
                         </tr>
                     @empty
                         <tr><td colspan="5" class="!py-12"><x-vacio icono="shopping-cart" texto="No se registran compras o recepciones importadas para este proyecto." /></td></tr>
