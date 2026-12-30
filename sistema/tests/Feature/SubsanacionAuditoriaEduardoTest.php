@@ -85,9 +85,22 @@ class SubsanacionAuditoriaEduardoTest extends TestCase
             ->assertHeader('X-Frame-Options', 'DENY')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+            ->assertHeader('Content-Security-Policy')
+            ->assertHeaderMissing('X-Powered-By')
             ->assertSee('desfase en el devengado, no ahorro')
             ->assertDontSee('Requieren atención');
 
         $this->assertNotNull($res);
+    }
+
+    public function test_cabeceras_h01_h02_aplican_en_redirecciones_y_https(): void
+    {
+        $this->get('https://sigelectro.onrender.com/tablero')
+            ->assertRedirect('/login')
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Content-Security-Policy')
+            ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+            ->assertHeaderMissing('X-Powered-By');
     }
 }

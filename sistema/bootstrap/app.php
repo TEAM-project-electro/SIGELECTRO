@@ -12,9 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->trustProxies(at: '*');
+        $middleware->prepend(\App\Http\Middleware\CabecerasSeguridad::class);
         $middleware->web(append: [
             \App\Http\Middleware\VerificarUsuarioActivo::class,
-            \App\Http\Middleware\CabecerasSeguridad::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
