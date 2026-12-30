@@ -117,11 +117,11 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-# 5b. Ejemplos de los modulos gerenciales (opcional, marcados como demostrativos)
-$ejemplos = Read-Host "Cargar ejemplos demostrativos de riesgos, priorizacion y compras? (S/N)"
+# 5b. Contenido inicial de los modulos gerenciales (opcional, no son registros oficiales)
+$ejemplos = Read-Host "Cargar el contenido inicial de riesgos, priorizacion y compras? No son registros oficiales (S/N)"
 if ($ejemplos -match '^[sS]') {
     & php artisan db:seed --class=DemostracionGerencialSeeder --force
-    if ($LASTEXITCODE -ne 0) { throw 'Fallo la carga de ejemplos demostrativos.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Fallo la carga del contenido inicial.' }
 }
 
 # 6. Compilacion de Activos Vite

@@ -38,7 +38,7 @@
                 <img src="{{ asset('images/logo-electrocentro.png') }}" alt="ELECTROCENTRO S. A." width="165" height="34">
                 <p><b>Seguimiento del Plan de Gobierno Digital</b>SIGELECTRO, cartera 2023 a 2026</p>
             </div>
-            <div class="rep-titulo"><h1>{{ $titulo }}</h1><span class="rep-sello">DATOS DEMOSTRATIVOS</span></div>
+            <div class="rep-titulo"><h1>{{ $titulo }}</h1></div>
             <dl class="rep-ficha">
                 <div><dt>Fecha de los datos</dt><dd class="num">{{ $contexto['fecha_corte'] }}</dd></div>
                 <div><dt>Modalidad</dt><dd>{{ $contexto['modo'] === 'CORTE_COMUN' ? 'Todos en la misma fecha' : 'Último reporte de cada proyecto' }}<small>{{ $contexto['modo'] }}</small></dd></div>
@@ -188,7 +188,7 @@
                 <div><dt><b>Línea base (LB):</b></dt> <dd>hitos aprobados al planificar el proyecto.</dd></div>
                 <div><dt><b>Con retraso:</b></dt> <dd>proyecto activo con al menos un hito de línea base vencido.</dd></div>
                 <div><dt><b>Diferencia entre gasto y plan:</b></dt> <dd>si es negativa, se gastó menos de lo planificado. No equivale a ahorro.</dd></div>
-                <div><dt><b>Datos:</b></dt> <dd>proyectos y montos del PGD 2023 a 2026; hitos, cortes y riesgos demostrativos.</dd></div>
+                <div><dt><b>Datos:</b></dt> <dd>proyectos y montos del PGD 2023 a 2026; hitos, cortes y riesgos registrados en SIGELECTRO.</dd></div>
             </dl>
         </footer>
     </main>

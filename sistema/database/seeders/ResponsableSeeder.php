@@ -11,7 +11,7 @@ use RuntimeException;
 class ResponsableSeeder extends Seeder
 {
     /**
-     * Carga de usuarios y perfiles demostrativos.
+     * Carga de usuarios y perfiles iniciales.
      * Inserta únicamente identidades ausentes; nunca restablece cuentas existentes.
      * Sin alta interactiva, las claves aleatorias no se publican ni se entregan.
      */

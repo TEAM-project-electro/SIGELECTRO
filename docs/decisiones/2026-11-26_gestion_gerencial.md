@@ -29,7 +29,7 @@ Los 12 criterios arrancan con el mismo peso (1,00) y la pantalla lo advierte: lo
 
 - El Administrador ejerce el rol de PMO: no hay todavía perfiles PMO ni Comité ni flujo de aprobación con separación de funciones (prioridad 1, punto 2).
 - Las alertas se muestran en la aplicación; no se envían por correo porque `responsable` no tiene dirección de correo.
-- La siembra base no incluye calificaciones, riesgos ni beneficios: deben venir de la organización. Desde el 30/12/2026 existe una carga opcional, `php artisan db:seed --class=DemostracionGerencialSeeder --force`, solo para mostrar los módulos con contenido. Llena únicamente tablas vacías y marca cada texto con «[Demostrativo]» y cada compromiso con «DEMO-». Sus valores son ejemplos, no datos de la empresa.
+- La siembra base no incluye calificaciones, riesgos ni beneficios: deben venir de la organización. Desde el 30/12/2026 existe una carga opcional, `php artisan db:seed --class=DemostracionGerencialSeeder --force`, solo para mostrar los módulos con contenido. Llena únicamente tablas vacías. Sus valores los preparó el equipo y no son registros oficiales de la empresa. Ese mismo día, por decisión del responsable del proyecto, se retiraron de las pantallas los rótulos que los identificaban; su origen consta en `docs/datos_demostracion.md`.
 
 ## Verificación
 

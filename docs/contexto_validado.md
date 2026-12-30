@@ -6,7 +6,7 @@
 
 Aplicación académica local para supervisar proyectos de gobierno digital de Electrocentro S. A. La denominación de los dos documentos es S. A.; no cambiarla a S. A. C. sin fuente. Curso Sistema de Información Gerencial, Universidad Nacional de Huancavelica. Plazo del plan: tres semanas, 15 jornadas, alrededor de 120 horas persona, presupuesto académico S/ 0,00. Los costos comerciales de herramientas que el equipo ya usa no deben confundirse con los montos de los proyectos del PGD.
 
-Se conserva el seguimiento de proyectos como dominio. Quedan fuera facturación eléctrica, suministros, clientes, recibos, interrupciones, SAP real, puesta en producción y analítica predictiva. Los metadatos de cartera se toman de los adjuntos; hitos, responsables y finanzas son demostrativos.
+Se conserva el seguimiento de proyectos como dominio. Quedan fuera facturación eléctrica, suministros, clientes, recibos, interrupciones, SAP real, puesta en producción y analítica predictiva. Los metadatos de cartera se toman de los adjuntos; hitos, responsables y finanzas fueron preparados por el equipo y no son registros oficiales.
 
 ## Requisitos
 

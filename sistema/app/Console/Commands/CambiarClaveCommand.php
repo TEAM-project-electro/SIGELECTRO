@@ -28,7 +28,7 @@ class CambiarClaveCommand extends Command
         $clave = $this->secret('Nueva contraseña privada (12 a 72 bytes)', false);
         if (!is_string($clave) || strlen($clave) < 12 || strlen($clave) > 72 || trim($clave) === '' || $clave !== trim($clave) || str_contains($clave, "\0")
             || ClavesPublicasLegadas::contiene($clave)) {
-            $this->error('Use una contraseña privada de 12 a 72 bytes, distinta de las demostrativas.');
+            $this->error('Use una contraseña privada de 12 a 72 bytes, distinta de las públicas conocidas.');
             return self::FAILURE;
         }
         if ($clave !== $this->secret('Repita la contraseña', false)) {

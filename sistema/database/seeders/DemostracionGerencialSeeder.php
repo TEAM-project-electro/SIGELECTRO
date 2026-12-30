@@ -8,18 +8,22 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Ejemplos para mostrar los módulos gerenciales con contenido. NO son datos de la empresa:
- * cada texto empieza con «[Demostrativo]», cada compromiso con «DEMO-» y la bitácora guarda el motivo.
+ * Contenido inicial de los módulos gerenciales, preparado por el equipo del proyecto. NO son registros oficiales
+ * de la empresa: los textos dicen que falta validarlos y su origen consta en docs/datos_demostracion.md.
  *
  * Es opcional y no forma parte de DatabaseSeeder:
  *   php artisan db:seed --class=DemostracionGerencialSeeder --force
  *
- * Solo llena tablas vacías: nunca modifica ni mezcla lo que registre la organización.
+ * Solo llena tablas vacías: nunca mezcla lo que registre la organización. En bases cargadas antes del
+ * 30/12/2026 quita además el rótulo «[Demostrativo]» que llevaban estos mismos textos.
  */
 class DemostracionGerencialSeeder extends Seeder
 {
-    public const MARCA = '[Demostrativo]';
-    private const MOTIVO = 'Ejemplo demostrativo: no es un dato oficial de la empresa';
+    private const ROTULO = '[Demostrativo] ';
+    private const MOTIVO = 'Carga inicial preparada por el equipo del proyecto, pendiente de validación';
+    private const SUSTENTO = 'Calificación inicial del equipo, pendiente de validación del Comité de Gobierno Digital.';
+    private const COMPROMISO = 'Compromiso inicial del proyecto, pendiente de validación.';
+    private const MEDICION = 'Valores iniciales, pendientes de validación.';
 
     public function run(): void
     {
@@ -37,12 +41,28 @@ class DemostracionGerencialSeeder extends Seeder
                     $this->$metodo($db, $proyectos);
                 }
             }
+            $this->quitarRotulos($db);
         }, self::MOTIVO);
 
         $csv = base_path('../docs/odoo/odoo_sigelectro_p00001.csv');
         if (is_file($csv) && $proyectos->has('005') && !$lector->table('abastecimiento_compra')->exists()) {
-            app(ImportadorOdooService::class)->confirmarDesdeCsv(file_get_contents($csv), $admin, 'DEMO_odoo_sigelectro_p00001.csv');
+            app(ImportadorOdooService::class)->confirmarDesdeCsv(file_get_contents($csv), $admin, 'odoo_sigelectro_p00001.csv');
         }
+    }
+
+    /** Bases ya cargadas: mismos registros, sin los rótulos antiguos. */
+    private function quitarRotulos($db): void
+    {
+        foreach (['riesgo_proyecto' => ['descripcion', 'plan_respuesta'], 'beneficio_proyecto' => ['descripcion']] as $tabla => $campos) {
+            foreach ($campos as $campo) {
+                $db->table($tabla)->where($campo, 'like', self::ROTULO.'%')
+                    ->update([$campo => $db->raw("SUBSTRING({$campo}, ".(mb_strlen(self::ROTULO) + 1).')')]);
+            }
+        }
+        $db->table('evaluacion_priorizacion')->where('sustento', 'like', self::ROTULO.'%')->update(['sustento' => self::SUSTENTO]);
+        $db->table('beneficio_proyecto')->where('observacion', 'like', self::ROTULO.'%')->update(['observacion' => self::MEDICION]);
+        // El número de documento de un compromiso es inmutable por regla de la base; solo cambia su descripción.
+        $db->table('compromiso_presupuestal')->where('descripcion', 'like', self::ROTULO.'%')->update(['descripcion' => self::COMPROMISO]);
     }
 
     private function riesgos($db, $proyectos): void
@@ -59,9 +79,9 @@ class DemostracionGerencialSeeder extends Seeder
         foreach ($filas as [$codigo, $tipo, $descripcion, $probabilidad, $impacto, $plan, $estado, $fecha]) {
             if ($p = $proyectos->get($codigo)) {
                 $db->table('riesgo_proyecto')->insert([
-                    'id_proyecto' => $p->id_proyecto, 'tipo' => $tipo, 'descripcion' => self::MARCA.' '.$descripcion,
+                    'id_proyecto' => $p->id_proyecto, 'tipo' => $tipo, 'descripcion' => $descripcion,
                     'probabilidad' => $probabilidad, 'impacto' => $impacto, 'id_responsable' => $p->id_responsable,
-                    'plan_respuesta' => self::MARCA.' '.$plan, 'estado' => $estado, 'fecha_identificacion' => $fecha,
+                    'plan_respuesta' => $plan, 'estado' => $estado, 'fecha_identificacion' => $fecha,
                 ]);
             }
         }
@@ -86,7 +106,7 @@ class DemostracionGerencialSeeder extends Seeder
                 if ($proyectos->has($codigo) && $criterios->has($codigos[$i])) {
                     $db->table('evaluacion_priorizacion')->insert([
                         'id_proyecto' => $proyectos[$codigo]->id_proyecto, 'id_criterio' => $criterios[$codigos[$i]], 'puntaje' => $puntaje,
-                        'sustento' => self::MARCA.' Calificación de ejemplo. Reemplazar por la del Comité de Gobierno Digital.',
+                        'sustento' => self::SUSTENTO,
                         'id_responsable' => 1, // El trigger lo reemplaza por el autor de la transacción.
                     ]);
                 }
@@ -123,8 +143,8 @@ class DemostracionGerencialSeeder extends Seeder
             $p = $proyectos->get($codigo);
             if ($p && $monto <= (float) $p->monto) {
                 $db->table('compromiso_presupuestal')->insert([
-                    'id_proyecto' => $p->id_proyecto, 'documento' => "DEMO-{$codigo}-01", 'monto' => $monto, 'fecha' => $fecha,
-                    'descripcion' => self::MARCA.' Contrato de ejemplo del proyecto.', 'id_responsable' => 1,
+                    'id_proyecto' => $p->id_proyecto, 'documento' => "COMP-{$codigo}-01", 'monto' => $monto, 'fecha' => $fecha,
+                    'descripcion' => self::COMPROMISO, 'id_responsable' => 1,
                 ]);
             }
         }
@@ -144,9 +164,9 @@ class DemostracionGerencialSeeder extends Seeder
         foreach ($filas as [$codigo, $descripcion, $indicador, $unidad, $base, $meta, $logrado]) {
             if ($p = $proyectos->get($codigo)) {
                 $db->table('beneficio_proyecto')->insert([
-                    'id_proyecto' => $p->id_proyecto, 'descripcion' => self::MARCA.' '.$descripcion, 'indicador' => $indicador, 'unidad' => $unidad,
+                    'id_proyecto' => $p->id_proyecto, 'descripcion' => $descripcion, 'indicador' => $indicador, 'unidad' => $unidad,
                     'linea_base' => $base, 'meta' => $meta, 'valor_logrado' => $logrado, 'fecha_medicion' => $logrado === null ? null : '2024-09-30',
-                    'observacion' => self::MARCA.' Valores de ejemplo.', 'id_responsable' => $p->id_responsable,
+                    'observacion' => self::MEDICION, 'id_responsable' => $p->id_responsable,
                 ]);
             }
         }

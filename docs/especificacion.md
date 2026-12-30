@@ -24,7 +24,7 @@ Desarrollar una aplicación web académica local para la supervisión y seguimie
 ### 1.3 Límites Explícitos
 - Ámbito estrictamente académico y local (desarrollo para el curso de SIG, UNH).
 - Queda totalmente fuera la facturación eléctrica comercial, suministro a clientes, SAP real en producción, operaciones de subestaciones y analítica predictiva.
-- Los datos de hitos, montos de avance y nombres de responsables ficticios son estrictamente demostrativos.
+- Los datos de hitos, montos de avance y nombres de responsables fueron preparados por el equipo para el curso; no son registros oficiales de la empresa.
 
 ---
 

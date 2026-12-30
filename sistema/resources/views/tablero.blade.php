@@ -52,7 +52,6 @@
 <x-encabezado icono="layout-dashboard" titulo="Tablero Gerencial de Seguimiento PGD">
     <span class="tabular-nums">{{ $datos['contexto']['rango_fechas_texto'] }}</span>
     <span class="inline-flex items-center gap-1.5"><x-icon name="database" class="w-4 h-4 text-slate-500" />{{ $origen === 'DW' ? 'Data Mart Analítico' : 'Base Operativa en Vivo' }}</span>
-    <x-badge variant="warning" size="sm">DATOS DEMOSTRATIVOS</x-badge>
     <x-slot:acciones>
         <button type="button" data-abrir="ventana-calculo" class="sig-btn-secondary h-10 px-4 text-sm"><x-icon name="sliders-horizontal" class="w-4 h-4" />Opciones de cálculo @if($calculoPropio || $estadoDw['desactualizado'])<span class="w-2 h-2 rounded-full bg-amber-500"><span class="sr-only">(con avisos)</span></span>@endif</button>
         <a href="{{ route('reportes.index', $consulta) }}" class="sig-btn-primary h-10 px-4 text-sm"><x-icon name="file-text" class="w-4 h-4" />Generar reporte</a>

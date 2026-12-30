@@ -76,7 +76,7 @@ Crear una tabla vacía llamada `_Medidas` y agregar las expresiones DAX de [`doc
 ### Página 1: Resumen Ejecutivo (Boceto Figura 5 del informe)
 1. **Encabezado Institucional:**
    - Título: *SIG Electrocentro S. A. - Seguimiento de Cartera PGD*.
-   - Badge: *Datos Demostrativos - Prototipo Académico*.
+   - Pie: *Proyectos y montos del PGD 2023 a 2026*.
 2. **Cuatro Tarjetas de KPIs:**
    - Tarjeta 1: `[KPI 1 Avance Hitos Formateado]` con subtítulo *"Hitos LB Concluidos"*.
    - Tarjeta 2: `[KPI 2 Proyectos Retraso Formateado]` con color condicional de alerta.
