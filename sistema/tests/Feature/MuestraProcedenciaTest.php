@@ -53,15 +53,15 @@ class MuestraProcedenciaTest extends TestCase
     }
 
     /**
-     * Verifica los 10 proyectos del PGD y la suma exacta de S/ 8,623,550.00.
+     * Verifica los 19 proyectos oficiales del PGD y la suma exacta de S/ 10,819,550.00.
      */
     public function test_cartera_10_proyectos_y_presupuesto_total(): void
     {
         $count = DB::table('proyecto')->count();
-        $this->assertEquals(10, $count, 'Deben existir exactamente 10 proyectos en cartera PGD.');
+        $this->assertEquals(19, $count, 'Deben existir exactamente 19 proyectos en cartera PGD.');
 
         $totalMonto = DB::table('proyecto')->sum('monto');
-        $this->assertEquals(8623550.00, (float) $totalMonto, 'El monto total de cartera debe ser S/ 8,623,550.00.');
+        $this->assertEquals(10819550.00, (float) $totalMonto, 'El monto total de cartera debe ser S/ 10,819,550.00.');
 
         // Verificar estados de proyectos
         $cerrados = DB::table('proyecto')->where('estado', 'Cerrado')->pluck('codigo_pgd')->toArray();
@@ -70,6 +70,9 @@ class MuestraProcedenciaTest extends TestCase
 
         $enCurso = DB::table('proyecto')->where('estado', 'En curso')->count();
         $this->assertEquals(7, $enCurso, 'Deben existir 7 proyectos en curso.');
+
+        $pendientes = DB::table('proyecto')->where('estado', 'Pendiente')->count();
+        $this->assertEquals(9, $pendientes, 'Deben existir 9 proyectos pendientes del PGD.');
     }
 
     /**
@@ -109,13 +112,15 @@ class MuestraProcedenciaTest extends TestCase
     public function test_vista_indicadores_proyecto(): void
     {
         $indicadores = DB::table('v_indicadores_proyecto')->get();
-        $this->assertCount(10, $indicadores);
+        $this->assertCount(19, $indicadores);
 
         foreach ($indicadores as $ind) {
             $this->assertNotNull($ind->codigo_pgd);
             $this->assertNotNull($ind->nombre);
             $this->assertNotNull($ind->estado);
-            $this->assertNotNull($ind->ultimo_reporte);
+            if ($ind->estado !== 'Pendiente') {
+                $this->assertNotNull($ind->ultimo_reporte);
+            }
             $this->assertGreaterThanOrEqual(0, $ind->hitos_lb_total);
             $this->assertGreaterThanOrEqual(0, $ind->hitos_lb_concluidos);
         }

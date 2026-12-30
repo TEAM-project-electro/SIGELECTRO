@@ -8,8 +8,10 @@ use Illuminate\Support\Facades\DB;
 class ProyectoSeeder extends Seeder
 {
     /**
-     * Carga de los 10 proyectos canónicos de la muestra PGD 2023-2026.
-     * Monto total exacto: S/ 8,623,550.00.
+     * Carga completa de los 19 proyectos oficiales de la cartera PGD 2023-2026 de Electrocentro S. A.
+     * Monto total exacto: S/ 10,819,550.00 (PGD pág. 28 y Anexo B, págs. 43-59).
+     * Los 10 proyectos con seguimiento activo/cerrado conservan sus hitos y cortes; los 9 proyectos
+     * restantes del PGD se incorporan en estado Pendiente sin inventar avances ni gastos.
      * Idempotente por codigo_pgd.
      */
     public function run(): void
@@ -19,6 +21,39 @@ class ProyectoSeeder extends Seeder
 
         $proyectos = [
             [
+                'codigo_pgd' => '001',
+                'nombre' => 'Remodelación de Data Center',
+                'ogd_codigo' => 'OGD 03',
+                'monto' => 200000.00,
+                'anio_inicio' => 2023,
+                'anio_fin' => 2024,
+                'estado' => 'Pendiente',
+                'resp_usuario' => 'lrojas',
+                'fuente' => 'Cartera PGD 2023 a 2026',
+            ],
+            [
+                'codigo_pgd' => '002',
+                'nombre' => 'Red de acceso Wifi Corporativo',
+                'ogd_codigo' => 'OGD 03',
+                'monto' => 250000.00,
+                'anio_inicio' => 2023,
+                'anio_fin' => 2024,
+                'estado' => 'Pendiente',
+                'resp_usuario' => 'lrojas',
+                'fuente' => 'Cartera PGD 2023 a 2026',
+            ],
+            [
+                'codigo_pgd' => '004',
+                'nombre' => 'Implementación Sistema Grabación de voz y gestión de incidencias',
+                'ogd_codigo' => 'OGD 05',
+                'monto' => 100000.00,
+                'anio_inicio' => 2023,
+                'anio_fin' => 2024,
+                'estado' => 'Pendiente',
+                'resp_usuario' => 'aquispe',
+                'fuente' => 'Cartera PGD 2023 a 2026',
+            ],
+            [
                 'codigo_pgd' => '005',
                 'nombre' => 'Equipos de ciberseguridad',
                 'ogd_codigo' => 'OGD 04',
@@ -27,6 +62,28 @@ class ProyectoSeeder extends Seeder
                 'anio_fin' => 2024,
                 'estado' => 'En curso',
                 'resp_usuario' => 'aquispe',
+                'fuente' => 'Cartera PGD 2023 a 2026',
+            ],
+            [
+                'codigo_pgd' => '007',
+                'nombre' => 'Switches LAN e industriales para oficinas y subestaciones',
+                'ogd_codigo' => 'OGD 03',
+                'monto' => 450000.00,
+                'anio_inicio' => 2023,
+                'anio_fin' => 2024,
+                'estado' => 'Pendiente',
+                'resp_usuario' => 'lrojas',
+                'fuente' => 'Cartera PGD 2023 a 2026',
+            ],
+            [
+                'codigo_pgd' => '008',
+                'nombre' => 'Consola de gestión de equipos informáticos - Server',
+                'ogd_codigo' => 'OGD 04',
+                'monto' => 100000.00,
+                'anio_inicio' => 2023,
+                'anio_fin' => 2024,
+                'estado' => 'Pendiente',
+                'resp_usuario' => 'lrojas',
                 'fuente' => 'Cartera PGD 2023 a 2026',
             ],
             [
@@ -85,6 +142,28 @@ class ProyectoSeeder extends Seeder
                 'fuente' => 'Cartera PGD 2023 a 2026',
             ],
             [
+                'codigo_pgd' => '018',
+                'nombre' => 'Lanzar la estrategia digital de la entidad con los servidores públicos internos y medios externos',
+                'ogd_codigo' => 'OGD 01',
+                'monto' => 150000.00,
+                'anio_inicio' => 2023,
+                'anio_fin' => 2023,
+                'estado' => 'Pendiente',
+                'resp_usuario' => 'aquispe',
+                'fuente' => 'Cartera PGD 2023 a 2026',
+            ],
+            [
+                'codigo_pgd' => '019',
+                'nombre' => 'Implementar la página web DISTRILUZ en la Plataforma Digital Única del Estado Peruano GOB.PE',
+                'ogd_codigo' => 'OGD 05',
+                'monto' => 150000.00,
+                'anio_inicio' => 2023,
+                'anio_fin' => 2023,
+                'estado' => 'Pendiente',
+                'resp_usuario' => 'aquispe',
+                'fuente' => 'Cartera PGD 2023 a 2026',
+            ],
+            [
                 'codigo_pgd' => '020',
                 'nombre' => 'Transición al protocolo IPv6',
                 'ogd_codigo' => 'OGD 03',
@@ -93,6 +172,17 @@ class ProyectoSeeder extends Seeder
                 'anio_fin' => 2025,
                 'estado' => 'En curso',
                 'resp_usuario' => 'lrojas',
+                'fuente' => 'Cartera PGD 2023 a 2026',
+            ],
+            [
+                'codigo_pgd' => '021',
+                'nombre' => 'Incorporación de información geográfica de infraestructura eléctrica a la Plataforma Georreferenciada',
+                'ogd_codigo' => 'OGD 05',
+                'monto' => 96000.00,
+                'anio_inicio' => 2023,
+                'anio_fin' => 2023,
+                'estado' => 'Pendiente',
+                'resp_usuario' => 'aquispe',
                 'fuente' => 'Cartera PGD 2023 a 2026',
             ],
             [
@@ -126,6 +216,17 @@ class ProyectoSeeder extends Seeder
                 'anio_fin' => 2023,
                 'estado' => 'En curso',
                 'resp_usuario' => 'aquispe',
+                'fuente' => 'Cartera PGD 2023 a 2026',
+            ],
+            [
+                'codigo_pgd' => '029',
+                'nombre' => 'Video vigilancia con tecnología IP y analítica para oficinas y subestaciones',
+                'ogd_codigo' => 'OGD 05',
+                'monto' => 700000.00,
+                'anio_inicio' => 2023,
+                'anio_fin' => 2024,
+                'estado' => 'Pendiente',
+                'resp_usuario' => 'lrojas',
                 'fuente' => 'Cartera PGD 2023 a 2026',
             ],
         ];

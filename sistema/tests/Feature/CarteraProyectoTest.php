@@ -46,7 +46,7 @@ class CarteraProyectoTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Cartera de Proyectos de Gobierno Digital');
-        $response->assertSee('S/ 8,623,550.00'); // Monto total en métricas
+        $response->assertSee('S/ 10,819,550.00'); // Monto total en métricas
         $response->assertSee('005');
         $response->assertSee('010');
         $response->assertSee('014');

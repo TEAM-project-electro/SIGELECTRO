@@ -101,7 +101,7 @@ class DataWarehouseEtlTest extends TestCase
 
         $this->assertEquals(24, $conteoAvance1, 'fact_avance_proyecto debe tener 24 filas canónicas.');
         $this->assertEquals(26, $conteoHito1, 'fact_hito debe tener 26 filas canónicas.');
-        $this->assertEquals(10, $conteoProyectos1, 'dim_proyecto debe tener 10 proyectos.');
+        $this->assertEquals(19, $conteoProyectos1, 'dim_proyecto debe tener 19 proyectos.');
 
         // Ejecución 2
         $res2 = $this->etlService->ejecutar();
@@ -151,10 +151,10 @@ class DataWarehouseEtlTest extends TestCase
 
         // 1. v_kpi_cartera
         $this->assertNotNull($metricas['kpi_cartera']);
-        $this->assertEquals(10, $metricas['kpi_cartera']->total_proyectos);
+        $this->assertEquals(19, $metricas['kpi_cartera']->total_proyectos);
 
         // 2. v_proyectos_por_estado
-        $this->assertCount(2, $metricas['proyectos_por_estado']); // En curso y Cerrado
+        $this->assertCount(3, $metricas['proyectos_por_estado']); // En curso, Pendiente y Cerrado
 
         // 3. v_evolucion_por_corte
         $this->assertGreaterThan(0, $metricas['evolucion_por_corte']->count());

@@ -20,10 +20,10 @@ class CorreccionesAuditoriaTest extends TestCase
         try {
             $this->assertTrue($etl->ejecutar()['exito']);
             $clave=DB::connection('dw_lector')->table('dim_proyecto')->where('id_proyecto',1)->value('sk_proyecto');
-            $this->assertEquals(11,$etl->consultarDw()['resumen']['total_proyectos']);
+            $this->assertEquals(20,$etl->consultarDw()['resumen']['total_proyectos']);
             $db->table('proyecto')->where('id_proyecto',$id)->delete();
             $this->assertTrue($etl->ejecutar()['exito']);
-            $this->assertEquals(10,$etl->consultarDw()['resumen']['total_proyectos']);
+            $this->assertEquals(19,$etl->consultarDw()['resumen']['total_proyectos']);
             $this->assertEquals($clave,DB::connection('dw_lector')->table('dim_proyecto')->where('id_proyecto',1)->value('sk_proyecto'));
         } finally {
             $db->table('proyecto')->where('id_proyecto',$id)->delete();

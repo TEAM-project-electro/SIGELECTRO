@@ -377,8 +377,8 @@ class IndicadoresMotorTest extends TestCase
             'fecha_corte' => '2024-06-30',
         ]);
 
-        $this->assertEquals(10, $resultado['resumen']['total_proyectos']);
-        $this->assertEquals(8623550.00, $resultado['resumen']['monto_total_cartera']);
+        $this->assertEquals(19, $resultado['resumen']['total_proyectos']);
+        $this->assertEquals(10819550.00, $resultado['resumen']['monto_total_cartera']);
         $this->assertNotNull($resultado['resumen']['avance_hitos']['valor']);
         $this->assertNotNull($resultado['resumen']['proyectos_retraso']['valor']);
         $this->assertNotNull($resultado['resumen']['desviacion_presupuestal']['valor']);

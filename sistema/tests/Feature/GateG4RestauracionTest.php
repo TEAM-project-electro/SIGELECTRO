@@ -197,13 +197,13 @@ class GateG4RestauracionTest extends TestCase
      */
     public function test_conteos_y_montos_concilian_al_100_por_ciento(): void
     {
-        // 1. Proyectos: 10 proyectos, S/ 8,623,550.00
+        // 1. Proyectos: 19 proyectos, S/ 10,819,550.00
         $proyectosOp = DB::connection('mysql')->selectOne("
             SELECT COUNT(*) AS total, SUM(monto) AS monto 
             FROM seguimiento_gd_restaurada.proyecto
         ");
-        $this->assertEquals(10, $proyectosOp->total, 'Deben existir exactamente 10 proyectos en la base restaurada');
-        $this->assertEquals(8623550.00, (float)$proyectosOp->monto, 'El monto total debe ser S/ 8,623,550.00');
+        $this->assertEquals(19, $proyectosOp->total, 'Deben existir exactamente 19 proyectos en la base restaurada');
+        $this->assertEquals(10819550.00, (float)$proyectosOp->monto, 'El monto total debe ser S/ 10,819,550.00');
 
         // 2. Hitos: 26 hitos
         $hitosOp = DB::connection('mysql')->selectOne("
@@ -231,8 +231,8 @@ class GateG4RestauracionTest extends TestCase
             SELECT COUNT(*) AS total, SUM(monto) AS monto 
             FROM dw_seguimiento_gd_restaurada.dim_proyecto
         ");
-        $this->assertEquals(10, $dimProy->total, 'DW debe tener 10 proyectos');
-        $this->assertEquals(8623550.00, (float)$dimProy->monto, 'DW monto total adjudicado debe coincidir');
+        $this->assertEquals(19, $dimProy->total, 'DW debe tener 19 proyectos');
+        $this->assertEquals(10819550.00, (float)$dimProy->monto, 'DW monto total adjudicado debe coincidir');
 
         $factHitos = DB::connection('mysql')->selectOne("SELECT COUNT(*) AS total FROM dw_seguimiento_gd_restaurada.fact_hito");
         $this->assertEquals(26, $factHitos->total, 'DW debe tener 26 hitos');
@@ -259,10 +259,10 @@ class GateG4RestauracionTest extends TestCase
             ORDER BY id_proyecto ASC
         ");
 
-        $this->assertCount(10, $indicadoresOriginal);
-        $this->assertCount(10, $indicadoresRestaurado);
+        $this->assertCount(19, $indicadoresOriginal);
+        $this->assertCount(19, $indicadoresRestaurado);
 
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 19; $i++) {
             $orig = $indicadoresOriginal[$i];
             $rest = $indicadoresRestaurado[$i];
 

@@ -66,7 +66,7 @@ class GateG3ReportesExportacionTest extends TestCase
 
         $resImprimir->assertStatus(200);
         $resImprimir->assertSee('DATOS DEMOSTRATIVOS');
-        $resImprimir->assertSee('8,623,550.00'); // Monto total cartera
+        $resImprimir->assertSee('10,819,550.00'); // Monto total cartera
         $resImprimir->assertSee('CORTE_COMUN');
         $resImprimir->assertSee('2024-06-30');
 
@@ -105,7 +105,7 @@ class GateG3ReportesExportacionTest extends TestCase
         $this->assertStringContainsString('005', $content);
         $this->assertStringContainsString('010', $content);
         $this->assertStringContainsString('023', $content);
-        $this->assertStringContainsString('8623550.00', $content);
+        $this->assertStringContainsString('10819550.00', $content);
     }
 
     /**
