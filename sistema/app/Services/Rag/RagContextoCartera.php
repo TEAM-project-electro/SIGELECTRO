@@ -212,24 +212,32 @@ class RagContextoCartera
     private function agregarOdoo(array &$fragmentos, array $idsVisibles, array $visibles): void
     {
         try {
+            // Cada fila es una línea de una orden; el importe puede faltar en el CSV de Odoo.
             $compras = DB::connection('lector')->table('abastecimiento_compra')
                 ->whereIn('id_proyecto', $idsVisibles)
                 ->orderByDesc('fecha_orden')
-                ->limit(10)
+                ->orderByDesc('id_abastecimiento')
                 ->get();
             if ($compras->isEmpty()) {
                 return;
             }
-            $total = $compras->sum(fn ($c) => (float) $c->monto_total);
-            $detalle = $compras->map(function ($c) use ($visibles) {
-                $cod = $visibles[(int) $c->id_proyecto]['codigo_pgd'] ?? (string) $c->id_proyecto;
-                return sprintf("OC %s (Proyecto %s, %s, S/ %s, estado %s)", $c->referencia_odoo, $cod, $c->proveedor, number_format((float) $c->monto_total, 2), $c->estado);
-            })->implode('; ');
+            $detalle = $compras->take(10)->map(fn ($c) => sprintf(
+                'Orden %s del %s (Proyecto %s, %s, %s): importe %s, comprado %s, recibido %s, pendiente %s%s',
+                $c->orden_compra, $c->fecha_orden ?? 'fecha no registrada', $visibles[(int) $c->id_proyecto]['codigo_pgd'], $c->proveedor, $c->producto,
+                $c->importe_total !== null ? 'S/ '.number_format((float) $c->importe_total, 2) : 'no registrado',
+                number_format((float) $c->cantidad_comprada, 2), number_format((float) $c->cantidad_recibida, 2), number_format((float) $c->saldo_pendiente, 2),
+                str_starts_with((string) $c->archivo_origen, 'DEMO_') ? ' [ejemplo demostrativo]' : ''
+            ))->implode('; ');
             $fragmentos[] = [
                 'origen' => 'cartera',
                 'titulo' => 'Datos vivos de abastecimiento Odoo',
                 'seccion' => 'Órdenes de compra importadas desde Odoo',
-                'texto' => sprintf("Órdenes de compra Odoo vinculadas a proyectos visibles (%d registros, total S/ %s): %s.", $compras->count(), number_format($total, 2), $detalle),
+                'texto' => sprintf(
+                    'Compras y recepciones de Odoo en proyectos visibles: %d línea(s) de compra, %d con saldo pendiente de recibir, importe registrado S/ %s. %s: %s.',
+                    $compras->count(), $compras->filter(fn ($c) => (float) $c->saldo_pendiente > 0)->count(),
+                    number_format((float) $compras->sum('importe_total'), 2),
+                    $compras->count() > 10 ? 'Las 10 más recientes' : 'Detalle', $detalle
+                ),
             ];
         } catch (\Throwable $e) {
             // Esquema sin tabla de abastecimiento.
