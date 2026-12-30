@@ -158,7 +158,7 @@
         <div class="px-5 py-3.5 border-b border-slate-200"><h2 id="titulo-registradas" class="text-base font-bold text-slate-900">Compras registradas en el SIG</h2></div>
         <div class="overflow-x-auto">
             <table class="sig-tabla">
-                <thead><tr><th>Orden y producto</th><th>Proyecto</th><th>Proveedor</th><th class="text-right">Recibida</th><th class="text-right">Total (S/)</th></tr></thead>
+                <thead><tr><th>Orden y producto</th><th>Proyecto</th><th>Proveedor</th><th class="text-right">Recibida</th><th>Entrega</th><th class="text-right">Total (S/)</th></tr></thead>
                 <tbody>
                 @forelse($compras as $c)
                     <tr>
@@ -166,10 +166,11 @@
                         <td data-etiqueta="Proyecto"><a class="font-semibold text-brand-700 hover:underline" href="{{ route('proyectos.show', $c->id_proyecto) }}#compras">PGD {{ $c->proyecto->codigo_pgd }}</a></td>
                         <td data-etiqueta="Proveedor">{{ $c->proveedor }}</td>
                         <td data-etiqueta="Recibida" class="text-right tabular-nums">{{ number_format((float) $c->cantidad_recibida, 2) }} de {{ number_format((float) $c->cantidad_comprada, 2) }}</td>
+                        <td data-etiqueta="Entrega">@php [$entrega, $variante, $iconoEntrega] = $c->entrega(); @endphp<x-badge :variant="$variante" :icon="$iconoEntrega">{{ $entrega }}</x-badge></td>
                         <td data-etiqueta="Total (S/)" class="text-right tabular-nums font-semibold">{{ $c->importe_total !== null ? number_format((float) $c->importe_total, 2) : 'Sin dato' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="!py-12"><x-vacio icono="shopping-cart" texto="Aún no hay compras registradas." /></td></tr>
+                    <tr><td colspan="6" class="!py-12"><x-vacio icono="shopping-cart" texto="Aún no hay compras registradas." /></td></tr>
                 @endforelse
                 </tbody>
             </table>

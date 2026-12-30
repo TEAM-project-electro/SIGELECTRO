@@ -58,6 +58,12 @@ class ClienteOdoo
         return $registros;
     }
 
+    /** Indica si el módulo que aporta ese campo está instalado en Odoo. */
+    public function tieneCampo(string $modelo, string $campo): bool
+    {
+        return isset(((array) $this->ejecutar($modelo, 'fields_get', [[$campo]], ['attributes' => ['type']]))[$campo]);
+    }
+
     private function entrar(): int
     {
         if ($this->uid !== null) {
@@ -139,7 +145,7 @@ class ClienteOdoo
         return match (true) {
             str_contains($detalle, 'database') && str_contains($detalle, 'does not exist') => 'La base «'.config('odoo.base').'» no existe en ese Odoo. Revise ODOO_BASE.',
             str_ends_with($tipo, 'AccessDenied') => 'Odoo rechazó el usuario o la clave de API. Revise ODOO_USUARIO y ODOO_CLAVE_API.',
-            str_ends_with($tipo, 'AccessError') => 'El usuario de Odoo no tiene permiso para ver Compras. Asígnele el permiso de Compras en Odoo.',
+            str_ends_with($tipo, 'AccessError') => 'El usuario de Odoo no tiene permiso para ver Compras o sus recepciones. Asígnele el permiso de Compras en Odoo.',
             str_contains($detalle, 'purchase.order') => 'El módulo Compras no está instalado en esa base de Odoo.',
             default => 'Odoo devolvió un error y no se leyó ninguna compra.',
         };
