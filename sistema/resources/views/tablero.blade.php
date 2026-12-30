@@ -6,28 +6,24 @@
 @php
     $resumen = $datos['resumen'];
     $consulta = array_merge(request()->query(), ['revision_esperada' => $datos['contexto']['revision_datos']]);
-    $desv = $resumen['desviacion_presupuestal']['valor'];
     $avanceNum = is_numeric($resumen['avance_hitos']['valor'] ?? null) ? min(100, max(0, (float) $resumen['avance_hitos']['valor'])) : 0;
     $totProy = max(1, (int) $resumen['total_proyectos']);
-    $pctCurso = round(($resumen['conteo_estados']['En curso'] / $totProy) * 100, 1);
-    $pctPend = round(($resumen['conteo_estados']['Pendiente'] / $totProy) * 100, 1);
-    $pctCerr = round(($resumen['conteo_estados']['Cerrado'] / $totProy) * 100, 1);
 @endphp
 
 {{-- Encabezado ejecutivo --}}
 <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
     <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2 mb-1.5">
-            <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-2xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                 DATOS DEMOSTRATIVOS
             </span>
             <span class="inline-flex items-center gap-1.5 text-xs text-slate-600">
                 <span class="w-1.5 h-1.5 rounded-full {{ $origen === 'DW' ? 'bg-brand-600' : 'bg-energy-500' }}" aria-hidden="true"></span>
                 <span>{{ $origen === 'DW' ? 'Data Mart Analítico' : 'Base Operativa en Vivo' }}</span>
             </span>
-            <span class="text-xs font-mono text-slate-500">v{{ $datos['contexto']['revision_datos'] }}</span>
+            <span class="text-xs tabular-nums text-slate-500">v{{ $datos['contexto']['revision_datos'] }}</span>
             @if($estadoDw['desactualizado'])
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-[11px] font-medium text-amber-800">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-2xs font-medium text-amber-800">
                     Data Mart desactualizado (v{{ $estadoDw['revision_dw'] }})
                     @if(Auth::user()->esAdmin())
                         <button type="button" onclick="ejecutarRecargaEtl()" class="underline font-semibold text-brand-800 hover:text-brand-950">Actualizar</button>
@@ -35,21 +31,17 @@
                 </span>
             @endif
         </div>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Tablero Gerencial de Seguimiento PGD</h1>
+        <h1 class="sig-titulo">Tablero Gerencial de Seguimiento PGD</h1>
         <p class="text-sm text-slate-600 mt-1">{{ $datos['contexto']['rango_fechas_texto'] }}</p>
     </div>
 
     <div class="flex flex-wrap items-center gap-2 shrink-0">
         <a href="{{ route('reportes.csv', $consulta) }}" class="sig-btn-secondary">
-            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-            </svg>
+            <x-icon name="download" class="w-4 h-4" />
             <span>Descargar CSV</span>
         </a>
         <a href="{{ route('reportes.imprimir', $consulta) }}" target="_blank" rel="noopener" class="sig-btn-primary">
-            <svg class="w-4 h-4 text-brand-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-            </svg>
+            <x-icon name="printer" class="w-4 h-4" />
             <span>Ver reporte</span>
         </a>
     </div>
@@ -67,7 +59,7 @@
     </div>
     <div>
         <label for="fecha_corte" class="block text-xs font-semibold text-slate-700 mb-1">Fecha de corte</label>
-        <select id="fecha_corte" name="fecha_corte" class="sig-input text-xs py-2 font-mono">
+        <select id="fecha_corte" name="fecha_corte" class="sig-input text-xs py-2 tabular-nums">
             @foreach($fechasCorteDisponibles as $fc)
                 <option value="{{ $fc->fecha_reporte }}" @selected($fechaCorteSeleccionada === $fc->fecha_reporte)>{{ $fc->fecha_reporte }}</option>
             @endforeach
@@ -104,159 +96,182 @@
     </div>
 </form>
 
-{{-- Franja ejecutiva unificada de los cuatro indicadores (RF04) --}}
+{{-- Cuatro indicadores de cartera (RF04) --}}
 <section aria-label="Indicadores principales de cartera">
-    <div class="sig-panel overflow-hidden">
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
-            {{-- KPI 1: Avance de Hitos (LB) --}}
-            <div class="p-5 flex flex-col justify-between">
-                <div>
-                    <p class="text-xs font-semibold text-slate-600">Avance de Hitos (LB)</p>
-                    <p class="text-[30px] leading-tight font-bold text-slate-900 mt-1.5 tabular-nums">
-                        {{ $resumen['avance_hitos']['valor_formateado'] }}
-                    </p>
-                </div>
-                <div class="mt-3.5">
-                    <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden" aria-hidden="true">
-                        <div class="h-full rounded-full bg-brand-600" style="width: {{ $avanceNum }}%"></div>
-                    </div>
-                    <p class="text-xs text-slate-500 mt-2 tabular-nums">
-                        {{ $resumen['avance_hitos']['numerador'] }} de {{ $resumen['avance_hitos']['denominador'] }} hitos concluidos
-                    </p>
-                </div>
-            </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <x-stat-card titulo="Avance de Hitos (LB)" icono="flag" tono="azul" :valor="$resumen['avance_hitos']['valor_formateado']">
+            <div class="h-2 rounded-full bg-slate-200/80 overflow-hidden" aria-hidden="true"><div class="h-full rounded-full bg-brand-500" style="width: {{ $avanceNum }}%"></div></div>
+            <p>{{ $resumen['avance_hitos']['numerador'] }} de {{ $resumen['avance_hitos']['denominador'] }} hitos concluidos</p>
+        </x-stat-card>
 
-            {{-- KPI 2: Proyectos con Retraso --}}
-            <div class="p-5 flex flex-col justify-between {{ $resumen['proyectos_retraso']['numerador'] > 0 ? 'bg-rose-50/35' : '' }}">
-                <div>
-                    <div class="flex items-center justify-between gap-2">
-                        <p class="text-xs font-semibold text-slate-600">Proyectos con Retraso</p>
-                        <span class="w-2 h-2 rounded-full {{ $resumen['proyectos_retraso']['numerador'] > 0 ? 'bg-rose-600' : 'bg-energy-500' }}" aria-hidden="true"></span>
-                    </div>
-                    <p class="text-[30px] leading-tight font-bold mt-1.5 tabular-nums {{ $resumen['proyectos_retraso']['numerador'] > 0 ? 'text-rose-700' : 'text-energy-700' }}">
-                        {{ $resumen['proyectos_retraso']['valor_formateado'] }}
-                    </p>
-                </div>
-                <p class="text-xs text-slate-500 mt-3.5 tabular-nums">
-                    {{ $resumen['proyectos_retraso']['numerador'] }} de {{ $resumen['proyectos_retraso']['denominador'] }} proyectos activos
-                </p>
+        @php $enRetraso = (int) $resumen['proyectos_retraso']['numerador']; @endphp
+        <x-stat-card titulo="Proyectos con Retraso" icono="clock-alert" :tono="$enRetraso > 0 ? 'rojo' : 'verde'" :alerta="$enRetraso > 0" :valor="$resumen['proyectos_retraso']['valor_formateado']">
+            <div class="flex gap-1" aria-hidden="true">
+                @for($i = 0; $i < min(20, (int) $resumen['proyectos_retraso']['denominador']); $i++)
+                    <span class="h-2 flex-1 rounded-full {{ $i < $enRetraso ? 'bg-rose-600' : 'bg-slate-200/80' }}"></span>
+                @endfor
             </div>
+            <p>{{ $enRetraso }} de {{ $resumen['proyectos_retraso']['denominador'] }} proyectos activos</p>
+        </x-stat-card>
 
-            {{-- KPI 3: Desviación Presupuestal --}}
-            <div class="p-5 flex flex-col justify-between">
-                <div>
-                    <p class="text-xs font-semibold text-slate-600">Desviación Presupuestal</p>
-                    <p class="text-[30px] leading-tight font-bold mt-1.5 tabular-nums {{ ($desv ?? 0) > 0 ? 'text-amber-700' : 'text-slate-900' }}">
-                        {{ $resumen['desviacion_presupuestal']['valor_formateado'] }}
-                    </p>
-                </div>
-                <div class="mt-3.5 space-y-0.5 text-xs text-slate-600 tabular-nums">
-                    <div class="flex justify-between gap-2">
-                        <span class="text-slate-500">Gasto</span>
-                        <span class="font-medium text-slate-900">S/&nbsp;{{ number_format($resumen['desviacion_presupuestal']['gasto_acumulado'], 2) }}</span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                        <span class="text-slate-500">Planificado</span>
-                        <span>S/&nbsp;{{ number_format($resumen['desviacion_presupuestal']['presupuesto_planificado'], 2) }}</span>
-                    </div>
-                </div>
-            </div>
+        @php $planTotal = (float) $resumen['desviacion_presupuestal']['presupuesto_planificado']; @endphp
+        @php $gastoTotal = (float) $resumen['desviacion_presupuestal']['gasto_acumulado']; @endphp
+        <x-stat-card titulo="Desviación Presupuestal" icono="wallet" tono="ambar" :valor="$resumen['desviacion_presupuestal']['valor_formateado']">
+            <div class="h-2 rounded-full bg-slate-200/80 overflow-hidden" aria-hidden="true"><div class="h-full rounded-full bg-amber-600" style="width: {{ $planTotal > 0 ? min(100, $gastoTotal / $planTotal * 100) : 0 }}%"></div></div>
+            <p>Gasto S/&nbsp;{{ number_format($gastoTotal, 2) }}<br>Plan S/&nbsp;{{ number_format($planTotal, 2) }}</p>
+        </x-stat-card>
 
-            {{-- KPI 4: Proyectos por Estado --}}
-            <div class="p-5 flex flex-col justify-between">
-                <div>
-                    <p class="text-xs font-semibold text-slate-600">Proyectos por Estado</p>
-                    <div class="flex items-baseline gap-2 mt-1.5">
-                        <p class="text-[30px] leading-tight font-bold text-slate-900 tabular-nums">{{ $resumen['total_proyectos'] }}</p>
-                        <span class="text-xs text-slate-500 font-medium">en cartera</span>
-                    </div>
-                </div>
-                <div class="mt-3.5">
-                    <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden flex" aria-hidden="true">
-                        @if($pctCurso > 0)<div class="h-full bg-energy-500" style="width: {{ $pctCurso }}%"></div>@endif
-                        @if($pctPend > 0)<div class="h-full bg-amber-500" style="width: {{ $pctPend }}%"></div>@endif
-                        @if($pctCerr > 0)<div class="h-full bg-slate-400" style="width: {{ $pctCerr }}%"></div>@endif
-                    </div>
-                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 mt-2 tabular-nums">
-                        <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-energy-500" aria-hidden="true"></span>En curso {{ $resumen['conteo_estados']['En curso'] }}</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>Pendiente {{ $resumen['conteo_estados']['Pendiente'] }}</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-slate-400" aria-hidden="true"></span>Cerrado {{ $resumen['conteo_estados']['Cerrado'] }}</span>
-                    </div>
-                </div>
+        <x-stat-card titulo="Proyectos por Estado" icono="folder-kanban" tono="violeta" :valor="$resumen['total_proyectos']">
+            <div class="flex gap-0.5 h-2 rounded-full overflow-hidden bg-slate-200/80" aria-hidden="true">
+                @foreach(['En curso' => 'bg-brand-500', 'Pendiente' => 'bg-amber-600', 'Cerrado' => 'bg-slate-500'] as $estado => $color)
+                    @if($resumen['conteo_estados'][$estado] > 0)<span class="{{ $color }}" style="width: {{ $resumen['conteo_estados'][$estado] / $totProy * 100 }}%"></span>@endif
+                @endforeach
             </div>
-        </div>
+            <p class="flex flex-wrap gap-x-3 gap-y-1">
+                @foreach(['En curso' => 'bg-brand-500', 'Pendiente' => 'bg-amber-600', 'Cerrado' => 'bg-slate-500'] as $estado => $color)
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full {{ $color }}" aria-hidden="true"></span>{{ $estado }} {{ $resumen['conteo_estados'][$estado] }}</span>
+                @endforeach
+            </p>
+        </x-stat-card>
     </div>
-    <p class="text-[11px] text-slate-500 mt-2">
-        Una desviación presupuestal negativa (gasto menor al plan) indica desfase en el devengado, no ahorro; una desviación positiva indica gasto superior al plan acumulado al mismo corte. “Sin datos” o “No aplica” señalan ausencia de registros evaluables o denominador cero.
+    <p class="flex items-start gap-2 text-xs text-slate-600 mt-3">
+        <x-icon name="info" class="w-4 h-4 mt-px text-slate-500" />
+        <span>Una desviación presupuestal negativa (gasto menor al plan) indica desfase en el devengado, no ahorro; una desviación positiva indica gasto superior al plan acumulado al mismo corte. “Sin datos” o “No aplica” señalan ausencia de registros evaluables o denominador cero.</span>
     </p>
 </section>
 
-{{-- Evolución financiera y Alertas (RF08) --}}
-@if(count($evolucionCortes) > 0 || $alertas->count() > 0)
-    <div class="grid grid-cols-1 {{ (count($evolucionCortes) > 0 && $alertas->count() > 0) ? 'xl:grid-cols-12' : '' }} gap-6">
-        @if(count($evolucionCortes) > 0)
-            <div class="sig-panel p-5 {{ $alertas->count() > 0 ? 'xl:col-span-7' : '' }}">
-                <div class="flex items-center justify-between gap-2 mb-4">
-                    <div>
-                        <h2 class="text-sm font-bold text-slate-900">Planificado y gasto acumulado por corte</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Importes en soles (PEN); cada barra suma únicamente los proyectos con reporte en esa fecha.</p>
-                    </div>
-                    <div class="flex items-center gap-3 text-[11px] text-slate-600">
-                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300" aria-hidden="true"></span>Planificado</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-brand-600" aria-hidden="true"></span>Gasto</span>
-                    </div>
-                </div>
-                <div class="h-64">
-                    <canvas id="graficoEvolucion" aria-label="Gráfico de planificado y gasto por fecha de corte"></canvas>
-                </div>
-            </div>
-        @endif
+@php
+    $conCorte = collect($datos['proyectos'])->filter(fn ($p) => $p['financiero']['tiene_corte'] && $p['financiero']['presupuesto_planificado'] !== null)
+        ->sortByDesc(fn ($p) => $p['financiero']['presupuesto_planificado'])->values();
+    $escala = max(1, (float) $conCorte->max(fn ($p) => max($p['financiero']['presupuesto_planificado'], $p['financiero']['gasto_acumulado'])));
+    $bajoPlan = $conCorte->filter(fn ($p) => $p['financiero']['gasto_acumulado'] < $p['financiero']['presupuesto_planificado'])->count();
+    $atencion = $alertas->groupBy('codigo_pgd');
+    $idsPorCodigo = collect($datos['proyectos'])->pluck('id_proyecto', 'codigo_pgd');
+    $porObjetivo = collect($datos['proyectos'])->groupBy(fn ($p) => $p['objetivo']['codigo'])->sortKeys()->map(fn ($ps) => [
+        'descripcion' => $ps->first()['objetivo']['descripcion'],
+        'total' => $ps->sum(fn ($p) => $p['hitos']['total_lb']),
+        'concluidos' => $ps->sum(fn ($p) => $p['hitos']['concluidos_lb']),
+    ])->filter(fn ($o) => $o['total'] > 0);
+@endphp
 
-        @if($alertas->count() > 0)
-            <div class="sig-panel overflow-hidden flex flex-col {{ count($evolucionCortes) > 0 ? 'xl:col-span-5' : '' }}">
-                <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between bg-amber-50/40">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true"></span>
-                        <h2 class="text-sm font-bold text-slate-900">Alertas activas</h2>
-                    </div>
-                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 tabular-nums">{{ $alertas->count() }}</span>
+@if($conCorte->isNotEmpty() || $atencion->isNotEmpty())
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+    @if($conCorte->isNotEmpty())
+        <section class="sig-panel p-5 min-w-0 {{ $atencion->isNotEmpty() ? 'xl:col-span-7' : 'xl:col-span-12' }}" aria-labelledby="titulo-plan-gasto">
+            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 mb-4">
+                <div>
+                    <h2 id="titulo-plan-gasto" class="text-base font-bold text-slate-900">Plan y gasto por proyecto</h2>
+                    <p class="text-xs text-slate-600 mt-0.5">{{ $bajoPlan }} de {{ $conCorte->count() }} proyectos con corte gastan menos de lo planificado. El porcentaje es la desviación.</p>
                 </div>
-                <ul class="divide-y divide-slate-100 overflow-y-auto max-h-72 text-xs">
-                    @foreach($alertas as $alerta)
-                        <li class="px-5 py-3 hover:bg-slate-50/80 transition-colors duration-150">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="min-w-0">
-                                    <span translate="no" class="font-mono font-bold text-brand-800">PGD {{ $alerta->codigo_pgd }}</span>
-                                    <p class="text-slate-700 mt-0.5 leading-snug">{{ $alerta->detalle }}</p>
-                                </div>
-                                <span class="text-[11px] text-slate-500 whitespace-nowrap shrink-0">{{ $alerta->responsable }}</span>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
+                <div class="flex items-center gap-4 text-xs text-slate-700">
+                    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-brand-200" aria-hidden="true"></span>Plan</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-brand-500" aria-hidden="true"></span>Gasto</span>
+                </div>
             </div>
-        @endif
-    </div>
+            <ul class="space-y-1">
+                @foreach($conCorte as $p)
+                    @php $f = $p['financiero']; @endphp
+                    <li>
+                        <a href="{{ route('proyectos.show', $p['id_proyecto']) }}#cortes" class="group relative grid grid-cols-[1fr_auto] sm:grid-cols-[minmax(0,15rem)_1fr_4.5rem] items-center gap-x-3 gap-y-1 rounded-lg -mx-2 px-2 py-1.5 hover:bg-slate-50">
+                            <span class="flex items-baseline gap-2 min-w-0 text-sm text-slate-800"><span translate="no" class="font-bold text-brand-800">{{ $p['codigo_pgd'] }}</span><span class="truncate">{{ $p['nombre'] }}</span></span>
+                            <span class="relative h-6 order-last sm:order-none col-span-2 sm:col-span-1">
+                                <span class="absolute inset-y-0 left-0 rounded bg-brand-200" style="width: {{ $f['presupuesto_planificado'] / $escala * 100 }}%"></span>
+                                <span class="absolute inset-y-1.5 left-0 rounded-r bg-brand-500" style="width: {{ $f['gasto_acumulado'] / $escala * 100 }}%"></span>
+                            </span>
+                            <span class="text-sm font-semibold text-slate-800 text-right tabular-nums">{{ $f['desviacion_formateada'] }}</span>
+                            <span class="hidden group-hover:block group-focus-visible:block absolute right-2 bottom-full z-10 rounded-lg bg-brand-950 px-3 py-2 text-xs text-white shadow-elevated tabular-nums">
+                                Plan S/ {{ number_format($f['presupuesto_planificado'], 2) }}<br>Gasto S/ {{ number_format($f['gasto_acumulado'], 2) }}
+                            </span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
+    @if($atencion->isNotEmpty())
+        <section class="sig-panel p-5 min-w-0 {{ $conCorte->isNotEmpty() ? 'xl:col-span-5' : 'xl:col-span-12' }}" aria-labelledby="titulo-atencion">
+            <div class="flex items-start justify-between gap-3 mb-2">
+                <div>
+                    <h2 id="titulo-atencion" class="text-base font-bold text-slate-900">Requieren atención</h2>
+                    <p class="text-xs text-slate-600 mt-0.5">{{ $atencion->count() }} {{ $atencion->count() === 1 ? 'proyecto' : 'proyectos' }} con {{ $alertas->count() }} {{ $alertas->count() === 1 ? 'aviso' : 'avisos' }} en la fecha evaluada</p>
+                </div>
+                <a href="{{ route('alertas.index') }}" class="text-xs font-semibold text-brand-700 hover:underline whitespace-nowrap">Alertas a hoy</a>
+            </div>
+            <ul class="divide-y divide-slate-100">
+                @foreach($atencion as $codigo => $avisos)
+                    <li class="flex items-start gap-3 py-3">
+                        <x-icon-tile icon="clock-alert" tono="rojo" size="sm" />
+                        <div class="min-w-0 flex-1">
+                            <a href="{{ isset($idsPorCodigo[$codigo]) ? route('proyectos.show', $idsPorCodigo[$codigo]) : route('proyectos.index') }}" class="text-sm font-semibold text-slate-900 hover:text-brand-700 hover:underline"><span translate="no" class="sig-codigo mr-1">{{ $codigo }}</span> {{ $avisos->first()->proyecto ?? '' }}</a>
+                            @foreach($avisos as $aviso)<p class="text-xs text-slate-600 mt-1 leading-snug">{{ $aviso->detalle }}</p>@endforeach
+                        </div>
+                        <span class="hidden sm:block text-xs text-slate-600 whitespace-nowrap">{{ $avisos->first()->responsable }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+</div>
+@endif
+
+@if(count($evolucion['puntos']) > 1 || $porObjetivo->isNotEmpty())
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    @if(count($evolucion['puntos']) > 1)
+        <section class="sig-panel p-5 min-w-0" aria-labelledby="titulo-evolucion">
+            <h2 id="titulo-evolucion" class="text-base font-bold text-slate-900">Plan y gasto acumulados</h2>
+            <p class="text-xs text-slate-600 mt-0.5">{{ $evolucion['proyectos'] === 1 ? 'El mismo proyecto' : 'Los mismos '.$evolucion['proyectos'].' proyectos' }} en {{ count($evolucion['puntos']) }} cortes, en soles</p>
+            <div class="flex items-center gap-4 text-xs text-slate-700 mt-3">
+                <span class="inline-flex items-center gap-1.5"><span class="w-5 border-t-2 border-dashed border-slate-500" aria-hidden="true"></span>Plan</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-5 border-t-[3px] border-brand-500" aria-hidden="true"></span>Gasto</span>
+            </div>
+            <div class="h-56 mt-2"><canvas id="graficoEvolucion" aria-hidden="true"></canvas></div>
+            <table class="sr-only">
+                <caption>Plan y gasto acumulados por corte, en soles</caption>
+                <tr><th>Corte</th><th>Plan</th><th>Gasto</th></tr>
+                @foreach($evolucion['puntos'] as $punto)<tr><td>{{ $punto['fecha'] }}</td><td>{{ number_format($punto['plan'], 2) }}</td><td>{{ number_format($punto['gasto'], 2) }}</td></tr>@endforeach
+            </table>
+        </section>
+    @endif
+
+    @if($porObjetivo->isNotEmpty())
+        <section class="sig-panel p-5 min-w-0" aria-labelledby="titulo-objetivos">
+            <h2 id="titulo-objetivos" class="text-base font-bold text-slate-900">Hitos concluidos por objetivo</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Cada bloque es un hito de línea base</p>
+            <ul class="mt-4 space-y-3.5">
+                @foreach($porObjetivo as $codigo => $o)
+                    <li class="grid grid-cols-[1fr_auto] sm:grid-cols-[minmax(0,14rem)_1fr_3.5rem] items-center gap-x-3 gap-y-1.5 text-sm" title="{{ $o['descripcion'] }}">
+                        <span class="truncate text-slate-700"><span translate="no" class="font-bold text-slate-900">{{ $codigo }}</span> {{ $o['descripcion'] }}</span>
+                        <span class="flex gap-1 order-last sm:order-none col-span-2 sm:col-span-1" aria-hidden="true">
+                            @for($i = 0; $i < $o['total']; $i++)<span class="h-3.5 flex-1 max-w-[3.5rem] rounded {{ $i < $o['concluidos'] ? 'bg-cyan-600' : 'bg-slate-200' }}"></span>@endfor
+                        </span>
+                        <span class="text-right font-semibold text-slate-800 tabular-nums whitespace-nowrap">{{ $o['concluidos'] }} de {{ $o['total'] }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+</div>
 @endif
 
 {{-- Detalle por proyecto --}}
 <section class="sig-panel overflow-hidden" aria-labelledby="titulo-detalle-proyectos">
     <div class="px-5 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
         <div>
-            <h2 id="titulo-detalle-proyectos" class="text-sm font-bold text-slate-900">Detalle de Proyectos en el Corte Evaluado</h2>
+            <h2 id="titulo-detalle-proyectos" class="text-base font-bold text-slate-900">Detalle de Proyectos en el Corte Evaluado</h2>
             <p class="text-xs text-slate-500 mt-0.5">{{ count($datos['proyectos']) }} proyectos incluidos en la vista actual</p>
         </div>
     </div>
     <div class="overflow-x-auto">
-        <table class="w-full text-[13px]">
+        <table class="w-full text-sm">
             <thead class="bg-slate-50/90 text-slate-600 text-left text-xs border-b border-slate-200/80">
                 <tr>
                     <th class="py-3 px-5 font-semibold">Proyecto</th>
                     <th class="py-3 px-4 font-semibold">Responsable</th>
                     <th class="py-3 px-4 font-semibold">Estado</th>
                     <th class="py-3 px-4 font-semibold">Hitos LB</th>
-                    <th class="py-3 px-4 font-semibold text-right">Planificado (S/)</th>
-                    <th class="py-3 px-4 font-semibold text-right">Gasto (S/)</th>
+                    <th class="py-3 px-4 font-semibold text-right whitespace-nowrap">Plan (S/)</th>
+                    <th class="py-3 px-4 font-semibold text-right whitespace-nowrap">Gasto (S/)</th>
                     <th class="py-3 px-5 font-semibold text-right">Desviación</th>
                 </tr>
             </thead>
@@ -268,17 +283,17 @@
                             : null;
                     @endphp
                     <tr class="hover:bg-brand-50/35 transition-colors duration-150">
-                        <td class="py-3.5 px-5 min-w-[240px]">
+                        <td class="py-3.5 px-5 min-w-[300px]">
                             <a href="{{ route('proyectos.show', $p['id_proyecto']) }}"
                                class="group inline-flex items-baseline gap-2 font-semibold text-slate-900 hover:text-brand-700">
-                                <span translate="no" class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-brand-50 text-brand-800 border border-brand-200/70 group-hover:bg-brand-100">{{ $p['codigo_pgd'] }}</span>
+                                <span translate="no" class="sig-codigo">{{ $p['codigo_pgd'] }}</span>
                                 <span class="group-hover:underline">{{ $p['nombre'] }}</span>
                             </a>
-                            <span class="block text-[11px] text-slate-500 mt-0.5">{{ $p['objetivo']['codigo'] ?? '' }}</span>
+                            <span class="block text-2xs text-slate-500 mt-0.5">{{ $p['objetivo']['codigo'] ?? '' }}</span>
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap text-slate-700">{{ $p['responsable']['nombre'] }}</td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
-                            <x-badge size="sm" :variant="['En curso' => 'success', 'Pendiente' => 'warning'][$p['estado']] ?? 'neutral'">{{ $p['estado'] }}</x-badge>
+                            <x-estado-proyecto :estado="$p['estado']" :retraso="$p['hitos']['con_retraso']" />
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap tabular-nums">
                             @if($p['hitos']['evaluable'])
@@ -287,12 +302,10 @@
                                         <div class="h-full rounded-full {{ $p['hitos']['con_retraso'] ? 'bg-rose-500' : 'bg-brand-600' }}" style="width: {{ $pctHitos }}%"></div>
                                     </div>
                                     <span class="text-xs font-semibold text-slate-800">{{ $p['hitos']['concluidos_lb'] }}/{{ $p['hitos']['total_lb'] }}</span>
-                                    @if($p['hitos']['con_retraso'])
-                                        <span class="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded">{{ $p['hitos']['vencidos_lb'] }} vencido(s)</span>
-                                    @endif
                                 </div>
+                                @if($p['hitos']['con_retraso'])<p class="text-xs font-medium text-rose-700 mt-1">{{ $p['hitos']['vencidos_lb'] }} {{ $p['hitos']['vencidos_lb'] == 1 ? 'vencido' : 'vencidos' }}</p>@endif
                             @else
-                                <span class="text-xs text-slate-400">Sin línea base</span>
+                                <span class="text-xs text-slate-500">Sin línea base</span>
                             @endif
                         </td>
                         <td class="py-3.5 px-4 text-right tabular-nums whitespace-nowrap text-slate-600">
@@ -321,71 +334,39 @@
     document.addEventListener('DOMContentLoaded', function () {
         const lienzo = document.getElementById('graficoEvolucion');
         if (!lienzo || typeof window.Chart === 'undefined') return;
-        const cortes = @json($evolucionCortes);
+        const puntos = @json($evolucion['puntos']);
         const soles = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const solesCompacto = new Intl.NumberFormat('es-PE', { notation: 'compact', maximumFractionDigits: 1 });
+        const mes = new Intl.DateTimeFormat('es-PE', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+        const instante = p => Date.parse(p.fecha + 'T00:00:00Z');
+        const serie = (nombre, campo, color, extra) => ({
+            label: nombre, data: puntos.map(p => ({ x: instante(p), y: p[campo] })), borderColor: color, backgroundColor: color,
+            borderWidth: 2.5, pointRadius: 5, pointHoverRadius: 7, pointBorderColor: '#fff', pointBorderWidth: 2, clip: false, ...extra,
+        });
+        window.Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
         new window.Chart(lienzo, {
-            type: 'bar',
-            data: {
-                labels: cortes.map(c => c.fecha_reporte + ' (' + c.proyectos_reportados + ' proy.)'),
-                datasets: [
-                    {
-                        label: 'Planificado',
-                        data: cortes.map(c => +c.total_planificado),
-                        backgroundColor: '#cbd5e1',
-                        hoverBackgroundColor: '#94a3b8',
-                        borderRadius: 5,
-                        borderSkipped: false,
-                        maxBarThickness: 28,
-                    },
-                    {
-                        label: 'Gasto',
-                        data: cortes.map(c => +c.total_gasto),
-                        backgroundColor: '#0057a8',
-                        hoverBackgroundColor: '#003266',
-                        borderRadius: 5,
-                        borderSkipped: false,
-                        maxBarThickness: 28,
-                    }
-                ]
-            },
+            type: 'line',
+            data: { datasets: [serie('Plan', 'plan', '#5a6b80', { borderDash: [6, 5] }), serie('Gasto', 'gasto', '#1672c2', {})] },
             options: {
-                responsive: true,
-                maintainAspectRatio: false,
+                responsive: true, maintainAspectRatio: false,
                 interaction: { mode: 'index', intersect: false },
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: '#001836',
-                        padding: 10,
-                        cornerRadius: 8,
-                        callbacks: {
-                            afterTitle: items => {
-                                const c = cortes[items[0]?.dataIndex];
-                                return c ? 'Proyectos reportados en este corte: ' + c.proyectos_reportados : '';
-                            },
-                            label: c => ' ' + c.dataset.label + ': S/ ' + soles.format(c.raw)
-                        }
-                    }
+                        backgroundColor: '#001836', padding: 10, cornerRadius: 8,
+                        callbacks: { title: i => 'Corte ' + puntos[i[0].dataIndex].fecha, label: c => ' ' + c.dataset.label + ': S/ ' + soles.format(c.parsed.y) },
+                    },
                 },
                 scales: {
-                    y: {
-                        beginAtZero: true,
-                        border: { display: false },
-                        grid: { color: '#e2e8f0' },
-                        ticks: {
-                            color: '#64748b',
-                            font: { size: 11 },
-                            callback: v => 'S/ ' + solesCompacto.format(v)
-                        }
-                    },
+                    y: { beginAtZero: true, border: { display: false }, grid: { color: '#e6ecf3' }, ticks: { color: '#5a6b80', font: { size: 12 }, maxTicksLimit: 5, callback: v => v >= 1e6 ? (v / 1e6) + ' M' : (v ? v / 1e3 + ' mil' : '0') } },
+                    // Escala de tiempo real: la distancia entre cortes corresponde a los meses transcurridos.
                     x: {
-                        border: { display: false },
-                        grid: { display: false },
-                        ticks: { color: '#475569', font: { size: 11 } }
-                    }
-                }
-            }
+                        type: 'linear', min: instante(puntos[0]), max: instante(puntos.at(-1)), offset: false, border: { display: false }, grid: { display: false },
+                        afterBuildTicks: eje => { eje.ticks = puntos.map(p => ({ value: instante(p) })); },
+                        ticks: { color: '#5a6b80', font: { size: 12 }, maxRotation: 0, callback: v => mes.format(v) },
+                    },
+                },
+                layout: { padding: { top: 8, right: 16 } },
+            },
         });
     });
 

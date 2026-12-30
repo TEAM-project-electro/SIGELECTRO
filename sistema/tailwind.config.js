@@ -13,10 +13,19 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['"Segoe UI Variable"', '"Segoe UI"', ...defaultTheme.fontFamily.sans],
+                sans: ['"Inter Variable"', '"Segoe UI Variable"', '"Segoe UI"', ...defaultTheme.fontFamily.sans],
                 mono: ['"Cascadia Code"', 'Consolas', ...defaultTheme.fontFamily.mono],
             },
+            fontSize: {
+                '2xs': ['12px', '17px'],
+                xs: ['13px', '19px'],
+                sm: ['14px', '21px'],
+            },
             colors: {
+                slate: {
+                    400: '#8494a8',
+                    500: '#5a6b80', // Contraste 4.5:1 o más sobre blanco y sobre el fondo
+                },
                 brand: {
                     50: '#eef5fc',
                     100: '#d8e9f8',
@@ -37,7 +46,7 @@ export default {
                     600: '#2d8821',
                     700: '#236b1a',
                 },
-                canvas: '#f4f6f9',
+                canvas: '#f3f6fa',
             },
             boxShadow: {
                 panel: '0 1px 2px rgba(0, 24, 54, 0.05), 0 1px 1px rgba(0, 24, 54, 0.03)',

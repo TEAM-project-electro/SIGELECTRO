@@ -20,12 +20,12 @@
                         </div>
 
                         <h1 translate="no" class="text-2xl sm:text-[26px] font-bold tracking-tight text-white mt-7">SIGELECTRO</h1>
-                        <p class="text-[13px] text-slate-300 leading-relaxed mt-2.5">
+                        <p class="text-sm text-slate-300 leading-relaxed mt-2.5">
                             Sistema de Información Gerencial para el seguimiento de proyectos, hitos y ejecución presupuestal del Plan de Gobierno Digital.
                         </p>
                     </div>
 
-                    <div class="mt-8 pt-4 border-t border-white/10 flex items-center gap-2 text-[11px] text-slate-400">
+                    <div class="mt-8 pt-4 border-t border-white/10 flex items-center gap-2 text-2xs text-slate-400">
                         <span class="w-2 h-2 rounded-full bg-energy-500 shrink-0" aria-hidden="true"></span>
                         <span>Prototipo académico con datos demostrativos</span>
                     </div>

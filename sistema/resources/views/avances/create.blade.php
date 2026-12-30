@@ -6,13 +6,13 @@
 <div class="max-w-xl mx-auto space-y-6" x-data="{ enviando: false }">
     <div class="flex items-end justify-between gap-4">
         <div class="min-w-0">
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Registrar corte presupuestal</h1>
+            <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="banknote" tono="solido" size="sm" /><span>Registrar corte presupuestal</span></h1>
             <p class="text-sm text-slate-600 mt-1 tabular-nums">
-                <span translate="no" class="font-mono font-semibold text-brand-800">PGD {{ $proyecto->codigo_pgd }}</span> — Monto estimado: S/&nbsp;{{ number_format($proyecto->monto, 2) }}
+                <span translate="no" class="tabular-nums font-semibold text-brand-800">PGD {{ $proyecto->codigo_pgd }}</span> — Monto estimado: S/&nbsp;{{ number_format($proyecto->monto, 2) }}
             </p>
             @if($ultimoCorte)
                 <p class="text-xs text-slate-500 mt-0.5 tabular-nums">
-                    Último corte registrado: <span class="font-mono">{{ $ultimoCorte->fecha_reporte }}</span> (Gasto S/&nbsp;{{ number_format($ultimoCorte->gasto_acumulado, 2) }})
+                    Último corte registrado: <span class="tabular-nums">{{ $ultimoCorte->fecha_reporte }}</span> (Gasto S/&nbsp;{{ number_format($ultimoCorte->gasto_acumulado, 2) }})
                 </p>
             @endif
         </div>
@@ -36,7 +36,7 @@
         <div>
             <label for="fecha_reporte" class="block text-xs font-semibold text-slate-700 mb-1.5">Fecha de corte</label>
             <input type="date" name="fecha_reporte" id="fecha_reporte" value="{{ old('fecha_reporte') }}" required
-                   class="sig-input font-mono">
+                   class="sig-input tabular-nums">
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

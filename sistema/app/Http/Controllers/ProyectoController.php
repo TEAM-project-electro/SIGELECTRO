@@ -28,7 +28,8 @@ class ProyectoController extends Controller
     {
         Gate::authorize('viewAny', Proyecto::class);
 
-        $query = Proyecto::query()->with(['objetivo', 'responsable']);
+        $query = Proyecto::query()->with(['objetivo', 'responsable'])
+            ->withCount(['hitos as hitos_vencidos' => fn ($q) => $q->where('en_linea_base', 1)->whereNull('fecha_cierre')->where('fecha_prevista', '<', now()->toDateString())]);
 
         // Filtro por Estado
         if ($request->filled('estado')) {

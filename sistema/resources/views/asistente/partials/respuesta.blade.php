@@ -42,7 +42,7 @@
         <div class="rounded-2xl rounded-tl-md border px-4 py-3 text-sm shadow-panel {{ $bloqueado ? 'border-rose-200 bg-rose-50/70' : 'border-slate-200 bg-white' }}">
             @if ($bloqueado)
                 <div class="flex items-center gap-2 pb-2 mb-2 border-b border-rose-200/80">
-                    <span class="text-[11px] font-bold uppercase tracking-wide text-rose-800">Guardia de seguridad · OWASP LLM01</span>
+                    <span class="text-2xs font-bold uppercase tracking-wide text-rose-800">Guardia de seguridad · OWASP LLM01</span>
                 </div>
                 @if ($motivo)
                     <p class="text-xs text-rose-800 mb-1.5"><strong>Motivo detectado:</strong> {{ $motivosGuardia[$motivo] ?? $motivo }}</p>
@@ -52,15 +52,15 @@
             {{ \App\Services\Rag\RagFormato::htmlSeguro($resultado['respuesta']) }}
 
             @if ($bloqueado)
-                <p class="text-[11px] text-rose-700/90 mt-2">La consulta no llegó al modelo de IA y quedó registrada en la bitácora del asistente.</p>
+                <p class="text-2xs text-rose-700/90 mt-2">La consulta no llegó al modelo de IA y quedó registrada en la bitácora del asistente.</p>
             @endif
         </div>
 
         @if (count($resultado['fuentes']))
             <div class="mt-2.5 space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Fuentes consultadas ({{ count($resultado['fuentes']) }})</h3>
-                    <span class="text-[11px] text-slate-400 hidden sm:inline">Abra una fuente para ver el fragmento original</span>
+                    <h3 class="text-2xs font-semibold uppercase tracking-wide text-slate-500">Fuentes consultadas ({{ count($resultado['fuentes']) }})</h3>
+                    <span class="text-2xs text-slate-500 hidden sm:inline">Abra una fuente para ver el fragmento original</span>
                 </div>
                 @foreach ($resultado['fuentes'] as $f)
                     @php
@@ -70,16 +70,16 @@
                     <details class="group rounded-xl border border-slate-200 bg-slate-50/70 open:bg-white open:shadow-panel transition-colors">
                         <summary class="cursor-pointer list-none px-3 py-2 flex items-center justify-between gap-3 text-xs text-slate-700 hover:text-slate-900">
                             <span class="flex items-center gap-2 min-w-0">
-                                <span class="px-1.5 py-0.5 rounded bg-brand-50 text-brand-800 border border-brand-200 font-mono text-[11px] font-semibold shrink-0">[{{ $f['id'] }}]</span>
+                                <span class="px-1.5 py-0.5 rounded bg-brand-50 text-brand-800 border border-brand-200 tabular-nums text-2xs font-semibold shrink-0">[{{ $f['id'] }}]</span>
                                 <span class="font-medium text-slate-800 truncate">{{ $f['titulo'] }}</span>
-                                <span class="text-slate-400 shrink-0 hidden sm:inline">—</span>
+                                <span class="text-slate-500 shrink-0 hidden sm:inline">—</span>
                                 <span class="text-slate-600 truncate hidden sm:inline">{{ $seccionLimpia }}</span>
                             </span>
                             <span class="flex items-center gap-2 shrink-0">
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium {{ $esCartera ? 'bg-energy-50 text-energy-700 border border-energy-100' : 'bg-white text-slate-600 border border-slate-200' }}">
+                                <span class="px-2 py-0.5 rounded-full text-2xs font-medium {{ $esCartera ? 'bg-energy-50 text-energy-700 border border-energy-100' : 'bg-white text-slate-600 border border-slate-200' }}">
                                     {{ $esCartera ? 'Dato en vivo' : 'Documento' }}
                                 </span>
-                                <svg class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <svg class="w-4 h-4 text-slate-500 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                                 </svg>
                             </span>

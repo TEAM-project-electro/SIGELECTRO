@@ -5,10 +5,10 @@
 @section('content')
 @php
     $colores = [
-        'Estratégico' => ['bg-brand-600', 'bg-brand-50 text-brand-800 border-brand-200'],
-        'Servicio eléctrico' => ['bg-energy-500', 'bg-energy-50 text-energy-700 border-energy-100'],
-        'Económico' => ['bg-amber-500', 'bg-amber-50 text-amber-800 border-amber-200'],
-        'Ejecución' => ['bg-slate-500', 'bg-slate-100 text-slate-700 border-slate-200'],
+        'Estratégico' => ['bg-[#1672c2]', 'bg-brand-50 text-brand-800 border-brand-200'],
+        'Servicio eléctrico' => ['bg-[#d97706]', 'bg-amber-50 text-amber-800 border-amber-200'],
+        'Económico' => ['bg-[#0e93a0]', 'bg-cyan-50 text-cyan-800 border-cyan-200'],
+        'Ejecución' => ['bg-[#7c4dcb]', 'bg-violet-50 text-violet-800 border-violet-200'],
     ];
     $grupoDe = $criterios->pluck('grupo', 'id_criterio');
     $completos = $filas->where('completo', true)->values();
@@ -19,7 +19,7 @@
 <div class="space-y-6">
     <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div class="min-w-0">
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Priorización multicriterio de la cartera</h1>
+            <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="list-ordered" tono="solido" size="sm" /><span>Priorización multicriterio de la cartera</span></h1>
             <p class="text-sm text-slate-600 mt-1">Cada proyecto se califica de 1 a 5 en cada criterio, con sustento. El puntaje (0–100) pondera las calificaciones con los pesos vigentes.</p>
         </div>
     </div>
@@ -40,12 +40,12 @@
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label="Resumen de la priorización">
         <div class="sig-panel p-5">
             <p class="text-xs font-semibold text-slate-600">Proyectos evaluados</p>
-            <p class="text-[30px] leading-tight font-bold text-slate-900 mt-1.5 tabular-nums">{{ $evaluados }} <span class="text-base font-semibold text-slate-400">de {{ $filas->count() }}</span></p>
+            <p class="text-3xl leading-tight font-bold text-slate-900 mt-1.5 tabular-nums">{{ $evaluados }} <span class="text-base font-semibold text-slate-500">de {{ $filas->count() }}</span></p>
             <p class="text-xs text-slate-500 mt-2">Solo los proyectos con todas las calificaciones entran al ranking.</p>
         </div>
         <div class="sig-panel p-5">
             <p class="text-xs font-semibold text-slate-600">Criterios vigentes</p>
-            <p class="text-[30px] leading-tight font-bold text-slate-900 mt-1.5 tabular-nums">{{ $vigentes->count() }}</p>
+            <p class="text-3xl leading-tight font-bold text-slate-900 mt-1.5 tabular-nums">{{ $vigentes->count() }}</p>
             <p class="text-xs text-slate-500 mt-2">Suma de pesos: <span class="tabular-nums font-semibold">{{ number_format($suma_pesos, 2) }}</span></p>
         </div>
         <div class="sig-panel p-5 {{ $sensibilidad['aplica'] && !$sensibilidad['estable'] ? 'bg-amber-50/40' : '' }}">
@@ -66,8 +66,8 @@
     {{-- Ranking --}}
     <section class="sig-panel overflow-hidden" aria-labelledby="titulo-ranking">
         <div class="px-5 py-3.5 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="titulo-ranking" class="text-sm font-bold text-slate-900">Ranking de prioridad</h2>
-            <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600">
+            <h2 id="titulo-ranking" class="text-base font-bold text-slate-900">Ranking de prioridad</h2>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-2xs text-slate-600">
                 @foreach ($colores as $grupo => [$barra])
                     <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm {{ $barra }}" aria-hidden="true"></span>{{ $grupo }}</span>
                 @endforeach
@@ -89,9 +89,9 @@
                                 <span class="shrink-0 w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center tabular-nums">{{ $loop->iteration }}</span>
                                 <div class="min-w-0">
                                     <a href="{{ route('proyectos.show', $f['id_proyecto']) }}" class="text-sm font-semibold text-slate-900 hover:text-brand-800 hover:underline">
-                                        <span class="font-mono text-brand-800">{{ $f['codigo_pgd'] }}</span> · {{ \Illuminate\Support\Str::limit($f['nombre'], 70) }}
+                                        <span class="tabular-nums text-brand-800">{{ $f['codigo_pgd'] }}</span> · {{ \Illuminate\Support\Str::limit($f['nombre'], 70) }}
                                     </a>
-                                    <p class="text-[11px] text-slate-500 tabular-nums">{{ $f['responsable'] }} · S/ {{ number_format($f['monto'], 2) }} · {{ $f['estado'] }}</p>
+                                    <p class="text-2xs text-slate-500 tabular-nums">{{ $f['responsable'] }} · S/ {{ number_format($f['monto'], 2) }} · {{ $f['estado'] }}</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-3 shrink-0">
@@ -121,11 +121,11 @@
                 @foreach ($incompletos as $f)
                     <span class="inline-block mr-2">
                         @if ($esAdmin)
-                            <a href="{{ route('priorizacion.index', ['proyecto' => $f['id_proyecto']]) }}#evaluar" class="font-mono text-brand-800 hover:underline">{{ $f['codigo_pgd'] }}</a>
+                            <a href="{{ route('priorizacion.index', ['proyecto' => $f['id_proyecto']]) }}#evaluar" class="tabular-nums text-brand-800 hover:underline">{{ $f['codigo_pgd'] }}</a>
                         @else
-                            <span class="font-mono">{{ $f['codigo_pgd'] }}</span>
+                            <span class="tabular-nums">{{ $f['codigo_pgd'] }}</span>
                         @endif
-                        <span class="text-slate-400">(faltan {{ $f['faltantes'] }})</span>
+                        <span class="text-slate-500">(faltan {{ $f['faltantes'] }})</span>
                     </span>
                 @endforeach
             </div>
@@ -135,7 +135,7 @@
     {{-- Criterios y pesos --}}
     <section class="sig-panel overflow-hidden" aria-labelledby="titulo-criterios">
         <div class="px-5 py-3.5 border-b border-slate-200/80">
-            <h2 id="titulo-criterios" class="text-sm font-bold text-slate-900">Criterios y pesos</h2>
+            <h2 id="titulo-criterios" class="text-base font-bold text-slate-900">Criterios y pesos</h2>
             <p class="text-xs text-slate-500 mt-0.5">Escala de cada criterio: 1 = muy bajo, 5 = muy alto. Los cambios de peso quedan en la bitácora con su motivo.</p>
         </div>
         <form method="POST" action="{{ route('priorizacion.pesos') }}">
@@ -157,9 +157,9 @@
                             <tr class="{{ $c->activo ? '' : 'opacity-60' }}">
                                 <td class="px-5 py-2.5">
                                     <p class="font-semibold text-slate-800">{{ $c->nombre }}</p>
-                                    <p class="text-[11px] text-slate-500">{{ $c->descripcion }}</p>
+                                    <p class="text-2xs text-slate-500">{{ $c->descripcion }}</p>
                                 </td>
-                                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full border text-[11px] font-medium {{ $colores[$c->grupo][1] ?? '' }}">{{ $c->grupo }}</span></td>
+                                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full border text-2xs font-medium {{ $colores[$c->grupo][1] ?? '' }}">{{ $c->grupo }}</span></td>
                                 <td class="px-4 py-2.5 text-right">
                                     @if ($esAdmin)
                                         <label class="sr-only" for="peso-{{ $c->id_criterio }}">Peso de {{ $c->nombre }}</label>
@@ -203,7 +203,7 @@
         <section id="evaluar" class="sig-panel overflow-hidden" aria-labelledby="titulo-evaluar">
             <div class="px-5 py-3.5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div>
-                    <h2 id="titulo-evaluar" class="text-sm font-bold text-slate-900">Calificar un proyecto</h2>
+                    <h2 id="titulo-evaluar" class="text-base font-bold text-slate-900">Calificar un proyecto</h2>
                     <p class="text-xs text-slate-500 mt-0.5">Cada calificación exige un sustento verificable (documento, dato o acuerdo).</p>
                 </div>
                 <form method="GET" action="{{ route('priorizacion.index') }}" class="flex gap-2 items-end">
@@ -229,9 +229,9 @@
                             <legend class="sr-only">{{ $c->nombre }}</legend>
                             <div class="lg:col-span-4">
                                 <p class="text-xs font-semibold text-slate-800">{{ $c->nombre }}</p>
-                                <p class="text-[11px] text-slate-500">{{ $c->descripcion }}</p>
+                                <p class="text-2xs text-slate-500">{{ $c->descripcion }}</p>
                                 @if ($previa)
-                                    <p class="text-[11px] text-slate-400 mt-1">Última: {{ $previa->evaluador }}, {{ $previa->fecha_hora }}</p>
+                                    <p class="text-2xs text-slate-500 mt-1">Última: {{ $previa->evaluador }}, {{ $previa->fecha_hora }}</p>
                                 @endif
                             </div>
                             <div class="lg:col-span-3 flex gap-1.5" role="radiogroup" aria-label="Calificación de {{ $c->nombre }}">

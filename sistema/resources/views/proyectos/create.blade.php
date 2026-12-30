@@ -6,7 +6,7 @@
 <div class="max-w-2xl mx-auto space-y-6" x-data="{ enviando: false }">
     <div class="flex items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Nuevo proyecto</h1>
+            <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="file-plus" tono="solido" size="sm" /><span>Nuevo proyecto</span></h1>
             <p class="text-sm text-slate-600 mt-1">Registro en la cartera del Plan de Gobierno Digital</p>
         </div>
         <a href="{{ route('proyectos.index') }}" class="sig-btn-secondary">Volver</a>
@@ -31,7 +31,7 @@
                 <label for="codigo_pgd" class="block text-xs font-semibold text-slate-700 mb-1.5">Código PGD</label>
                 <input type="text" name="codigo_pgd" id="codigo_pgd" value="{{ old('codigo_pgd') }}" required
                        spellcheck="false" autocomplete="off" placeholder="Ej. 030…"
-                       class="sig-input font-mono">
+                       class="sig-input tabular-nums">
             </div>
             <div class="sm:col-span-2">
                 <label for="monto" class="block text-xs font-semibold text-slate-700 mb-1.5">Monto estimado (S/)</label>

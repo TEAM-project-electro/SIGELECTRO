@@ -1,3 +1,5 @@
+@import '@fontsource-variable/inter/wght.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -49,7 +51,7 @@
     }
 
     .sig-panel {
-        @apply bg-white rounded-xl border border-slate-200/90 shadow-panel;
+        @apply bg-white rounded-2xl border border-slate-200/90 shadow-panel;
     }
 
     .sig-input {
@@ -57,11 +59,42 @@
     }
 
     .sig-btn-primary {
-        @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-800 px-3.5 py-2 text-xs font-semibold text-white shadow-panel hover:bg-brand-900 active:bg-brand-950 transition-colors duration-150 disabled:opacity-60;
+        @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-2 text-xs font-semibold text-white shadow-panel hover:bg-brand-700 active:bg-brand-800 transition-colors duration-150 disabled:opacity-60;
     }
 
     .sig-btn-secondary {
         @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-400 active:bg-slate-100 transition-colors duration-150;
+    }
+
+    .sig-titulo {
+        @apply text-2xl font-bold tracking-tight text-slate-900;
+    }
+
+    .sig-codigo {
+        @apply inline-block shrink-0 rounded-md border border-brand-200/70 bg-brand-50 px-1.5 py-0.5 text-xs font-bold text-brand-800 tabular-nums;
+    }
+
+    .sig-tabla-cabecera {
+        @apply bg-slate-50/90 text-slate-600 text-left text-xs border-b border-slate-200/80;
+    }
+
+    /* Barra lateral: enlaces y grupos */
+    .sig-nav {
+        @apply relative flex items-center gap-3 h-11 px-3 rounded-xl font-medium text-slate-200 hover:bg-white/10 hover:text-white transition-colors duration-150;
+    }
+
+    .sig-nav[aria-current='page'] {
+        @apply bg-brand-500/35 text-white font-semibold;
+        box-shadow: inset 3px 0 #3ba62d;
+    }
+
+    .sig-lateral :focus-visible {
+        outline-color: #7eb7e6;
+        outline-offset: -2px;
+    }
+
+    .sig-menu-opcion {
+        @apply flex w-full items-center gap-3 px-4 h-11 text-sm text-left text-slate-800 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none;
     }
 
     /* Asistente: entrada de mensajes, indicador de escritura y medidores */
@@ -106,6 +139,77 @@
     .sig-paso[data-estado="hecho"] .sig-paso-check {
         display: block;
     }
+}
+
+/* Barra lateral contraída: solo en pantallas grandes. Los textos siguen disponibles para lectores de pantalla. */
+.sig-solo-mini {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .sig-lateral {
+        width: 260px;
+        transition: width 0.18s ease-out;
+    }
+
+    .barra-mini .sig-lateral {
+        width: 80px;
+    }
+
+    .barra-mini .sig-solo-mini {
+        display: block;
+    }
+
+    .barra-mini .sig-solo-completa {
+        display: none;
+    }
+
+    .barra-mini .sig-texto {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .barra-mini .sig-nav {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    .barra-mini .sig-grupo {
+        height: 1px;
+        margin: 10px 12px;
+        padding: 0;
+        overflow: hidden;
+        color: transparent;
+        background: rgb(255 255 255 / 0.18);
+    }
+
+    .barra-mini .sig-cuenta-nav {
+        position: absolute;
+        top: 3px;
+        right: 5px;
+        min-width: 18px;
+        padding-inline: 4px;
+        font-size: 11px;
+        line-height: 18px;
+    }
+}
+
+.sig-globo {
+    position: fixed;
+    z-index: 70;
+    pointer-events: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #001836;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2), 0 6px 16px rgb(0 24 54 / 0.25);
+    transform: translateY(-50%);
 }
 
 @keyframes sig-entrada {

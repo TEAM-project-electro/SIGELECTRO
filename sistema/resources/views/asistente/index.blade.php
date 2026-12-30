@@ -22,7 +22,7 @@
     <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold border {{ $iaDisponible ? 'bg-brand-50 text-brand-800 border-brand-200' : 'bg-slate-100 text-slate-700 border-slate-200' }}">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-2xs font-semibold border {{ $iaDisponible ? 'bg-brand-50 text-brand-800 border-brand-200' : 'bg-slate-100 text-slate-700 border-slate-200' }}">
                     <span class="relative flex w-1.5 h-1.5" aria-hidden="true">
                         @if ($iaDisponible)
                             <span class="absolute inline-flex h-full w-full rounded-full bg-brand-500 opacity-60 animate-ping"></span>
@@ -31,12 +31,12 @@
                     </span>
                     {{ $iaDisponible ? 'IA generativa activa' : 'Modo local sin internet' }}
                 </span>
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-energy-50 text-energy-700 border border-energy-100">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-2xs font-semibold bg-energy-50 text-energy-700 border border-energy-100">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 3l7 3v5c0 4.5-3 8.3-7 9.5-4-1.2-7-5-7-9.5V6l7-3z"/></svg>
                     Solo lectura · Human-in-the-Loop
                 </span>
             </div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Asistente de consulta y apoyo a decisiones</h1>
+            <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="bot" tono="solido" size="sm" /><span>Asistente de consulta y apoyo a decisiones</span></h1>
             <p class="text-sm text-slate-600 mt-1">
                 Pregunte sobre la cartera y los procedimientos con citas verificables, o ejecute el Agente de Decisión Gerencial.
             </p>
@@ -91,10 +91,10 @@
                     </span>
                     <div class="min-w-0">
                         <p class="text-sm font-semibold text-slate-900">Asistente SIGELECTRO</p>
-                        <p class="text-[11px] text-slate-500 truncate">RAG con citas verificables · {{ $iaDisponible ? 'Gemini sobre fuentes autorizadas' : 'Fragmentos de fuentes autorizadas' }}</p>
+                        <p class="text-2xs text-slate-500 truncate">RAG con citas verificables · {{ $iaDisponible ? 'Gemini sobre fuentes autorizadas' : 'Fragmentos de fuentes autorizadas' }}</p>
                     </div>
                 </div>
-                <button type="button" data-chat-reiniciar class="sig-btn-secondary py-1.5 px-2.5 text-[11px]" title="Borrar la conversación de esta pantalla">
+                <button type="button" data-chat-reiniciar class="sig-btn-secondary py-1.5 px-2.5 text-2xs" title="Borrar la conversación de esta pantalla">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5M20 20v-5h-5M5.1 15A7 7 0 0018.4 17M18.9 9A7 7 0 005.6 7"/></svg>
                     <span class="hidden sm:inline">Nueva conversación</span>
                 </button>
@@ -112,7 +112,7 @@
                     <div class="min-w-0 flex-1 max-w-[46rem]">
                         <p class="text-xs font-semibold text-slate-800 mb-1.5">Asistente SIGELECTRO</p>
                         <div class="rounded-2xl rounded-tl-md border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-panel">
-                            <p class="leading-relaxed">Hola, {{ \Illuminate\Support\Str::of(Auth::user()->nombre)->before(' ') }}. Respondo con base en los documentos autorizados del SIG y en los datos de la cartera que su perfil puede ver. Cada afirmación lleva su cita <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-brand-50 text-brand-800 border border-brand-200 font-mono text-[11px] font-semibold">[F1]</span>.</p>
+                            <p class="leading-relaxed">Hola, {{ \Illuminate\Support\Str::of(Auth::user()->nombre)->before(' ') }}. Respondo con base en los documentos autorizados del SIG y en los datos de la cartera que su perfil puede ver. Cada afirmación lleva su cita <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-brand-50 text-brand-800 border border-brand-200 tabular-nums text-2xs font-semibold">[F1]</span>.</p>
                             <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
                                 @foreach ([
                                     ['Citas verificables', 'Cada fuente se puede abrir y contrastar.'],
@@ -161,7 +161,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </button>
                 </div>
-                <div class="flex items-center justify-between gap-3 text-[11px] text-slate-500">
+                <div class="flex items-center justify-between gap-3 text-2xs text-slate-500">
                     <span class="hidden sm:inline">Enter para enviar · Shift + Enter para nueva línea</span>
                     <span class="tabular-nums"><span data-chat-contador>0</span> / {{ config('rag.pregunta_max') }}</span>
                 </div>
@@ -186,7 +186,7 @@
                                        class="mt-0.5 text-brand-700 border-slate-300 focus:ring-brand-600">
                                 <span class="min-w-0">
                                     <span class="block text-xs font-semibold text-slate-900">{{ $etiqueta }}</span>
-                                    <span class="block text-[11px] text-slate-600 mt-0.5 leading-relaxed">{{ $descripcionEscenarios[$clave] ?? '' }}</span>
+                                    <span class="block text-2xs text-slate-600 mt-0.5 leading-relaxed">{{ $descripcionEscenarios[$clave] ?? '' }}</span>
                                 </span>
                             </label>
                         @endforeach
@@ -215,7 +215,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <p class="text-[11px] text-slate-500 max-w-md">El agente no modifica proyectos, hitos ni avances: propone y el responsable decide.</p>
+                    <p class="text-2xs text-slate-500 max-w-md">El agente no modifica proyectos, hitos ni avances: propone y el responsable decide.</p>
                     <button type="submit" data-agente-enviar class="sig-btn-primary px-4 py-2.5">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 3L4 14h7l-1 7 9-11h-7l1-7z"/></svg>
                         <span data-agente-texto>Ejecutar agente de decisión</span>
@@ -225,22 +225,22 @@
 
             {{-- Cómo decide el agente: se anima durante la ejecución --}}
             <aside class="lg:col-span-2 sig-panel p-5 bg-brand-950 text-white blueprint-grid border-brand-900" aria-labelledby="titulo-pipeline">
-                <p id="titulo-pipeline" class="text-[11px] font-semibold uppercase tracking-widest text-brand-200">Cómo decide el agente</p>
+                <p id="titulo-pipeline" class="text-2xs font-semibold uppercase tracking-widest text-brand-200">Cómo decide el agente</p>
                 <ol class="mt-4 space-y-3" data-agente-pipeline>
                     @foreach ($pasosAgente as [$titulo, $detalle])
                         <li class="sig-paso flex items-start gap-3" data-estado="{{ $decision ? 'hecho' : 'pendiente' }}">
-                            <span class="sig-paso-icono shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-bold tabular-nums" aria-hidden="true">
+                            <span class="sig-paso-icono shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-2xs font-bold tabular-nums" aria-hidden="true">
                                 <span class="sig-paso-numero">{{ $loop->iteration }}</span>
                                 <svg class="sig-paso-check w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
                             </span>
                             <span class="min-w-0">
                                 <span class="block text-xs font-semibold text-white">{{ $titulo }}</span>
-                                <span class="block text-[11px] text-slate-300 mt-0.5">{{ $detalle }}</span>
+                                <span class="block text-2xs text-slate-300 mt-0.5">{{ $detalle }}</span>
                             </span>
                         </li>
                     @endforeach
                 </ol>
-                <p class="mt-5 pt-4 border-t border-white/10 text-[11px] text-slate-300 leading-relaxed">
+                <p class="mt-5 pt-4 border-t border-white/10 text-2xs text-slate-300 leading-relaxed">
                     Las cifras salen del motor determinista; la IA solo redacta y nunca cambia los números.
                 </p>
             </aside>
@@ -263,7 +263,7 @@
                     <p class="font-semibold">{{ $resultadoCarga['mensaje'] }}</p>
                     @if ($resultadoCarga['aceptado'])
                         <p class="text-xs mt-1">
-                            Ruta: <span class="font-mono">{{ $resultadoCarga['ruta'] }}</span> ·
+                            Ruta: <span class="tabular-nums">{{ $resultadoCarga['ruta'] }}</span> ·
                             Vectores Gemini: {{ $resultadoCarga['embeddings'] ? 'generados' : 'pendientes (BM25 local activo)' }}
                         </p>
                     @endif
@@ -275,7 +275,7 @@
                       @submit="enviandoDoc = true" class="lg:col-span-3 sig-panel p-5 space-y-4">
                     @csrf
                     <div>
-                        <h2 class="text-sm font-bold text-slate-900">Alimentar la base documental del RAG</h2>
+                        <h2 class="text-base font-bold text-slate-900">Alimentar la base documental del RAG</h2>
                         <p class="text-xs text-slate-500 mt-0.5">
                             Documentos institucionales en texto plano o Markdown (<code>.md</code>, <code>.txt</code>, máx. 500 KB).
                         </p>
@@ -302,7 +302,7 @@
                 </form>
 
                 <aside class="lg:col-span-2 sig-panel p-5 bg-brand-950 text-white blueprint-grid border-brand-900">
-                    <p class="text-[11px] font-semibold uppercase tracking-widest text-brand-200">Antes de indexar</p>
+                    <p class="text-2xs font-semibold uppercase tracking-widest text-brand-200">Antes de indexar</p>
                     <ul class="mt-3 space-y-2.5 text-xs text-slate-200">
                         <li class="flex gap-2"><span class="text-energy-500 font-bold" aria-hidden="true">✓</span>Cada fragmento pasa por el escáner anti-inyección indirecta (OWASP LLM01).</li>
                         <li class="flex gap-2"><span class="text-energy-500 font-bold" aria-hidden="true">✓</span>Los fragmentos sospechosos se bloquean y no llegan al modelo.</li>
@@ -329,7 +329,7 @@
                             @foreach ($documentosIndexados as $doc)
                                 <tr>
                                     <td class="px-5 py-2.5 font-medium text-slate-800">{{ $doc->titulo }}</td>
-                                    <td class="px-3 py-2.5 font-mono text-[11px] text-slate-500">{{ $doc->ruta }}</td>
+                                    <td class="px-3 py-2.5 tabular-nums text-2xs text-slate-500">{{ $doc->ruta }}</td>
                                     <td class="px-3 py-2.5 text-right tabular-nums text-slate-700">{{ $doc->fragmentos }}</td>
                                     <td class="px-5 py-2.5 text-right tabular-nums {{ $doc->fragmentos_bloqueados > 0 ? 'text-rose-600 font-semibold' : 'text-slate-400' }}">
                                         {{ $doc->fragmentos_bloqueados }}
@@ -343,7 +343,7 @@
         </div>
     @endif
 
-    <p class="text-[11px] text-slate-500">
+    <p class="text-2xs text-slate-500">
         El asistente y el agente de decisión operan en modo solo lectura (Human-in-the-Loop): no modifican proyectos, hitos ni avances sin intervención del usuario autorizado.
     </p>
 </div>

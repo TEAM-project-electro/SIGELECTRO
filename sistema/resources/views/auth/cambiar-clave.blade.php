@@ -6,9 +6,9 @@
 <div class="max-w-lg mx-auto space-y-6" x-data="{ enviando: false }">
     <div class="flex items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Cambiar contraseña</h1>
+            <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="lock-keyhole" tono="solido" size="sm" /><span>Cambiar contraseña</span></h1>
             <p class="text-sm text-slate-600 mt-1">
-                Cuenta activa: <span translate="no" class="font-mono font-semibold text-brand-800">{{ Auth::user()->usuario }}</span> ({{ Auth::user()->perfil }})
+                Cuenta activa: <span translate="no" class="tabular-nums font-semibold text-brand-800">{{ Auth::user()->usuario }}</span> ({{ Auth::user()->perfil }})
             </p>
         </div>
         <a href="{{ route('tablero') }}" class="sig-btn-secondary">Volver</a>
@@ -41,7 +41,7 @@
             <input id="clave_nueva" name="clave_nueva" type="password" minlength="12" maxlength="72" autocomplete="new-password" required
                    placeholder="Entre 12 y 72 caracteres…"
                    class="sig-input">
-            <p class="text-[11px] text-slate-500 mt-1">Use entre 12 y 72 caracteres sin espacios al inicio ni al final.</p>
+            <p class="text-2xs text-slate-500 mt-1">Use entre 12 y 72 caracteres sin espacios al inicio ni al final.</p>
         </div>
 
         <div>

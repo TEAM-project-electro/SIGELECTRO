@@ -7,7 +7,7 @@
 
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Catálogo de Objetivos de Gobierno Digital</h1>
+            <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="target" tono="solido" size="sm" /><span>Catálogo de Objetivos de Gobierno Digital</span></h1>
             <p class="text-sm text-slate-600 mt-1 tabular-nums">
                 {{ $objetivos->count() }} objetivos registrados | {{ $objetivos->sum('proyectos_count') }} proyectos vinculados
             </p>
@@ -39,7 +39,7 @@
             <article class="sig-panel p-5 flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                        <span translate="no" class="font-mono text-xs font-bold px-2.5 py-0.5 bg-brand-50 text-brand-900 border border-brand-200/80 rounded">
+                        <span translate="no" class="tabular-nums text-xs font-bold px-2.5 py-0.5 bg-brand-50 text-brand-900 border border-brand-200/80 rounded">
                             {{ $obj->codigo }}
                         </span>
                         <div class="flex items-center gap-3">
@@ -56,7 +56,7 @@
                         </div>
                     </div>
 
-                    <p class="text-[13px] font-semibold text-slate-900 mt-3.5 leading-relaxed">
+                    <p class="text-sm font-semibold text-slate-900 mt-3.5 leading-relaxed">
                         {{ $obj->descripcion }}
                     </p>
 
@@ -66,15 +66,15 @@
                                 <li class="flex items-center justify-between gap-2 py-0.5">
                                     <a href="{{ route('proyectos.show', $p->id_proyecto) }}"
                                        class="text-slate-700 hover:text-brand-800 hover:underline truncate min-w-0">
-                                        <span translate="no" class="font-mono font-bold text-brand-800 mr-1">{{ $p->codigo_pgd }}</span>
+                                        <span translate="no" class="tabular-nums font-bold text-brand-800 mr-1">{{ $p->codigo_pgd }}</span>
                                         {{ Str::limit($p->nombre, 34) }}
                                     </a>
-                                    <span class="font-mono text-[11px] text-slate-600 whitespace-nowrap tabular-nums shrink-0">
+                                    <span class="tabular-nums text-2xs text-slate-600 whitespace-nowrap tabular-nums shrink-0">
                                         S/ {{ number_format($p->monto, 2) }}
                                     </span>
                                 </li>
                             @empty
-                                <li class="text-xs text-slate-400 py-1">Sin proyectos asignados.</li>
+                                <li class="text-xs text-slate-500 py-1">Sin proyectos asignados.</li>
                             @endforelse
                         </ul>
                     </div>
@@ -97,7 +97,7 @@
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 id="titulo-modal-nuevo-ogd" class="text-base font-bold text-slate-900">Nuevo Objetivo PGD</h3>
                 <button type="button" @click="modalNuevo = false" aria-label="Cerrar ventana"
-                        class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                        class="p-1 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -109,7 +109,7 @@
                 <div>
                     <label for="nuevo_ogd_codigo" class="block text-xs font-semibold text-slate-700 mb-1.5">Código <span class="text-rose-500">*</span></label>
                     <input id="nuevo_ogd_codigo" name="codigo" required maxlength="10" placeholder="Ej. OGD 07…" spellcheck="false" autocomplete="off"
-                           class="sig-input font-mono">
+                           class="sig-input tabular-nums">
                 </div>
 
                 <div>
@@ -134,10 +134,10 @@
              @click.outside="objetivoEdit = null">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 id="titulo-modal-edit-ogd" class="text-base font-bold text-slate-900">
-                    Editar <span translate="no" class="font-mono text-brand-800" x-text="objetivoEdit ? objetivoEdit.codigo : ''"></span>
+                    Editar <span translate="no" class="tabular-nums text-brand-800" x-text="objetivoEdit ? objetivoEdit.codigo : ''"></span>
                 </h3>
                 <button type="button" @click="objetivoEdit = null" aria-label="Cerrar ventana"
-                        class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                        class="p-1 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -151,7 +151,7 @@
                     <div>
                         <label for="edit_ogd_codigo" class="block text-xs font-semibold text-slate-700 mb-1.5">Código <span class="text-rose-500">*</span></label>
                         <input id="edit_ogd_codigo" name="codigo" :value="objetivoEdit.codigo" required maxlength="10" spellcheck="false" autocomplete="off"
-                               class="sig-input font-mono">
+                               class="sig-input tabular-nums">
                     </div>
 
                     <div>

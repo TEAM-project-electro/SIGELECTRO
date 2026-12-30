@@ -6,9 +6,9 @@
 <div class="max-w-xl mx-auto space-y-6" x-data="{ enviando: false }">
     <div class="flex items-end justify-between gap-4">
         <div class="min-w-0">
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Registrar hito</h1>
+            <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="flag" tono="solido" size="sm" /><span>Registrar hito</span></h1>
             <p class="text-sm text-slate-600 mt-1 truncate">
-                <span translate="no" class="font-mono font-semibold text-brand-800">PGD {{ $proyecto->codigo_pgd }}</span> — {{ $proyecto->nombre }}
+                <span translate="no" class="tabular-nums font-semibold text-brand-800">PGD {{ $proyecto->codigo_pgd }}</span> — {{ $proyecto->nombre }}
             </p>
         </div>
         <a href="{{ route('proyectos.show', $proyecto) }}" class="sig-btn-secondary shrink-0">Volver</a>
@@ -39,12 +39,12 @@
             <div>
                 <label for="fecha_prevista" class="block text-xs font-semibold text-slate-700 mb-1.5">Fecha prevista</label>
                 <input type="date" name="fecha_prevista" id="fecha_prevista" value="{{ old('fecha_prevista') }}" required
-                       class="sig-input font-mono">
+                       class="sig-input tabular-nums">
             </div>
             <div>
                 <label for="fecha_cierre" class="block text-xs font-semibold text-slate-700 mb-1.5">Fecha de cierre (opcional)</label>
                 <input type="date" name="fecha_cierre" id="fecha_cierre" value="{{ old('fecha_cierre') }}"
-                       class="sig-input font-mono">
+                       class="sig-input tabular-nums">
             </div>
         </div>
 

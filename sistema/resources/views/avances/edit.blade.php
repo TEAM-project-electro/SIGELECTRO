@@ -6,9 +6,9 @@
 <div class="max-w-xl mx-auto space-y-6" x-data="{ enviando: false }">
     <div class="flex items-end justify-between gap-4">
         <div class="min-w-0">
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Editar corte presupuestal</h1>
+            <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="banknote" tono="solido" size="sm" /><span>Editar corte presupuestal</span></h1>
             <p class="text-sm text-slate-600 mt-1 tabular-nums">
-                <span translate="no" class="font-mono font-semibold text-brand-800">PGD {{ $proyecto->codigo_pgd }}</span> — Corte <span class="font-mono">{{ $avance->fecha_reporte }}</span> (Monto S/&nbsp;{{ number_format($proyecto->monto, 2) }})
+                <span translate="no" class="tabular-nums font-semibold text-brand-800">PGD {{ $proyecto->codigo_pgd }}</span> — Corte <span class="tabular-nums">{{ $avance->fecha_reporte }}</span> (Monto S/&nbsp;{{ number_format($proyecto->monto, 2) }})
             </p>
         </div>
         <a href="{{ route('proyectos.show', $proyecto) }}" class="sig-btn-secondary shrink-0">Volver</a>
@@ -33,7 +33,7 @@
         <div>
             <label for="fecha_reporte_readonly" class="block text-xs font-semibold text-slate-600 mb-1.5">Fecha de corte</label>
             <input id="fecha_reporte_readonly" type="date" value="{{ $avance->fecha_reporte }}" disabled
-                   class="w-full rounded-lg border-slate-200 bg-slate-100 text-slate-600 text-sm font-mono">
+                   class="w-full rounded-lg border-slate-200 bg-slate-100 text-slate-600 text-sm tabular-nums">
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

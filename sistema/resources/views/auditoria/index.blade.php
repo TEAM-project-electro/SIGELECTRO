@@ -7,7 +7,7 @@
 
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Bitácora Técnica de Auditoría</h1>
+            <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="history" tono="solido" size="sm" /><span>Bitácora Técnica de Auditoría</span></h1>
             <p class="text-sm text-slate-600 mt-1 tabular-nums">
                 Historial de modificaciones registradas en el sistema ({{ number_format($estadisticas['total_cambios']) }} eventos)
             </p>
@@ -51,12 +51,12 @@
 
             <div>
                 <label for="fecha_desde" class="block text-xs font-semibold text-slate-700 mb-1">Desde</label>
-                <input type="date" name="fecha_desde" id="fecha_desde" value="{{ request('fecha_desde') }}" class="sig-input text-xs py-2 font-mono">
+                <input type="date" name="fecha_desde" id="fecha_desde" value="{{ request('fecha_desde') }}" class="sig-input text-xs py-2 tabular-nums">
             </div>
 
             <div>
                 <label for="fecha_hasta" class="block text-xs font-semibold text-slate-700 mb-1">Hasta</label>
-                <input type="date" name="fecha_hasta" id="fecha_hasta" value="{{ request('fecha_hasta') }}" class="sig-input text-xs py-2 font-mono">
+                <input type="date" name="fecha_hasta" id="fecha_hasta" value="{{ request('fecha_hasta') }}" class="sig-input text-xs py-2 tabular-nums">
             </div>
 
             <div class="flex gap-2">
@@ -70,7 +70,7 @@
 
     <div class="sig-panel overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full divide-y divide-slate-200 text-[13px] text-left">
+            <table class="w-full divide-y divide-slate-200 text-sm text-left">
                 <thead class="bg-slate-50/90 text-slate-600 text-xs">
                     <tr>
                         <th class="px-5 py-3 font-semibold">Fecha y Hora</th>
@@ -85,24 +85,24 @@
                 <tbody class="divide-y divide-slate-100 bg-white">
                     @forelse($cambios as $c)
                         <tr class="hover:bg-brand-50/35 transition-colors duration-150">
-                            <td class="px-5 py-3 font-mono text-xs text-slate-600 whitespace-nowrap tabular-nums">
+                            <td class="px-5 py-3 text-xs text-slate-600 whitespace-nowrap tabular-nums">
                                 {{ $c->fecha_hora->format('Y-m-d H:i:s') }}
                             </td>
                             <td class="px-4 py-3 whitespace-nowrap font-semibold text-slate-900">
                                 {{ $c->responsable->nombre ?? 'ID ' . $c->id_responsable }}
                             </td>
                             <td class="px-3 py-3 text-center whitespace-nowrap">
-                                <span translate="no" class="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200/80">{{ $c->tabla_afectada }}</span>
+                                <span translate="no" class="tabular-nums text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200/80">{{ $c->tabla_afectada }}</span>
                             </td>
-                            <td class="px-3 py-3 text-center font-mono text-xs text-slate-600 tabular-nums">
+                            <td class="px-3 py-3 text-center tabular-nums text-xs whitespace-nowrap text-slate-600 tabular-nums">
                                 {{ $c->id_registro }}
                             </td>
-                            <td translate="no" class="px-4 py-3 font-mono text-xs font-semibold text-brand-900">
+                            <td translate="no" class="px-4 py-3 tabular-nums text-xs font-semibold text-brand-900">
                                 {{ $c->campo }}
                             </td>
-                            <td class="px-4 py-3 font-mono text-xs">
+                            <td class="px-4 py-3 tabular-nums text-xs whitespace-nowrap">
                                 <span class="text-slate-500 line-through mr-1">{{ $c->valor_anterior !== null && $c->valor_anterior !== '' ? $c->valor_anterior : '—' }}</span>
-                                <span class="text-slate-400" aria-hidden="true">&rarr;</span>
+                                <span class="text-slate-500" aria-hidden="true">&rarr;</span>
                                 <span class="font-semibold text-slate-900 ml-1">{{ $c->valor_nuevo }}</span>
                             </td>
                             <td class="px-5 py-3 text-xs text-slate-600 max-w-xs break-words">

@@ -39,6 +39,11 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
+    // Cuenta propia (todos los perfiles autenticados)
+    Route::get('/perfil', [\App\Http\Controllers\PerfilController::class, 'show'])->name('perfil.show');
+    Route::get('/perfil/cuenta', [\App\Http\Controllers\PerfilController::class, 'edit'])->name('perfil.cuenta.edit');
+    Route::put('/perfil/cuenta', [\App\Http\Controllers\PerfilController::class, 'update'])->name('perfil.cuenta.update');
+
     // Autoservicio de cambio de contraseña propia (todos los perfiles autenticados)
     Route::get('/perfil/clave', [\App\Http\Controllers\PerfilClaveController::class, 'edit'])->name('perfil.clave.edit');
     Route::put('/perfil/clave', [\App\Http\Controllers\PerfilClaveController::class, 'update'])->name('perfil.clave.update');
