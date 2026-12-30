@@ -293,8 +293,23 @@
                         @php $recibido = $compra->cantidad_comprada > 0 ? min(100, $compra->cantidad_recibida / $compra->cantidad_comprada * 100) : 0; @endphp
                         <tr>
                             <td class="sig-celda-principal md:min-w-[260px]"><div class="flex items-center gap-3"><x-icon-tile icon="shopping-cart" tono="ambar" size="sm" /><div class="min-w-0"><p class="font-semibold text-slate-900 leading-snug">{{ $compra->producto }}</p><p class="text-xs text-slate-600"><span class="font-semibold text-brand-700">{{ $compra->orden_compra }}</span>@if($compra->descripcion), {{ $compra->descripcion }}@endif</p></div></div></td>
-                            <td data-etiqueta="Proveedor" class="text-slate-700">{{ $compra->proveedor }}</td>
-                            <td data-etiqueta="Recepción" class="tabular-nums"><div class="md:w-40"><p class="text-slate-800">{{ number_format((float) $compra->cantidad_recibida, 2) }} de {{ number_format((float) $compra->cantidad_comprada, 2) }}</p><div class="h-1.5 my-1 rounded-full bg-slate-200 overflow-hidden" aria-hidden="true"><div class="h-full rounded-full {{ $recibido >= 100 ? 'bg-energy-500' : 'bg-amber-500' }}" style="width: {{ $recibido }}%"></div></div><p class="text-xs {{ (float) $compra->saldo_pendiente > 0 ? 'font-semibold text-amber-800' : 'text-slate-600' }}">{{ (float) $compra->saldo_pendiente > 0 ? 'Pendiente: '.number_format((float) $compra->saldo_pendiente, 2) : 'Recibido completo' }}</p></div></td>
+                            <td data-etiqueta="Proveedor" class="text-slate-700"><div><p>{{ $compra->proveedor }}</p>@if($compra->condicion_pago)<p class="text-xs text-slate-600">Pago: {{ $compra->condicion_pago }}</p>@endif</div></td>
+                            <td data-etiqueta="Recepción" class="tabular-nums">
+                                @php [$entrega, $variante, $iconoEntrega] = $compra->entrega(); @endphp
+                                <div class="md:w-56">
+                                    <div class="flex items-center justify-between gap-2"><p class="text-slate-800">{{ number_format((float) $compra->cantidad_recibida, 2) }} de {{ number_format((float) $compra->cantidad_comprada, 2) }}</p><p class="font-semibold text-slate-900">{{ number_format($recibido, 0) }} %</p></div>
+                                    <div class="h-1.5 my-1.5 rounded-full bg-slate-200 overflow-hidden" aria-hidden="true"><div class="h-full rounded-full {{ $recibido >= 100 ? 'bg-energy-500' : 'bg-amber-500' }}" style="width: {{ $recibido }}%"></div></div>
+                                    <x-badge :variant="$variante" :icon="$iconoEntrega">{{ $entrega }}</x-badge>
+                                    @if((float) $compra->saldo_pendiente > 0)<p class="text-xs font-semibold text-amber-800 mt-1.5">Pendiente: {{ number_format((float) $compra->saldo_pendiente, 2) }}{{ $compra->fecha_prevista ? ', prevista para el '.$compra->fecha_prevista->format('d/m/Y') : '' }}</p>@endif
+                                    @if($compra->recepciones)
+                                        <ul class="mt-1.5 space-y-1 text-xs text-left text-slate-600" aria-label="Documentos de Inventario de la orden {{ $compra->orden_compra }}">
+                                            @foreach($compra->recepciones as $r)
+                                                <li class="flex gap-1.5"><x-icon :name="$r['hecha'] ? 'check' : 'hourglass'" class="w-3.5 h-3.5 mt-0.5" /><span><span translate="no" class="font-semibold text-slate-800">{{ $r['documento'] }}</span>: {{ $r['tipo'] === 'Devolución' ? 'devolución de ' : '' }}{{ $r['cantidad'] }} {{ $r['hecha'] ? 'el' : 'por validar, para el' }} {{ $r['fecha'] ? \Carbon\Carbon::parse($r['fecha'])->format('d/m/Y') : 'sin fecha' }}@if($r['viene_de']) (resto de {{ $r['viene_de'] }})@endif</span></li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
+                                </div>
+                            </td>
                             <td data-etiqueta="Total (S/)" class="text-right tabular-nums font-semibold text-slate-900">{{ $compra->importe_total !== null ? number_format((float) $compra->importe_total, 2) : 'Sin dato' }}</td>
                             <td data-etiqueta="Control de carga"><div class="text-xs text-slate-600"><p class="text-sm text-slate-800">{{ $compra->responsableCarga?->usuario ?? 'Usuario n.º '.$compra->id_responsable_carga }}</p><p class="tabular-nums">{{ $compra->fecha_carga?->format('Y-m-d H:i') }}</p><p translate="no" class="max-w-[11rem] truncate" title="{{ $compra->id_externo_linea }}">ID: {{ $compra->id_externo_linea }}</p></div></td>
                         </tr>

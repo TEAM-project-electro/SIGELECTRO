@@ -259,6 +259,8 @@ ODOO_CLAVE_API=
 
 4. Ejecute `php artisan config:clear` y pulse **Probar conexión** en la pantalla Compras de Odoo.
 
+Modelos leídos: `purchase.order` y `purchase.order.line` (ERP, Compras); `stock.move` y `stock.picking` (SCM, Inventario). Al actualizar una instalación anterior, ejecute `php artisan migrate --database=mysql --force`: agrega `fecha_prevista`, `condicion_pago` y `recepciones` a `abastecimiento_compra`.
+
 La clave equivale a una contraseña: no se versiona ni se muestra en pantalla. Sin cifrar (`http`) solo se acepta en la misma computadora o en la red local; un Odoo en internet debe usar `https`. En Render, las cuatro variables se completan en el panel del servicio, y ese Odoo debe ser accesible desde internet. La API JSON-RPC existe en Odoo 16, y Odoo anunció su retiro en la versión 22.
 
 ---

@@ -147,6 +147,7 @@ El administrador posee privilegios gerenciales ampliados para la gobernanza del 
    - Se abre desde **Proyectos → Compras de Odoo**, o desde la pestaña Compras de un proyecto.
    - **Sincronizar con Odoo** lee las órdenes confirmadas y muestra cuáles son nuevas, cuáles cambiaron y cuáles hay que corregir. Nada se guarda hasta pulsar **Guardar**.
    - Cada compra se une a su proyecto por el código `PROYGD-005`, escrito en Odoo en la descripción de la línea, en el documento de origen o en la referencia del proveedor. Si falta, la línea se aparta con el aviso y las demás sí se pueden guardar.
+   - La pestaña **Compras** del proyecto muestra la condición de pago, el porcentaje recibido, la entrega prevista y cada documento de recepción de Inventario (por ejemplo `WH/IN/00001`), con las entregas parciales y devoluciones. Una compra con saldo y fecha vencida aparece como **Entrega atrasada**.
    - Una orden cancelada o borrada en Odoo se avisa, pero no se borra del SIG. Un importe en otra moneda no se guarda, porque el SIG trabaja en soles.
    - **Probar conexión** indica qué falla: Odoo apagado, clave incorrecta, base inexistente o falta de permiso.
    - Si Odoo no responde, la carga por CSV sigue disponible en **Respaldo**.

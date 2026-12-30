@@ -200,6 +200,11 @@ class ImportadorOdooService
                     'id_responsable_carga' => $idResponsable,
                     'fecha_carga' => now()->format('Y-m-d H:i:s'),
                 ];
+                // Solo la API trae estos datos; un CSV de respaldo no los borra.
+                $datos += array_intersect_key($fila, array_flip(['fecha_prevista', 'condicion_pago']));
+                if (array_key_exists('recepciones', $fila)) {
+                    $datos['recepciones'] = $fila['recepciones'] === null ? null : json_encode($fila['recepciones'], JSON_UNESCAPED_UNICODE);
+                }
 
                 if ($existente) {
                     $db->table('abastecimiento_compra')

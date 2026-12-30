@@ -19,6 +19,8 @@ class OdooApiTest extends TestCase
     /** @var list<string> */
     private array $metodos = [];
 
+    private bool $conInventario = true;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -34,7 +36,7 @@ class OdooApiTest extends TestCase
     private function linea(int $id, string $orden, string $nombre, float $comprada, float $recibida, float $total, string $estado = 'purchase', string $moneda = 'PEN'): array
     {
         return ['id' => $id, 'order_id' => [$id * 10, $orden], 'partner_id' => [7, 'Proveedor S.A.C.'], 'product_id' => [$id, $nombre], 'name' => $nombre,
-            'product_qty' => $comprada, 'qty_received' => $recibida, 'price_total' => $total, 'currency_id' => [1, $moneda], 'state' => $estado];
+            'product_qty' => $comprada, 'qty_received' => $recibida, 'price_total' => $total, 'currency_id' => [1, $moneda], 'state' => $estado, 'date_planned' => '2026-12-20 17:00:00'];
     }
 
     private function simularOdoo(): void
@@ -48,11 +50,25 @@ class OdooApiTest extends TestCase
                 $metodo === 'version' => ['server_version' => '16.0'],
                 $args[4] === 'context_get' => ['lang' => 'es_PE'],
                 $args[4] === 'search_count' => count($this->lineas),
+                $args[4] === 'fields_get' => $this->conInventario ? ['move_ids' => ['type' => 'one2many']] : [],
+                $args[3] === 'stock.move' => $this->movimientos(),
+                $args[3] === 'stock.picking' => [
+                    ['id' => 50, 'name' => 'WH/IN/00001', 'scheduled_date' => '2026-12-20 17:00:00', 'date_done' => '2026-12-21 02:00:00', 'backorder_id' => false, 'picking_type_code' => 'incoming'],
+                    ['id' => 51, 'name' => 'WH/IN/00002', 'scheduled_date' => '2026-12-28 17:00:00', 'date_done' => false, 'backorder_id' => [50, 'WH/IN/00001'], 'picking_type_code' => 'incoming'],
+                ],
                 $args[3] === 'purchase.order' => array_map(fn ($l) => ['id' => $l['order_id'][0], 'name' => $l['order_id'][1],
-                    'date_order' => '2026-12-30 02:00:00', 'origin' => $l['id'] === 2 ? 'PROYGD-013' : false, 'partner_ref' => false], $this->lineas),
+                    'date_order' => '2026-12-30 02:00:00', 'payment_term_id' => [3, '30 días'], 'origin' => $l['id'] === 2 ? 'PROYGD-013' : false, 'partner_ref' => false], $this->lineas),
                 default => $this->lineas,
             }]);
         }]);
+    }
+
+    private function movimientos(): array
+    {
+        return [
+            ['id' => 1, 'purchase_line_id' => [1, 'x'], 'picking_id' => [50, 'WH/IN/00001'], 'product_uom_qty' => 1.0, 'quantity_done' => 1.0, 'state' => 'done'],
+            ['id' => 2, 'purchase_line_id' => [1, 'x'], 'picking_id' => [51, 'WH/IN/00002'], 'product_uom_qty' => 1.0, 'quantity_done' => 0.0, 'state' => 'assigned'],
+        ];
     }
 
     private function admin(): Responsable
@@ -88,7 +104,30 @@ class OdooApiTest extends TestCase
         $this->assertDatabaseCount('abastecimiento_compra', 2);
         $this->assertDatabaseHas('abastecimiento_compra', ['orden_compra' => 'P00001', 'saldo_pendiente' => 0]);
         // Solo lectura: ningún método de escritura llega a Odoo.
-        $this->assertSame([], array_values(array_diff(array_unique($this->metodos), ['authenticate', 'context_get', 'search_read'])));
+        $this->assertSame([], array_values(array_diff(array_unique($this->metodos), ['authenticate', 'context_get', 'fields_get', 'search_read'])));
+    }
+
+    public function test_la_recepcion_se_rastrea_hasta_su_orden_en_la_ficha(): void
+    {
+        $this->travelTo('2026-12-30 12:00:00');
+        $this->simularOdoo();
+        $this->actingAs($this->admin());
+        $this->sincronizarYGuardar();
+        $ficha = route('proyectos.show', Proyecto::where('codigo_pgd', '005')->firstOrFail());
+        $this->get($ficha)->assertSeeInOrder(['P00001', 'Pago: 30 días', '50 %', 'Entrega atrasada', 'prevista para el 20/12/2026',
+            'WH/IN/00001', 'el 20/12/2026', 'WH/IN/00002', 'por validar, para el 28/12/2026', 'resto de WH/IN/00001']);
+
+        // Un CSV de respaldo actualiza cantidades sin borrar lo que trajo la API.
+        app(ImportadorOdooService::class)->confirmarDesdeCsv("ID externo,Referencia de pedido,Descripción,Cantidad,Cantidad recibida,Total\n"
+            .'__export__.purchase_order_line_1_ab12cd34,P00001,Firewall PROYGD-005,2,2,70800', 1);
+        $this->get($ficha)->assertSee('Recibido completo')->assertSee('WH/IN/00002')->assertSee('Pago: 30 días');
+    }
+
+    public function test_sin_inventario_se_leen_las_compras_y_se_avisa(): void
+    {
+        $this->conInventario = false;
+        $this->simularOdoo();
+        $this->actingAs($this->admin())->post('/abastecimiento/sincronizar')->assertSee('Inventario no está instalado')->assertSee('Guardar 2 compras');
     }
 
     public function test_no_guarda_si_odoo_cambio_despues_de_revisar(): void
@@ -107,8 +146,9 @@ class OdooApiTest extends TestCase
             ."__export__.purchase_order_line_1_ab12cd34,P00001,2026-12-29,Proveedor S.A.C.,Firewall PROYGD-005,Firewall PROYGD-005,2,1,70800";
         $importador = app(ImportadorOdooService::class);
         $importador->confirmarDesdeCsv($csv, 1);
+        // La reconoce y solo le agrega lo que el CSV no trae: entrega, pago y recepciones.
         $previa = $this->actingAs($this->admin())->post('/abastecimiento/sincronizar')->viewData('odoo');
-        $this->assertSame(['nueva' => 1, 'actualizacion' => 0, 'sin_cambios' => 1, 'error' => 1], $previa['resumen']);
+        $this->assertSame(['nueva' => 1, 'actualizacion' => 1, 'sin_cambios' => 0, 'error' => 1], $previa['resumen']);
 
         DB::connection('mysql')->table('abastecimiento_compra')->delete();
         $this->sincronizarYGuardar();

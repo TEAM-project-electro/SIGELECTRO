@@ -14,6 +14,12 @@ Exportar un CSV de Odoo e importarlo obligaba a elegir columnas, descargar, subi
 4. La misma línea se reconoce por su número interno y su orden, venga del CSV o de la API, y no se duplica.
 5. El CSV queda como respaldo para cuando Odoo no responda.
 
+## Alcance: ERP y SCM
+
+- **ERP (Compras):** orden, proveedor, producto, cantidades, importe, condición de pago y entrega prevista.
+- **SCM (Inventario, abastecimiento de entrada):** cantidad recibida, saldo y documentos de recepción de cada línea, con sus entregas parciales y devoluciones. Cada documento se une a su orden por el movimiento de inventario de Odoo.
+- **Fuera de alcance:** comercio electrónico. SIGELECTRO es interno y no vende.
+
 ## Límites
 
 - No es tiempo real: los datos se actualizan al sincronizar.

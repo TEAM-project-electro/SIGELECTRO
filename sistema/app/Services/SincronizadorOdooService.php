@@ -35,16 +35,20 @@ class SincronizadorOdooService
     {
         $lineas = $this->odoo->leer('purchase.order.line',
             [['state', 'in', ['purchase', 'done', 'cancel']], ['display_type', '=', false]],
-            ['order_id', 'partner_id', 'product_id', 'name', 'product_qty', 'qty_received', 'price_total', 'currency_id', 'state']);
+            ['order_id', 'partner_id', 'product_id', 'name', 'product_qty', 'qty_received', 'price_total', 'currency_id', 'state', 'date_planned']);
         $ordenes = collect($lineas === [] ? [] : $this->odoo->leer('purchase.order',
             [['id', 'in', array_values(array_unique(array_map(fn ($l) => $l['order_id'][0], $lineas)))]],
-            ['name', 'date_order', 'origin', 'partner_ref']))->keyBy('id');
+            ['name', 'date_order', 'origin', 'partner_ref', 'payment_term_id']))->keyBy('id');
 
         $proyectos = DB::connection('lector')->table('proyecto')->select('id_proyecto', 'codigo_pgd', 'nombre')->get()->keyBy('codigo_pgd');
         $registradas = DB::connection('lector')->table('abastecimiento_compra')->get();
         $porClave = $registradas->keyBy(fn ($c) => ImportadorOdooService::claveLinea($c->id_externo_linea, $c->orden_compra));
 
         $filas = $avisos = $vistas = [];
+        $recepciones = $this->recepciones(array_column($lineas, 'id'));
+        if ($recepciones === null) {
+            $avisos[] = 'Inventario no está instalado en ese Odoo: se leen las compras, pero no los documentos de recepción.';
+        }
         foreach ($lineas as $linea) {
             $orden = $ordenes[$linea['order_id'][0]] ?? null;
             if ($orden === null) {
@@ -60,7 +64,7 @@ class SincronizadorOdooService
                 }
                 continue;
             }
-            $filas[] = $this->comparar($linea, $orden, $existente->id_externo_linea ?? $idExterno, $existente, $proyectos);
+            $filas[] = $this->comparar($linea, $orden, $existente->id_externo_linea ?? $idExterno, $existente, $proyectos, $recepciones === null ? null : ($recepciones[$linea['id']] ?? []));
         }
 
         foreach ($porClave as $clave => $compra) {
@@ -93,7 +97,7 @@ class SincronizadorOdooService
     }
 
     /** @return array<string, mixed> */
-    private function comparar(array $linea, array $orden, string $idExterno, ?object $existente, $proyectos): array
+    private function comparar(array $linea, array $orden, string $idExterno, ?object $existente, $proyectos, ?array $recepciones): array
     {
         $codigo = null;
         foreach ([$linea['name'], $orden['origin'], $orden['partner_ref']] as $texto) {
@@ -103,7 +107,10 @@ class SincronizadorOdooService
         $fila = [
             'id_externo_linea' => $idExterno,
             'orden_compra' => mb_substr((string) $orden['name'], 0, 40),
-            'fecha_orden' => $orden['date_order'] ? Carbon::parse($orden['date_order'], 'UTC')->setTimezone('America/Lima')->format('Y-m-d') : null,
+            'fecha_orden' => $this->fecha($orden['date_order']),
+            'fecha_prevista' => $this->fecha($linea['date_planned']),
+            'condicion_pago' => $orden['payment_term_id'] ? mb_substr((string) $orden['payment_term_id'][1], 0, 120) : null,
+            'recepciones' => $recepciones,
             'proveedor' => mb_substr((string) ($linea['partner_id'][1] ?? ''), 0, 150) ?: 'No especificado',
             'producto' => mb_substr((string) ($linea['product_id'][1] ?? ''), 0, 200) ?: 'No especificado',
             'descripcion' => mb_substr((string) $linea['name'], 0, 255),
@@ -147,12 +154,64 @@ class SincronizadorOdooService
                 $cambios[] = $nombre.': de '.($previo === null ? 'sin dato' : number_format($previo, 2)).' a '.($ahora[$campo] === null ? 'sin dato' : number_format($ahora[$campo], 2));
             }
         }
-        foreach (['id_proyecto' => 'Proyecto', 'fecha_orden' => 'Fecha', 'proveedor' => 'Proveedor', 'producto' => 'Producto', 'descripcion' => 'Descripción'] as $campo => $nombre) {
+        foreach (['id_proyecto' => 'Proyecto', 'fecha_orden' => 'Fecha', 'proveedor' => 'Proveedor', 'producto' => 'Producto', 'descripcion' => 'Descripción',
+            'fecha_prevista' => 'Entrega prevista', 'condicion_pago' => 'Condición de pago'] as $campo => $nombre) {
             if ((string) $antes->$campo !== (string) $ahora[$campo]) {
                 $cambios[] = 'Cambió: '.mb_strtolower($nombre);
             }
         }
 
+        if (json_decode((string) $antes->recepciones, true) !== $ahora['recepciones']) {
+            $cambios[] = 'Cambió: documentos de recepción';
+        }
+
         return $cambios;
+    }
+
+    /**
+     * Documentos de Inventario que nacen de cada línea de compra, incluidas las entregas parciales y las devoluciones.
+     *
+     * @param list<int> $lineas
+     * @return array<int, list<array<string, mixed>>>|null null si Odoo no tiene Inventario
+     */
+    private function recepciones(array $lineas): ?array
+    {
+        if ($lineas === []) {
+            return [];
+        }
+        if (! $this->odoo->tieneCampo('purchase.order.line', 'move_ids')) {
+            return null;
+        }
+        $movimientos = $this->odoo->leer('stock.move', [['purchase_line_id', 'in', $lineas], ['state', '!=', 'cancel'], ['picking_id', '!=', false]],
+            ['purchase_line_id', 'picking_id', 'product_uom_qty', 'quantity_done', 'state']);
+        $documentos = collect($movimientos === [] ? [] : $this->odoo->leer('stock.picking',
+            [['id', 'in', array_values(array_unique(array_map(fn ($m) => $m['picking_id'][0], $movimientos)))]],
+            ['name', 'scheduled_date', 'date_done', 'backorder_id', 'picking_type_code']))->keyBy('id');
+
+        $porLinea = [];
+        foreach ($movimientos as $m) {
+            $documento = $documentos[$m['picking_id'][0]] ?? null;
+            if ($documento === null) {
+                throw new OdooException('Las recepciones cambiaron en Odoo mientras se leían. Sincronice otra vez.');
+            }
+            $hecha = $m['state'] === 'done';
+            $porLinea[$m['purchase_line_id'][0]][] = [
+                'documento' => (string) $documento['name'],
+                'tipo' => $documento['picking_type_code'] === 'outgoing' ? 'Devolución' : 'Recepción',
+                'hecha' => $hecha,
+                // En texto y con dos decimales, para que al releerlo de la base compare igual.
+                'cantidad' => number_format((float) $m[$hecha ? 'quantity_done' : 'product_uom_qty'], 2, '.', ''),
+                'fecha' => $this->fecha($hecha ? $documento['date_done'] : $documento['scheduled_date']),
+                'viene_de' => $documento['backorder_id'] ? (string) $documento['backorder_id'][1] : null,
+            ];
+        }
+
+        return $porLinea;
+    }
+
+    /** Odoo guarda las fechas en UTC. */
+    private function fecha(string|false|null $fecha): ?string
+    {
+        return $fecha ? Carbon::parse($fecha, 'UTC')->setTimezone('America/Lima')->format('Y-m-d') : null;
     }
 }
