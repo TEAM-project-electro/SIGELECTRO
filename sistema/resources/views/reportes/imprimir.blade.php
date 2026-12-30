@@ -26,12 +26,13 @@
     <div class="no-print {{ $orientacion === 'portrait' ? 'max-w-[210mm]' : 'max-w-[297mm]' }} mx-auto mb-4 flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200">
         <a href="{{ route('reportes.index', request()->query()) }}" class="sig-btn-secondary"><x-icon name="sliders-horizontal" class="w-4 h-4" />Cambiar contenido</a>
         <div class="flex flex-wrap items-center gap-2">
+            <nav class="sig-segmento" aria-label="Tinta del reporte">@foreach(['gris' => 'Blanco y negro', 'color' => 'Color'] as $t => $n)<a href="{{ route('reportes.imprimir', array_merge(request()->query(), ['tinta' => $t])) }}" @if($tinta === $t) aria-current="true" @endif>{{ $n }}</a>@endforeach</nav>
             <a href="{{ route('reportes.csv', request()->query()) }}" class="sig-btn-secondary"><x-icon name="file-spreadsheet" class="w-4 h-4" />Descargar CSV</a>
             <button type="button" onclick="window.print()" class="sig-btn-primary"><x-icon name="printer" class="w-4 h-4" />Imprimir o guardar como PDF</button>
         </div>
     </div>
 
-    <main class="rep">
+    <main class="rep {{ $tinta }}">
         <header>
             <div class="rep-cabecera">
                 <img src="{{ asset('images/logo-electrocentro.png') }}" alt="ELECTROCENTRO S. A." width="165" height="34">
@@ -58,9 +59,9 @@
         <section class="rep-seccion">
             <h2><span>{{ ++$numero }}</span>Indicadores principales</h2>
             <dl class="rep-cifras">
-                <div><dt>Avance Hitos (LB)</dt><dd><b>{{ $hito['valor_formateado'] }}</b><i class="rep-barra"><i style="width:{{ $ancho($hito['valor']) }}%"></i></i><span>{{ $hito['numerador'] }} de {{ $hito['denominador'] }} hitos concluidos</span></dd></div>
-                <div><dt>Proyectos con Retraso</dt><dd><b>{{ $retraso['valor_formateado'] }}</b><i class="rep-barra"><i style="width:{{ $ancho($retraso['valor']) }}%"></i></i><span>{{ $retraso['numerador'] }} de {{ $retraso['denominador'] }} activos con línea base</span></dd></div>
-                <div><dt>Desviación Presupuestal</dt><dd><b>{{ $desvio['valor_formateado'] }}</b><i class="rep-barra"><i style="width:{{ $ancho($ejecutado) }}%"></i></i><span>{{ $ejecutado === null ? 'Sin cortes en la fecha' : 'Ejecutado: '.number_format($ejecutado, 1).' % del plan' }}</span></dd></div>
+                <div class="k-avance"><dt>Avance Hitos (LB)</dt><dd><b>{{ $hito['valor_formateado'] }}</b><i class="rep-barra"><i style="width:{{ $ancho($hito['valor']) }}%"></i></i><span>{{ $hito['numerador'] }} de {{ $hito['denominador'] }} hitos concluidos</span></dd></div>
+                <div class="k-retraso"><dt>Proyectos con Retraso</dt><dd><b class="{{ $retraso['numerador'] ? 'alerta' : '' }}">{{ $retraso['valor_formateado'] }}</b><i class="rep-barra"><i style="width:{{ $ancho($retraso['valor']) }}%"></i></i><span>{{ $retraso['numerador'] }} de {{ $retraso['denominador'] }} activos con línea base</span></dd></div>
+                <div class="k-desvio"><dt>Desviación Presupuestal</dt><dd><b>{{ $desvio['valor_formateado'] }}</b><i class="rep-barra"><i style="width:{{ $ancho($ejecutado) }}%"></i></i><span>{{ $ejecutado === null ? 'Sin cortes en la fecha' : 'Ejecutado: '.number_format($ejecutado, 1).' % del plan' }}</span></dd></div>
                 <div><dt>Cartera PGD</dt><dd><b>{{ $resumen['total_proyectos'] }} {{ $resumen['total_proyectos'] === 1 ? 'proyecto' : 'proyectos' }}</b><span class="num">S/ {{ $soles($montoTotal) }}</span></dd></div>
             </dl>
             @if($proyectos->isNotEmpty())
@@ -72,7 +73,7 @@
                         <tbody>
                             @foreach($por_estado as $estado => $ps)
                                 @php $parte = $montoTotal > 0 ? $ps->sum('monto') / $montoTotal * 100 : 0; @endphp
-                                <tr><td class="cod">{{ $estado }}</td><td class="der num">{{ $ps->count() }}</td><td class="der num">{{ $soles($ps->sum('monto')) }}</td><td><span class="rep-avance"><i class="rep-barra"><i style="width:{{ $ancho($parte) }}%"></i></i><b class="num">{{ number_format($parte, 1) }} %</b></span></td></tr>
+                                <tr class="e-{{ Str::slug($estado) }}"><td class="cod">{{ $estado }}</td><td class="der num">{{ $ps->count() }}</td><td class="der num">{{ $soles($ps->sum('monto')) }}</td><td><span class="rep-avance"><i class="rep-barra"><i style="width:{{ $ancho($parte) }}%"></i></i><b class="num">{{ number_format($parte, 1) }} %</b></span></td></tr>
                             @endforeach
                             <tr class="total"><td>Total</td><td class="der num">{{ $proyectos->count() }}</td><td class="der num">{{ $soles($montoTotal) }}</td><td></td></tr>
                         </tbody>
@@ -96,7 +97,7 @@
                     @forelse($por_objetivo as $o)
                         <tr><td class="cod num">{{ $o['codigo'] }}</td><td class="nom">{{ $o['descripcion'] }}</td><td class="der num">{{ $o['proyectos'] }}</td><td class="der num">{{ $soles($o['monto']) }}</td>
                             @if($o['total'])
-                                <td class="der num">{{ $o['concluidos'] }} de {{ $o['total'] }}</td><td><span class="rep-avance"><i class="rep-barra"><i style="width:{{ $ancho($o['concluidos'] / $o['total'] * 100) }}%"></i></i><b class="num">{{ number_format($o['concluidos'] / $o['total'] * 100, 1) }} %</b></span></td>
+                                <td class="der num">{{ $o['concluidos'] }} de {{ $o['total'] }}</td><td class="t-avance"><span class="rep-avance"><i class="rep-barra"><i style="width:{{ $ancho($o['concluidos'] / $o['total'] * 100) }}%"></i></i><b class="num">{{ number_format($o['concluidos'] / $o['total'] * 100, 1) }} %</b></span></td>
                             @else
                                 <td class="der nada">Ninguno</td><td class="nada">Sin línea base</td>
                             @endif
@@ -123,7 +124,7 @@
                 </thead>
                 <tbody>
                     @forelse($por_estado as $estado => $ps)
-                        <tr class="estado"><td colspan="3">{{ $estado }} ({{ $ps->count() }})</td><td class="der num">{{ $soles($ps->sum('monto')) }}</td><td colspan="6"></td></tr>
+                        <tr class="estado e-{{ Str::slug($estado) }}"><td colspan="3">{{ $estado }} ({{ $ps->count() }})</td><td class="der num">{{ $soles($ps->sum('monto')) }}</td><td colspan="6"></td></tr>
                         @foreach($ps as $p)
                             @php $f = $p['financiero']; @endphp
                             <tr>
@@ -157,7 +158,7 @@
                 <thead><tr><th>Cód.</th><th>Proyecto</th><th>Hito</th><th>Responsable</th><th class="der">Fecha prevista</th><th class="der">Días de atraso</th></tr></thead>
                 <tbody>
                     @forelse($vencidos as $h)
-                        <tr><td class="cod num">{{ $h['codigo'] }}</td><td class="nom">{{ $h['proyecto'] }}</td><td>{{ $h['hito'] }}</td><td class="num">{{ $h['responsable'] }}</td><td class="der num">{{ $h['prevista'] }}</td><td class="der num"><b>{{ $h['dias'] }}</b></td></tr>
+                        <tr><td class="cod num">{{ $h['codigo'] }}</td><td class="nom">{{ $h['proyecto'] }}</td><td>{{ $h['hito'] }}</td><td class="num">{{ $h['responsable'] }}</td><td class="der num">{{ $h['prevista'] }}</td><td class="der num"><b class="alerta">{{ $h['dias'] }}</b></td></tr>
                     @empty
                         <tr><td colspan="6" class="nada">Ningún hito de línea base estaba vencido.</td></tr>
                     @endforelse
