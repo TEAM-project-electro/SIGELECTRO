@@ -5,9 +5,11 @@
 $modo = $argv[1] ?? '';
 
 if ($modo === '--init-db') {
-    $host = getenv('DB_HOST') ?: '127.0.0.1';
-    $port = getenv('DB_PORT') ?: '3307';
-    $pdo = new PDO("mysql:host={$host};port={$port};charset=utf8mb4", 'root', '', [
+    $socket = getenv('DB_SOCKET') ?: '/run/mysqld/mysqld.sock';
+    $dsn = file_exists($socket)
+        ? "mysql:unix_socket={$socket};charset=utf8mb4"
+        : sprintf('mysql:host=%s;port=%s;charset=utf8mb4', getenv('DB_HOST') ?: '127.0.0.1', getenv('DB_PORT') ?: '3307');
+    $pdo = new PDO($dsn, 'root', '', [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     ]);
 

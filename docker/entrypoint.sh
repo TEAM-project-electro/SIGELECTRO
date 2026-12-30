@@ -20,7 +20,7 @@ mariadbd --user=mysql --datadir=/var/lib/mysql --bind-address=127.0.0.1 --port=3
   --socket=/run/mysqld/mysqld.sock --log-bin-trust-function-creators=1 &
 
 for i in $(seq 1 30); do
-  if mariadb-admin --host=127.0.0.1 --port=3307 --user=root ping --silent >/dev/null 2>&1; then
+  if mariadb-admin --socket=/run/mysqld/mysqld.sock --user=root ping --silent >/dev/null 2>&1; then
     break
   fi
   sleep 1
