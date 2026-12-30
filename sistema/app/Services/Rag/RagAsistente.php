@@ -81,6 +81,11 @@ TXT;
     {
         $q = RagTexto::normalizar($pregunta);
         $retraso = (bool) preg_match('/retras|atras|vencid|demor/', $q);
+        $estado = null;
+        if (preg_match('/proyecto/', $q) && !preg_match('/\b0\d{2}\b|hito/', $q)
+            && preg_match('/\b(pendiente|en curso|cerrado)s?\b/', $q, $m)) {
+            $estado = ['pendiente' => 'Proyectos pendientes', 'en curso' => 'Proyectos en curso', 'cerrado' => 'Proyectos cerrados'][$m[1]];
+        }
         $subir = function (callable $es) use (&$fuentes): bool {
             foreach ($fuentes as $i => $f) {
                 if ($es($f)) {
@@ -97,11 +102,11 @@ TXT;
             ($kpi && $subir(fn ($f) => str_starts_with($f['seccion'], $kpi))) || $subir(fn ($f) => $f['origen'] !== 'cartera');
         } elseif (preg_match('/\bcomo (?:se )?(?:puedo |debo )?(?:registr|agreg|cre[aoe]|edit|cierr|cerr|import|export|cambi|carg|modific|ingres)/', $q)) {
             $subir(fn ($f) => str_ends_with($f['origen'], 'manual_usuario.md')) || $subir(fn ($f) => $f['origen'] !== 'cartera');
-        } elseif ($fuentes[0]['origen'] !== 'cartera' || $retraso) {
-            $seccion = null;
+        } elseif ($fuentes[0]['origen'] !== 'cartera' || $retraso || $estado) {
+            $seccion = $retraso ? null : $estado;
             if ($retraso && preg_match('/proyecto|cartera/', $q) && !preg_match('/\b0\d{2}\b/', $q)) {
                 $seccion = 'Proyectos con retraso';
-            } elseif (preg_match('/cuant[oa]s? proyectos|(?:monto|avance|resumen|estado|situacion|indicador\w*) .*cartera/', $q)) {
+            } elseif ($seccion === null && preg_match('/cuant[oa]s? proyectos|(?:monto|avance|resumen|estado|situacion|indicador\w*) .*cartera/', $q)) {
                 $seccion = 'Resumen de indicadores';
             }
             if ($seccion !== null && !$subir(fn ($f) => $f['origen'] === 'cartera' && $f['seccion'] === $seccion)) {

@@ -1,7 +1,7 @@
 # Manual Técnico de Arquitectura e Implementación — SIG Electrocentro S. A.
 
 **Sistema de Información Gerencial para el Seguimiento de la Cartera de Gobierno Digital**  
-**Organización:** Electrocentro S. A. (Cartera PGD 2023–2026, 10 proyectos por S/ 8,623,550.00)  
+**Organización:** Electrocentro S. A. (Cartera PGD 2023–2026, 19 proyectos por S/ 10,819,550.00)  
 **Fecha:** 4 de noviembre de 2026  
 **Versión:** 1.0 (Entrega Técnica Canónica - Gate G4)
 
@@ -58,7 +58,7 @@ El modelo operativo preserva la estructura canónica del informe de dominio orig
 
 ### 2.1 Tablas Canónicas Originales (41 Columnas)
 1. **`objetivo_gd`** (3 columnas): Objetivos estratégicos de gobierno digital de la empresa.
-2. **`proyecto`** (11 columnas): Cartera de 10 proyectos del PGD con presupuesto adjudicado (S/ 8,623,550.00).
+2. **`proyecto`** (11 columnas): Cartera de 19 proyectos del PGD con presupuesto adjudicado (S/ 10,819,550.00).
 3. **`hito`** (8 columnas): Metas y entregables clave (26 hitos canónicos, con indicador de línea base).
 4. **`avance_presupuestal`** (6 columnas): Cortes periódicos de seguimiento financiero (24 cortes cronológicos).
 5. **`responsable`** (7 columnas): Usuarios técnicos y operativos con autenticación hash bcrypt.

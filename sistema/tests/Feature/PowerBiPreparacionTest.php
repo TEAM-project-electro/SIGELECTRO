@@ -42,7 +42,7 @@ class PowerBiPreparacionTest extends TestCase
         $manifiesto = json_decode(File::get($dir . '/manifiesto_extraccion.json'), true);
         $this->assertEquals('SIG Electrocentro S. A.', $manifiesto['sistema']);
         $this->assertEquals('dw_seguimiento_gd', $manifiesto['base_datos']);
-        $this->assertEquals(10, $manifiesto['tablas_exportadas']['dim_proyecto']);
+        $this->assertEquals(19, $manifiesto['tablas_exportadas']['dim_proyecto']);
         $this->assertEquals(24, $manifiesto['tablas_exportadas']['fact_avance_proyecto']);
         $this->assertEquals(26, $manifiesto['tablas_exportadas']['fact_hito']);
     }

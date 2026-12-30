@@ -11,7 +11,7 @@ El origen **DW** respeta los mismos filtros y fechas que el operativo. En corte 
 Power BI sigue preparado parcialmente; las cifras SQL esperadas no son evidencia de ejecución DAX.
 
 **Sistema de Información Gerencial para el Seguimiento de la Cartera de Gobierno Digital**  
-**Organización:** Electrocentro S. A. (Cartera PGD 2023–2026, 10 proyectos por S/ 8,623,550.00)  
+**Organización:** Electrocentro S. A. (Cartera PGD 2023–2026, 19 proyectos por S/ 10,819,550.00)  
 **Fecha de Publicación:** 4 de noviembre de 2026  
 **Versión:** 1.0 (Entrega Académica - Gate G4)
 
@@ -68,7 +68,7 @@ El acceso al sistema está controlado por roles y políticas estrictas a nivel d
 El perfil de Consulta tiene acceso de solo lectura orientado a la supervisión estratégica:
 
 1. **Catálogo de Cartera (`/proyectos`):**
-   - Visualice la lista completa de los 10 proyectos canónicos.
+   - Visualice la lista completa de los 19 proyectos de la cartera del PGD.
    - Aplique filtros rápidos por estado (`En curso`, `Pendiente`, `Cerrado`) o por área responsable.
    - Pulse el nombre del proyecto o el icono del ojo para abrir su ficha. Las pestañas separan cronograma, presupuesto, valor ganado, riesgos, compras, beneficios, documentos e historial.
 
@@ -110,7 +110,7 @@ El responsable tiene autorización de edición exclusiva sobre los proyectos asi
    - Seleccione la fecha del nuevo corte de seguimiento.
    - Ingrese el *Presupuesto Planificado Acumulado* y el *Gasto Devengado Acumulado*.
    - **Reglas Validadas en Base de Datos:**
-     - *Regla R1:* Ningún corte puede superar el monto adjudicado total del proyecto (S/ 8,623,550.00 en cartera).
+     - *Regla R1:* Ningún corte puede superar el monto adjudicado total de cada proyecto (la cartera completa suma S/ 10,819,550.00).
      - *Regla R2:* El gasto acumulado no puede ser menor al del corte cronológico anterior (monotonicidad devengada).
      - El sistema detectará intentos de crear dos cortes en la misma fecha para el mismo proyecto.
 

@@ -21,7 +21,7 @@ Se conserva el seguimiento de proyectos como dominio. Quedan fuera facturación 
 | RF07 | Importación CSV con errores por fila y sin duplicados. | Complementario |
 | RF08 | Alertas de actualización con motivo y registro de origen. | Complementario |
 
-Objetivo adicional de filtro: código OGD. Calidad: validaciones, permisos, copia restaurable, tablero en hasta tres segundos en el equipo de ensayo con diez proyectos; tolerancia de indicadores de 0,01 puntos porcentuales y conteos exactos. La ayuda de interpretación de una cifra no se considera una función opcional de alertas.
+Objetivo adicional de filtro: código OGD. Calidad: validaciones, permisos, copia restaurable, tablero en hasta tres segundos en el equipo de ensayo con la cartera completa; tolerancia de indicadores de 0,01 puntos porcentuales y conteos exactos. La ayuda de interpretación de una cifra no se considera una función opcional de alertas.
 
 ## Modelo operativo original
 
@@ -52,20 +52,29 @@ Administrador: gestiona usuarios y catálogos, crea y modifica proyectos, asigna
 
 | Código | Nombre del proyecto según el plan | OGD | Monto PEN | Años |
 | --- | --- | --- | --- | --- |
+| 001 | Remodelación de Data Center | OGD 03 | 200000.00 | 2023 a 2024 |
+| 002 | Red de acceso Wifi Corporativo | OGD 03 | 250000.00 | 2023 a 2024 |
+| 004 | Implementación Sistema Grabación de voz y gestión de incidencias | OGD 05 | 100000.00 | 2023 a 2024 |
 | 005 | Equipos de ciberseguridad | OGD 04 | 500000.00 | 2023 a 2024 |
+| 007 | Switches LAN e industriales para oficinas y subestaciones | OGD 03 | 450000.00 | 2023 a 2024 |
+| 008 | Consola de gestión de equipos informáticos - Server | OGD 04 | 100000.00 | 2023 a 2024 |
 | 010 | Servicio Software Factory (FONAFE 5) | OGD 05 | 2383550.00 | 2023 a 2026 |
 | 011 | Enlaces de fibra óptica en subestaciones | OGD 03 | 2500000.00 | 2023 a 2025 |
 | 013 | Implementación de SAP S/4 HANA | OGD 06 | 2000000.00 | 2023 a 2026 |
 | 014 | Actualización del marco de gobierno e incorporación del Comité de Gobierno Digital | OGD 02 | 120000.00 | 2023 |
 | 017 | Fortalecimiento de las competencias digitales del personal | OGD 01 | 300000.00 | 2023 a 2026 |
+| 018 | Lanzar la estrategia digital de la entidad con los servidores públicos internos y medios externos | OGD 01 | 150000.00 | 2023 |
+| 019 | Implementar la página web DISTRILUZ en la Plataforma Digital Única del Estado Peruano GOB.PE | OGD 05 | 150000.00 | 2023 |
 | 020 | Transición al protocolo IPv6 | OGD 03 | 400000.00 | 2023 a 2025 |
+| 021 | Incorporación de información geográfica de infraestructura eléctrica a la Plataforma Georreferenciada | OGD 05 | 96000.00 | 2023 |
 | 022 | Publicación de datos abiertos en la Plataforma Nacional de Datos Abiertos | OGD 05 | 108000.00 | 2023 |
 | 023 | Implementación y certificación del sistema de gestión de seguridad de la información (NTP ISO/IEC 27001:2014) | OGD 04 | 212000.00 | 2023 |
 | 024 | Mesa de partes digital integrada al sistema de gestión documental | OGD 05 | 100000.00 | 2023 |
+| 029 | Video vigilancia con tecnología IP y analítica para oficinas y subestaciones | OGD 05 | 700000.00 | 2023 a 2024 |
 
-Total: S/ 8623550.00. La cartera completa citada en el plan tiene 19 proyectos por S/ 10819550.00; no inventar los nueve proyectos restantes. Mantener códigos como texto con ceros iniciales. La cartera de diez cubre seis objetivos. El informe abrevia algunos nombres; usar los del plan y registrar esa precedencia.
+Total: S/ 10819550.00 en 19 proyectos, la cartera completa del plan (decisión del 30/12/2026; antes se usaba una muestra de diez por S/ 8623550.00). Los nueve proyectos incorporados están pendientes y no tienen hitos ni cortes; no inventarlos. Mantener códigos como texto con ceros iniciales. La cartera cubre los seis objetivos. El informe abrevia algunos nombres; usar los del plan y registrar esa precedencia.
 
-El informe describe una muestra con seis objetivos, tres responsables, diez proyectos, 24 hitos y 24 avances, pero no presenta todas las filas. Ana Quispe, Luis Rojas y Marta Salas son responsables ficticios. Agregar un usuario de Consulta para probar los tres perfiles si se requiere; registrar el aumento de usuarios respecto de la muestra original.
+El informe de base de datos describe la muestra inicial, con seis objetivos, tres responsables, diez proyectos, 24 hitos y 24 avances, pero no presenta todas las filas. Ana Quispe, Luis Rojas y Marta Salas son responsables ficticios. Agregar un usuario de Consulta para probar los tres perfiles si se requiere; registrar el aumento de usuarios respecto de la muestra original.
 
 ## Indicadores y tiempo
 

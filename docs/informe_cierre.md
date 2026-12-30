@@ -1,7 +1,7 @@
 # Informe de Cierre de Proyecto y Entrega Académica — SIG Electrocentro S. A.
 
 **Proyecto:** Sistema de Información Gerencial para el Seguimiento de la Cartera de Gobierno Digital  
-**Organización Evaluada:** Electrocentro S. A. (Cartera PGD 2023–2026, 10 proyectos por S/ 8,623,550.00)  
+**Organización Evaluada:** Electrocentro S. A. (Cartera PGD 2023–2026, 19 proyectos por S/ 10,819,550.00)  
 **Institución Académica:** Universidad Nacional de Huancavelica — Escuela Profesional de Ingeniería de Sistemas  
 **Asignatura:** Sistema de Información Gerencial (8vo Ciclo)  
 **Fecha de Actualización:** 24 de noviembre de 2026  
@@ -11,7 +11,7 @@
 
 ## 1. Resumen Ejecutivo y Alcance Logrado
 
-El presente proyecto implementa un prototipo funcional reproducible y robusto para la supervisión y control gerencial de la cartera de proyectos de transformación y gobierno digital de **Electrocentro S. A.** El sistema abarca el seguimiento físico de 26 hitos y el control presupuestal de 24 cortes cronológicos sobre una cartera adjudicada de S/ 8,623,550.00.
+El presente proyecto implementa un prototipo funcional reproducible y robusto para la supervisión y control gerencial de la cartera de proyectos de transformación y gobierno digital de **Electrocentro S. A.** El sistema abarca el seguimiento físico de 26 hitos y el control presupuestal de 24 cortes cronológicos sobre una cartera de S/ 10,819,550.00.
 
 El software fue desarrollado bajo una arquitectura web modular en Laravel 12 y MariaDB 10.11 aislado (puerto 3307), incorporando una estricta segregación de privilegios técnicos, integridad referencial blindada mediante triggers de negocio (R1 a R4), un motor de cálculo de indicadores temporales conciliado contra oráculo independiente, un Data Warehouse dimensional en estrella con ETL automatizado, y un tablero analítico gerencial con reportes ejecutivos protegidos.
 
@@ -22,7 +22,7 @@ El software fue desarrollado bajo una arquitectura web modular en Laravel 12 y M
 | Requisito Funcional Canónico                   | Alcance Comprometido                                                                                                                 | Componentes Implementados                                                             | Pruebas Asociadas                                                                                | Estado                                   |
 | :--------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------- | :--------------------------------------- |
 | **RF01: Autenticación y Tres Perfiles**        | Autenticación con Bcrypt, 3 perfiles (Admin, Responsable, Consulta), control activo en sesión y protección del último administrador. | `LoginController`, `VerificarUsuarioActivo`, `UsuarioService`, `ProyectoPolicy`.      | `GateG1AutenticacionTest`, `ConcurrenciaBloqueosTest`. Sesión revocada y protección concurrente. | **Implementado; ver validación vigente** |
-| **RF02: Proyectos Únicos y Cartera**           | Catálogo de 10 proyectos canónicos (S/ 8,623,550.00), código PGD único, campos restringidos a Admin.                                 | `ProyectoController`, `UpdateProyectoRequest`, `ProyectoPolicy`, `proyecto`.          | `CarteraProyectoTest`. Permisos de campos por perfil y concurrencia verificados.                 | **Implementado; ver validación vigente** |
+| **RF02: Proyectos Únicos y Cartera**           | Catálogo de 19 proyectos del PGD (S/ 10,819,550.00), código PGD único, campos restringidos a Admin.                                 | `ProyectoController`, `UpdateProyectoRequest`, `ProyectoPolicy`, `proyecto`.          | `CarteraProyectoTest`. Permisos de campos por perfil y concurrencia verificados.                 | **Implementado; ver validación vigente** |
 | **RF03: Hitos y Avances Trazables**            | 26 hitos, 24 cortes, reglas R1 (límite monto), R2 (monotonía gasto), R3 (cierre con 100% hitos LB) y justificación sensible.         | `HitoController`, `AvancePresupuestalController`, `sp_validar_avance`, `trg_hito_bu`. | `HitoYCierreProyectoTest`, `AvancePresupuestalTest`, `ConcurrenciaBloqueosTest`.                 | **Implementado; ver validación vigente** |
 | **RF04: Cuatro Indicadores Canónicos**         | Avance hitos LB, % proyectos retraso, desviación presupuestal, snapshot consistente y semántica «Sin datos» vs «No aplica».          | `IndicadoresService`, `IndicadorController`, `v_indicadores_proyecto`.                | `IndicadoresMotorTest` (oráculo independiente al 30/06/2024, tolerancia cero).                   | **Implementado; ver validación vigente** |
 | **RF05: Filtros Compartidos y Data Warehouse** | Filtrado homogéneo (estado, responsable, objetivo, búsqueda, fechas) en OLTP y Data Mart (ETL con mutex y atomicidad).               | `EtlService`, `TableroController`, `dw_seguimiento_gd`, `sp_etl_cargar`.              | `DataWarehouseEtlTest`, `TableroGerencialTest`. Paridad de filtros y KPIs entre OLTP y DW.       | **Implementado; ver validación vigente** |
@@ -55,7 +55,7 @@ El plan académico estimó 120 horas persona. No existe un registro de tiempos m
 
 ### 4.2 Omisiones Deliberadas y Delimitación de Fronteras
 
-- **Etapa 15 (Importación Masiva de Cartera vía CSV):** Declarada formalmente **fuera de alcance** para el catálogo maestro de proyectos, dado que la cartera PGD 2023–2026 comprende exactamente 10 proyectos canónicos. (La importación CSV implementada en `/abastecimiento/importar` opera únicamente sobre la tabla técnica aislada `abastecimiento_compra` conforme a la decisión del 24/11/2026).
+- **Etapa 15 (Importación Masiva de Cartera vía CSV):** Declarada formalmente **fuera de alcance** para el catálogo maestro de proyectos, dado que la cartera PGD 2023–2026 comprende exactamente 19 proyectos. (La importación CSV implementada en `/abastecimiento/importar` opera únicamente sobre la tabla técnica aislada `abastecimiento_compra` conforme a la decisión del 24/11/2026).
 - **Frontera frente a ERP completo (Cap. 9) y Comercio Electrónico (Cap. 10):** Tal como se detalla en [`docs/alineamiento_laudon_cap01_10.md`](./alineamiento_laudon_cap01_10.md), SIGELECTRO supervisa proyectos estratégicos de TI pero no opera como SAP/ERP, módulo general de suministros, facturación comercial ni plataforma de comercio electrónico.
 
 ### 4.3 Framework actualizado (A14)

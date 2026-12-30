@@ -9,7 +9,7 @@
 
 ## 1. Criterio de Rigor Académico y Priorización Teórica
 
-Un Sistema de Información Gerencial (SIG / MIS) académico bien delimitado no fuerza todos los capítulos de un libro de texto como si tuvieran el mismo peso funcional. Conforme al alcance canónico (`PROMPT_SIG_ELECTROCENTRO_COMPARTIDO.md`: 10 proyectos PGD por `S/ 8,623,550.00`, 26 hitos, 24 cortes presupuestales y 4 indicadores verificables):
+Un Sistema de Información Gerencial (SIG / MIS) académico bien delimitado no fuerza todos los capítulos de un libro de texto como si tuvieran el mismo peso funcional. Conforme al alcance canónico (`PROMPT_SIG_ELECTROCENTRO_COMPARTIDO.md`: cartera de 19 proyectos PGD por `S/ 10,819,550.00` desde el 30/12/2026, 26 hitos, 24 cortes presupuestales y 4 indicadores verificables):
 
 - **Sustento teórico nuclear (Relación Muy Alta):** **Capítulos 2, 6 y 8** (procesos y distinción TPS vs. SIG; bases de datos relacionales, Data Warehouse, ETL y BI; seguridad, control de acceso, auditoría inmutable y recuperación).
 - **Sustento estratégico y organizacional (Relación Alta):** **Capítulos 1, 3 y 4** (personas–procesos–tecnología para la toma de decisiones; alineamiento con objetivos estratégicos PEI/PGD; ética, privacidad, calidad de datos y trazabilidad).

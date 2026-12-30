@@ -1,5 +1,5 @@
 ﻿tipo_alerta,severidad,detalle,codigo_pgd,proyecto,responsable
-"Hito vencido",ALTA,"Hito ""Instalación y configuración en sede central"" venció y sigue sin cierre",005,"Equipos de ciberseguridad","Ana Quispe"
 "Hito vencido",ALTA,"Hito ""Despliegue y pruebas de seguridad perimetral"" venció y sigue sin cierre",005,"Equipos de ciberseguridad","Ana Quispe"
+"Hito vencido",ALTA,"Hito ""Instalación y configuración en sede central"" venció y sigue sin cierre",005,"Equipos de ciberseguridad","Ana Quispe"
 "Hito vencido",ALTA,"Hito ""Implementación de casilla electrónica y notificaciones"" venció y sigue sin cierre",024,"Mesa de partes digital integrada al sistema de gestión documental","Ana Quispe"
 "Hito vencido",ALTA,"Hito ""Migración de datos históricos maestros"" venció y sigue sin cierre",013,"Implementación de SAP S/4 HANA","Luis Rojas"

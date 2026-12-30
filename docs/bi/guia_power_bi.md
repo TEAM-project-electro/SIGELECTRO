@@ -105,8 +105,8 @@ La siguiente tabla presenta los resultados calculados por las vistas SQL en `dw_
 
 | Métrica / Indicador | Valor Esperado SQL (`dw_seguimiento_gd`) | Medida DAX Esperada | Tolerancia Máxima | Estado de Conciliación en Desktop |
 | :--- | :---: | :---: | :---: | :---: |
-| **Total Proyectos Cartera** | `10` | `10` | 0 diferencias | **PREPARADO (Pendiente en Desktop)** |
-| **Monto Total Cartera** | `S/ 8,623,550.00` | `S/ 8,623,550.00` | 0.00 PEN | **PREPARADO (Pendiente en Desktop)** |
+| **Total Proyectos Cartera** | `19` | `19` | 0 diferencias | **PREPARADO (Pendiente en Desktop)** |
+| **Monto Total Cartera** | `S/ 10,819,550.00` | `S/ 10,819,550.00` | 0.00 PEN | **PREPARADO (Pendiente en Desktop)** |
 | **Presupuesto Planificado Acumulado** | `S/ 6,090,000.00` | `S/ 6,090,000.00` | 0.00 PEN | **PREPARADO (Pendiente en Desktop)** |
 | **Gasto Acumulado Ejecutado** | `S/ 5,700,500.00` | `S/ 5,700,500.00` | 0.00 PEN | **PREPARADO (Pendiente en Desktop)** |
 | **Diferencia Presupuestal** | `- S/ 389,500.00` | `- S/ 389,500.00` | 0.00 PEN | **PREPARADO (Pendiente en Desktop)** |
@@ -119,6 +119,7 @@ La siguiente tabla presenta los resultados calculados por las vistas SQL en `dw_
 | **KPI 2: Proyectos con Retraso (%)** | `42.86 %` | `42.86 %` | $\le 0.01$ pp | **PREPARADO (Pendiente en Desktop)** |
 | **Proyectos Cerrados** | `3` | `3` | 0 diferencias | **PREPARADO (Pendiente en Desktop)** |
 | **Proyectos En Curso** | `7` | `7` | 0 diferencias | **PREPARADO (Pendiente en Desktop)** |
+| **Proyectos Pendientes** | `9` | `9` | 0 diferencias | **PREPARADO (Pendiente en Desktop)** |
 
 ---
 

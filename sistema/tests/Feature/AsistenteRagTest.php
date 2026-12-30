@@ -193,4 +193,15 @@ class AsistenteRagTest extends TestCase
             ->assertOk()->json('fuentes');
         $this->assertContains('Órdenes de compra importadas desde Odoo', array_column($fuentes, 'seccion'));
     }
+
+    public function test_lista_los_proyectos_de_cada_estado(): void
+    {
+        foreach (['pendientes' => ['9', '029'], 'en curso' => ['7', '013'], 'cerrados' => ['3', '022']] as $estado => [$total, $codigo]) {
+            $respuesta = $this->actingAs(Responsable::findOrFail(4))
+                ->postJson('/asistente/preguntar', ['pregunta' => "¿Qué proyectos están {$estado}?"])->assertOk();
+            $this->assertSame("Proyectos {$estado}", $respuesta->json('fuentes.0.seccion'));
+            $this->assertStringContainsString("): {$total}", $respuesta->json('respuesta'));
+            $this->assertStringContainsString("Proyecto {$codigo}, ", $respuesta->json('respuesta'));
+        }
+    }
 }
