@@ -3,115 +3,110 @@
 @section('title', 'Cartera de Proyectos')
 
 @section('content')
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-    <div>
-        <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="folder-kanban" tono="solido" size="sm" /><span>Cartera de Proyectos de Gobierno Digital</span></h1>
-        <div class="flex flex-wrap items-center gap-3 mt-1.5 text-sm text-slate-600 tabular-nums">
-            <span class="font-medium text-slate-800">{{ $metricas['total_proyectos'] }} proyectos</span>
-            <span class="text-slate-300" aria-hidden="true">|</span>
-            <span>Monto total: <strong class="font-semibold text-brand-900">S/ {{ number_format($metricas['monto_total'], 2) }}</strong></span>
+<x-encabezado icono="folder-kanban" titulo="Cartera de Proyectos de Gobierno Digital">
+    <span>{{ $metricas['total_proyectos'] }} {{ $metricas['total_proyectos'] == 1 ? 'proyecto' : 'proyectos' }} por <strong class="font-semibold text-slate-900 tabular-nums">S/ {{ number_format($metricas['monto_total'], 2) }}</strong></span>
+    @if($metricas['con_retraso'] > 0)<x-badge variant="danger" icon="clock-alert">{{ $metricas['con_retraso'] }} con retraso</x-badge>@endif
+    <x-slot:acciones>
+        @can('create', App\Models\Proyecto::class)
+            <a href="{{ route('proyectos.create') }}" data-ventana="Nuevo proyecto" class="sig-btn-primary h-10 px-4 text-sm"><x-icon name="plus" class="w-4 h-4" />Nuevo proyecto</a>
+        @endcan
+    </x-slot:acciones>
+</x-encabezado>
+
+<section class="sig-panel overflow-hidden" aria-label="Proyectos">
+    <form method="GET" action="{{ route('proyectos.index') }}" class="px-4 sm:px-5 py-4 border-b border-slate-200 flex flex-col 2xl:flex-row 2xl:items-center gap-3">
+        @if(request('estado'))<input type="hidden" name="estado" value="{{ request('estado') }}">@endif
+        <nav class="sig-segmento self-start max-w-full" aria-label="Filtrar por estado">
+            @foreach(['' => ['Todos', 'layers'], 'En curso' => ['En curso', 'circle-dot'], 'Pendiente' => ['Pendientes', 'circle-pause'], 'Cerrado' => ['Cerrados', 'lock-keyhole']] as $e => [$texto, $icono])
+                <a href="{{ route('proyectos.index', array_filter(['estado' => $e] + request()->only('buscar', 'id_objetivo', 'id_responsable'))) }}" @if((string) request('estado') === $e) aria-current="true" @endif>
+                    <x-icon :name="$icono" class="w-4 h-4 max-sm:hidden" />{{ $texto }}<span class="tabular-nums opacity-75">{{ $metricas['por_estado'][$e] }}</span>
+                </a>
+            @endforeach
+        </nav>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 2xl:ml-auto">
+            <div class="relative">
+                <label for="filtro-buscar" class="sr-only">Código o nombre</label>
+                <x-icon name="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input type="search" name="buscar" id="filtro-buscar" value="{{ request('buscar') }}" placeholder="Código o nombre" autocomplete="off" class="sig-input pl-9">
+            </div>
+            <div>
+                <label for="filtro-objetivo" class="sr-only">Objetivo</label>
+                <select name="id_objetivo" id="filtro-objetivo" class="sig-input" onchange="this.form.requestSubmit()">
+                    <option value="">Todos los objetivos</option>
+                    @foreach($objetivos as $obj)<option value="{{ $obj->id_objetivo }}" @selected(request('id_objetivo') == $obj->id_objetivo)>{{ $obj->codigo }}</option>@endforeach
+                </select>
+            </div>
+            <div class="flex gap-2">
+                <label for="filtro-responsable" class="sr-only">Responsable</label>
+                <select name="id_responsable" id="filtro-responsable" class="sig-input" onchange="this.form.requestSubmit()">
+                    <option value="">Todos los responsables</option>
+                    @foreach($responsables as $r)<option value="{{ $r->id_responsable }}" @selected(request('id_responsable') == $r->id_responsable)>{{ $r->nombre }}</option>@endforeach
+                </select>
+                @if(request()->anyFilled(['buscar', 'estado', 'id_objetivo', 'id_responsable']))
+                    <x-accion icono="x" texto="Quitar los filtros" :href="route('proyectos.index')" class="border border-slate-300 shrink-0" />
+                @endif
+            </div>
         </div>
-    </div>
+    </form>
 
-    @can('create', App\Models\Proyecto::class)
-        <a href="{{ route('proyectos.create') }}" class="sig-btn-primary self-start sm:self-auto">
-            <svg class="w-4 h-4 text-brand-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-            </svg>
-            <span>Nuevo proyecto</span>
-        </a>
-    @endcan
-</div>
-
-<form method="GET" action="{{ route('proyectos.index') }}"
-      class="sig-panel p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-    <div>
-        <label for="buscar" class="block text-xs font-semibold text-slate-700 mb-1">Código o nombre</label>
-        <input type="search" name="buscar" id="buscar" value="{{ request('buscar') }}"
-               placeholder="Buscar por código o nombre…" autocomplete="off"
-               class="sig-input text-xs py-2">
-    </div>
-    <div>
-        <label for="estado" class="block text-xs font-semibold text-slate-700 mb-1">Estado</label>
-        <select name="estado" id="estado" class="sig-input text-xs py-2">
-            <option value="">Todos</option>
-            @foreach(['Pendiente', 'En curso', 'Cerrado'] as $e)
-                <option value="{{ $e }}" @selected(request('estado') === $e)>{{ $e }}</option>
-            @endforeach
-        </select>
-    </div>
-    <div>
-        <label for="id_objetivo" class="block text-xs font-semibold text-slate-700 mb-1">Objetivo PGD</label>
-        <select name="id_objetivo" id="id_objetivo" class="sig-input text-xs py-2">
-            <option value="">Todos</option>
-            @foreach($objetivos as $obj)
-                <option value="{{ $obj->id_objetivo }}" @selected(request('id_objetivo') == $obj->id_objetivo)>{{ $obj->codigo }}</option>
-            @endforeach
-        </select>
-    </div>
-    <div class="flex gap-2">
-        <button type="submit" class="flex-1 sig-btn-primary py-2">Filtrar</button>
-        @if(request()->anyFilled(['buscar', 'estado', 'id_objetivo']))
-            <a href="{{ route('proyectos.index') }}" class="sig-btn-secondary py-2 px-3">Limpiar</a>
-        @endif
-    </div>
-</form>
-
-<div class="sig-panel overflow-hidden">
     <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead class="bg-slate-50/90 text-slate-600 text-left text-xs border-b border-slate-200/80">
-                <tr>
-                    <th class="px-5 py-3 font-semibold">Proyecto</th>
-                    <th class="px-4 py-3 font-semibold">Objetivo</th>
-                    <th class="px-4 py-3 font-semibold">Responsable</th>
-                    <th class="px-4 py-3 font-semibold text-center">Periodo</th>
-                    <th class="px-4 py-3 font-semibold text-right">Monto (S/)</th>
-                    <th class="px-4 py-3 font-semibold">Estado</th>
-                    <th class="px-5 py-3"><span class="sr-only">Acciones</span></th>
-                </tr>
+        <table class="sig-tabla">
+            <thead>
+                <tr><th>Proyecto</th><th class="md:max-xl:hidden">Responsable</th><th>Hitos concluidos</th><th class="text-right">Monto (S/)</th><th>Estado</th><th class="text-right">Acciones</th></tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody>
                 @forelse ($proyectos as $proy)
-                    <tr class="hover:bg-brand-50/35 transition-colors duration-150">
-                        <td class="px-5 py-3.5 min-w-[260px]">
-                            <a href="{{ route('proyectos.show', $proy) }}"
-                               class="group inline-flex items-baseline gap-2 font-semibold text-slate-900 hover:text-brand-700">
-                                <span translate="no" class="sig-codigo">{{ $proy->codigo_pgd }}</span>
-                                <span class="group-hover:underline">{{ $proy->nombre }}</span>
+                    @php
+                        [$icono, $tono] = \App\Support\Presentacion::objetivo($proy->objetivo?->codigo);
+                        $pct = $proy->hitos_lb > 0 ? $proy->hitos_lb_cerrados / $proy->hitos_lb * 100 : 0;
+                    @endphp
+                    <tr>
+                        <td class="sig-celda-principal md:min-w-[240px]">
+                            <a href="{{ route('proyectos.show', $proy) }}" class="group flex items-center gap-3">
+                                <x-icon-tile :icon="$icono" :tono="$tono" />
+                                <span class="min-w-0">
+                                    <span class="block font-semibold text-slate-900 leading-snug group-hover:text-brand-700 group-hover:underline">{{ $proy->nombre }}</span>
+                                    <span class="block text-xs text-slate-600 mt-0.5"><span translate="no" class="font-semibold text-brand-700">PGD {{ $proy->codigo_pgd }}</span>, {{ $proy->objetivo->codigo ?? 'sin objetivo' }}, {{ $proy->anio_inicio }}–{{ $proy->anio_fin }}</span>
+                                    <span class="hidden md:max-xl:block text-xs text-slate-600">{{ $proy->responsable->nombre ?? 'Sin responsable' }}</span>
+                                </span>
                             </a>
                         </td>
-                        <td class="px-4 py-3.5 whitespace-nowrap tabular-nums text-xs whitespace-nowrap text-slate-600">{{ $proy->objetivo->codigo ?? '—' }}</td>
-                        <td class="px-4 py-3.5 whitespace-nowrap text-slate-700">{{ $proy->responsable->nombre ?? 'Sin asignar' }}</td>
-                        <td class="px-4 py-3.5 text-center whitespace-nowrap tabular-nums text-slate-600">{{ $proy->anio_inicio }}–{{ $proy->anio_fin }}</td>
-                        <td class="px-4 py-3.5 text-right whitespace-nowrap tabular-nums font-semibold text-slate-900">{{ number_format($proy->monto, 2) }}</td>
-                        <td class="px-4 py-3.5 whitespace-nowrap">
-                            <x-estado-proyecto :estado="$proy->estado" :retraso="$proy->hitos_vencidos > 0" />
+                        <td data-etiqueta="Responsable" class="md:max-xl:hidden md:whitespace-nowrap text-slate-700">{{ $proy->responsable->nombre ?? 'Sin asignar' }}</td>
+                        <td data-etiqueta="Hitos concluidos">
+                            @if($proy->hitos_lb > 0)
+                                <span class="flex items-center gap-2.5">
+                                    <span class="w-20 h-2 rounded-full bg-slate-200 overflow-hidden" aria-hidden="true"><span class="block h-full rounded-full {{ $pct >= 100 ? 'bg-energy-500' : ($proy->hitos_vencidos > 0 ? 'bg-rose-500' : 'bg-brand-500') }}" style="width: {{ $pct }}%"></span></span>
+                                    <span class="text-xs font-semibold text-slate-800 tabular-nums whitespace-nowrap">{{ $proy->hitos_lb_cerrados }} de {{ $proy->hitos_lb }}</span>
+                                </span>
+                            @else
+                                <span class="text-xs text-slate-500">Sin línea base</span>
+                            @endif
                         </td>
-                        <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-3 text-xs">
-                            <a href="{{ route('proyectos.show', $proy) }}" class="font-medium text-slate-600 hover:text-brand-800">Ver</a>
-                            @can('update', $proy)
-                                <a href="{{ route('proyectos.edit', $proy) }}" class="font-semibold text-brand-700 hover:text-brand-900 hover:underline">Editar</a>
-                            @endcan
-                            @can('delete', $proy)
-                                <form method="POST" action="{{ route('proyectos.destroy', $proy) }}" class="inline"
-                                      onsubmit="return confirm('¿Eliminar el proyecto {{ $proy->codigo_pgd }}? Si tiene hitos registrados, la eliminación será bloqueada.');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="font-medium text-rose-700 hover:text-rose-900 hover:underline">Eliminar</button>
-                                </form>
-                            @endcan
+                        <td data-etiqueta="Monto (S/)" class="text-right whitespace-nowrap tabular-nums font-semibold text-slate-900">{{ number_format($proy->monto, 2) }}</td>
+                        <td data-etiqueta="Estado"><x-estado-proyecto :estado="$proy->estado" :retraso="$proy->hitos_vencidos > 0" /></td>
+                        <td class="sig-celda-acciones text-right">
+                            <span class="sig-acciones">
+                                <x-accion icono="eye" texto="Ver el proyecto {{ $proy->codigo_pgd }}" :href="route('proyectos.show', $proy)" />
+                                @can('update', $proy)
+                                    <x-accion icono="pencil" tono="azul" texto="Editar el proyecto {{ $proy->codigo_pgd }}" :href="route('proyectos.edit', $proy)" data-ventana="Editar proyecto" />
+                                @endcan
+                                @can('delete', $proy)
+                                    <form method="POST" action="{{ route('proyectos.destroy', $proy) }}" class="inline" data-tono="peligro" data-boton="Sí, eliminar"
+                                          data-confirmar="¿Está seguro de que desea eliminar el proyecto {{ $proy->codigo_pgd }}?"
+                                          data-detalle="{{ $proy->nombre }}. Esta acción no se puede deshacer. Si tiene hitos o cortes registrados, el sistema no permitirá eliminarlo.">
+                                        @csrf
+                                        @method('DELETE')
+                                        <x-accion icono="trash-2" tono="rojo" type="submit" texto="Eliminar el proyecto {{ $proy->codigo_pgd }}" />
+                                    </form>
+                                @endcan
+                            </span>
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="7" class="px-5 py-12 text-center text-sm text-slate-500">
-                            No se encontraron proyectos con los filtros seleccionados.
-                        </td>
-                    </tr>
+                    <tr><td colspan="6" class="py-14"><x-vacio icono="search" texto="No se encontraron proyectos con los filtros seleccionados."><a href="{{ route('proyectos.index') }}" class="sig-btn-secondary">Quitar los filtros</a></x-vacio></td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
-</div>
+</section>
 @endsection

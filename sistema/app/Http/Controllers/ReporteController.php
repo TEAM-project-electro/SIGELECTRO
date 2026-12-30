@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\ObjetivoGd;
 use App\Models\Responsable;
 use App\Services\EtlService;
+use App\Services\Gestion\AlertasService;
 use App\Services\IndicadoresService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -25,6 +27,29 @@ class ReporteController extends Controller
         $this->etlService = $etlService;
     }
 
+    /** Partes que puede llevar un reporte: clave => [título, descripción, icono, incluida al inicio]. */
+    public const SECCIONES = [
+        'indicadores' => ['Indicadores principales', 'Avance de hitos, retraso, desviación y monto de la cartera.', 'gauge', true],
+        'objetivos' => ['Resumen por objetivo', 'Proyectos, monto y avance de hitos de cada objetivo.', 'target', true],
+        'detalle' => ['Detalle por proyecto', 'Una fila por proyecto con hitos, plan, gasto y desviación.', 'table-2', true],
+        'vencidos' => ['Hitos vencidos', 'Los hitos de línea base sin cerrar en la fecha evaluada.', 'calendar-clock', false],
+        'riesgos' => ['Riesgos abiertos', 'Los riesgos registrados a hoy, del más al menos expuesto.', 'shield-alert', false],
+    ];
+
+    /** Paso previo: elegir proyectos, contenido y formato antes de generar. */
+    public function index()
+    {
+        $db = DB::connection('lector');
+
+        return view('reportes.index', [
+            'secciones' => self::SECCIONES,
+            'fechas' => $db->table('avance_presupuestal')->distinct()->orderByDesc('fecha_reporte')->pluck('fecha_reporte'),
+            'objetivos' => ObjetivoGd::orderBy('codigo')->get(),
+            'responsables' => Responsable::whereHas('proyectos')->orderBy('nombre')->get(),
+            'proyectos' => $db->table('proyecto')->select('estado', 'id_objetivo', 'id_responsable')->get(),
+        ]);
+    }
+
     /**
      * Valida y obtiene los datos del reporte garantizando paridad exacta con el tablero.
      */
@@ -39,6 +64,11 @@ class ReporteController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
             'origen' => ['nullable', 'string', Rule::in(['OPERATIVO', 'DW'])],
             'revision_esperada' => ['nullable', 'integer'],
+            'secciones' => ['sometimes', 'array', 'min:1'],
+            'secciones.*' => ['string', Rule::in(array_keys(self::SECCIONES))],
+            'titulo' => ['nullable', 'string', 'max:100'],
+            'observaciones' => ['nullable', 'string', 'max:600'],
+            'orientacion' => ['nullable', Rule::in(['landscape', 'portrait'])],
         ]);
 
         $modo = $validated['modo'] ?? IndicadoresService::MODO_CORTE_COMUN;
@@ -68,7 +98,18 @@ class ReporteController extends Controller
         $revisionEsperada = $validated['revision_esperada'] ?? null;
         $revisionDiscrepancia = ($revisionEsperada !== null && (int)$revisionEsperada !== $revisionActual);
 
+        // Sin elección previa, el reporte conserva su contenido habitual: indicadores y detalle.
+        $secciones = $validated['secciones'] ?? ['indicadores', 'detalle'];
+        $proyectos = collect($datos['proyectos']);
+
         return [
+            'secciones' => $secciones,
+            'titulo' => $validated['titulo'] ?? null ?: 'Reporte Gerencial de Cartera PGD',
+            'observaciones' => $validated['observaciones'] ?? null,
+            'orientacion' => $validated['orientacion'] ?? 'landscape',
+            'por_objetivo' => in_array('objetivos', $secciones, true) ? $this->resumenPorObjetivo($proyectos) : collect(),
+            'vencidos' => in_array('vencidos', $secciones, true) ? $this->hitosVencidos($proyectos) : collect(),
+            'riesgos' => in_array('riesgos', $secciones, true) ? $this->riesgosAbiertos($proyectos) : collect(),
             'datos' => $datos,
             'filtros' => $filtros,
             'origen' => $origen,
@@ -78,6 +119,49 @@ class ReporteController extends Controller
             'fecha_emision' => Carbon::now('America/Lima')->format('Y-m-d H:i:s'),
             'usuario_emisor' => Auth::user()->nombre . ' (' . Auth::user()->perfil . ')',
         ];
+    }
+
+    private function resumenPorObjetivo(Collection $proyectos): Collection
+    {
+        return $proyectos->groupBy(fn ($p) => $p['objetivo']['codigo'])->sortKeys()->map(fn ($ps, $codigo) => [
+            'codigo' => $codigo,
+            'descripcion' => $ps->first()['objetivo']['descripcion'],
+            'proyectos' => $ps->count(),
+            'monto' => (float) $ps->sum('monto'),
+            'concluidos' => $ps->sum(fn ($p) => $p['hitos']['concluidos_lb']),
+            'total' => $ps->sum(fn ($p) => $p['hitos']['total_lb']),
+            'vencidos' => $ps->sum(fn ($p) => $p['hitos']['vencidos_lb']),
+        ])->values();
+    }
+
+    /** Hitos de línea base sin cerrar en la fecha en que se evaluó cada proyecto. */
+    private function hitosVencidos(Collection $proyectos): Collection
+    {
+        $porId = $proyectos->keyBy('id_proyecto');
+
+        return DB::connection('lector')->table('hito')->whereIn('id_proyecto', $porId->keys())->where('en_linea_base', 1)
+            ->orderBy('fecha_prevista')->get(['id_proyecto', 'descripcion', 'fecha_prevista', 'fecha_cierre'])
+            ->filter(function ($h) use ($porId) {
+                $corte = $porId[$h->id_proyecto]['fecha_evaluacion'];
+                return $corte && $h->fecha_prevista < $corte && ($h->fecha_cierre === null || $h->fecha_cierre > $corte);
+            })
+            ->map(function ($h) use ($porId) {
+                $p = $porId[$h->id_proyecto];
+                return ['codigo' => $p['codigo_pgd'], 'proyecto' => $p['nombre'], 'hito' => $h->descripcion, 'prevista' => $h->fecha_prevista,
+                    'dias' => (int) Carbon::parse($h->fecha_prevista)->diffInDays(Carbon::parse($p['fecha_evaluacion'])), 'responsable' => $p['responsable']['nombre']];
+            })->values();
+    }
+
+    private function riesgosAbiertos(Collection $proyectos): Collection
+    {
+        $parametros = AlertasService::parametros();
+
+        return DB::connection('lector')->table('riesgo_proyecto as g')
+            ->join('proyecto as p', 'p.id_proyecto', '=', 'g.id_proyecto')->join('responsable as r', 'r.id_responsable', '=', 'g.id_responsable')
+            ->whereIn('g.id_proyecto', $proyectos->pluck('id_proyecto'))->where('g.estado', '<>', 'Cerrado')
+            ->orderByDesc('g.exposicion')->orderBy('p.codigo_pgd')
+            ->get(['p.codigo_pgd', 'g.descripcion', 'g.exposicion', 'g.plan_respuesta', 'g.estado', 'r.nombre as dueno'])
+            ->each(fn ($g) => $g->nivel = AlertasService::nivelRiesgo((int) $g->exposicion, $parametros));
     }
 
     /**
@@ -119,6 +203,10 @@ class ReporteController extends Controller
             // 1. Manifiesto y Metadatos Institucionales
             fputcsv($file, ['SIG ELECTROCENTRO S. A. - SEGUIMIENTO DE CARTERA PGD']);
             fputcsv($file, ['AVISO', 'DATOS DEMOSTRATIVOS - Prototipo Académico (Sin valor oficial)']);
+            fputcsv($file, ['Título', $this->sanitizarCsv($payload['titulo'])]);
+            if ($payload['observaciones']) {
+                fputcsv($file, ['Observaciones', $this->sanitizarCsv($payload['observaciones'])]);
+            }
             fputcsv($file, ['Fecha de Emisión', $payload['fecha_emision'] . ' (America/Lima)']);
             fputcsv($file, ['Usuario Emisor', $this->sanitizarCsv($payload['usuario_emisor'])]);
             fputcsv($file, ['Modalidad Temporal', $contexto['modo']]);
@@ -134,90 +222,121 @@ class ReporteController extends Controller
 
             fputcsv($file, []); // Línea en blanco
 
-            // 2. Resumen de los Cuatro Indicadores Canónicos
-            fputcsv($file, ['RESUMEN EJECUTIVO DE INDICADORES (RF04)']);
-            fputcsv($file, ['Indicador', 'Valor', 'Unidad', 'Numerador', 'Denominador', 'Cobertura', 'Interpretación']);
-            fputcsv($file, [
-                'Avance de Hitos (Línea Base)',
-                $resumen['avance_hitos']['valor_formateado'],
-                '%',
-                $resumen['avance_hitos']['numerador'],
-                $resumen['avance_hitos']['denominador'],
-                $resumen['avance_hitos']['cobertura_proyectos'],
-                'Hitos de línea base concluidos al corte sobre el total de línea base',
-            ]);
-            fputcsv($file, [
-                'Proyectos con Retraso',
-                $resumen['proyectos_retraso']['valor_formateado'],
-                '%',
-                $resumen['proyectos_retraso']['numerador'],
-                $resumen['proyectos_retraso']['denominador'],
-                $resumen['proyectos_retraso']['cobertura_proyectos'],
-                'Proyectos activos evaluables con al menos un hito de línea base vencido',
-            ]);
-            fputcsv($file, [
-                'Desviación Presupuestal',
-                $resumen['desviacion_presupuestal']['valor_formateado'],
-                '%',
-                number_format($resumen['desviacion_presupuestal']['gasto_acumulado'], 2, '.', ''),
-                number_format($resumen['desviacion_presupuestal']['presupuesto_planificado'], 2, '.', ''),
-                $resumen['desviacion_presupuestal']['cobertura_proyectos'],
-                'Gasto acumulado vs presupuesto planificado acumulado para cortes elegibles',
-            ]);
-            fputcsv($file, [
-                'Composición de Estados de Cartera',
-                "En curso: {$resumen['conteo_estados']['En curso']} | Pendiente: {$resumen['conteo_estados']['Pendiente']} | Cerrado: {$resumen['conteo_estados']['Cerrado']}",
-                'Proyectos',
-                $resumen['total_proyectos'],
-                $resumen['total_proyectos'],
-                "Monto total: S/ " . number_format($resumen['monto_total_cartera'], 2, '.', ''),
-                'Distribución de proyectos por estado vigente',
-            ]);
-
-            fputcsv($file, []); // Línea en blanco
-
-            // 3. Detalle Proyecto por Proyecto
-            fputcsv($file, ['DETALLE INDIVIDUAL DE PROYECTOS']);
-            fputcsv($file, [
-                'Código PGD',
-                'Nombre del Proyecto',
-                'Objetivo PGD',
-                'Responsable Titular',
-                'Estado Vigente',
-                'Monto Presupuestado (S/)',
-                'Fecha Corte Evaluada',
-                'Hitos LB Concluidos',
-                'Hitos LB Totales',
-                'Avance Hitos (%)',
-                'Con Retraso',
-                'Hitos LB Vencidos',
-                'Presupuesto Planificado (S/)',
-                'Gasto Acumulado (S/)',
-                'Diferencia Financiera (S/)',
-                'Desviación Presupuestal (%)',
-                'Observación Financiera',
-            ]);
-
-            foreach ($datos['proyectos'] as $p) {
+            if (in_array('indicadores', $payload['secciones'], true)) {
+                // 2. Resumen de los Cuatro Indicadores Canónicos
+                fputcsv($file, ['RESUMEN EJECUTIVO DE INDICADORES (RF04)']);
+                fputcsv($file, ['Indicador', 'Valor', 'Unidad', 'Numerador', 'Denominador', 'Cobertura', 'Interpretación']);
                 fputcsv($file, [
-                    $this->sanitizarCsv($p['codigo_pgd'], true), // Conservar ceros y texto
-                    $this->sanitizarCsv($p['nombre']),
-                    $this->sanitizarCsv(($p['objetivo']['codigo'] ?? '') . ' - ' . ($p['objetivo']['descripcion'] ?? '')),
-                    $this->sanitizarCsv($p['responsable']['nombre']),
-                    $p['estado'],
-                    number_format($p['monto'], 2, '.', ''),
-                    $p['fecha_evaluacion'] ?? 'Sin fecha',
-                    $p['hitos']['evaluable'] ? $p['hitos']['concluidos_lb'] : 'No aplica',
-                    $p['hitos']['evaluable'] ? $p['hitos']['total_lb'] : 'No aplica',
-                    $p['hitos']['evaluable'] ? ($p['hitos']['avance_pct'] !== null ? number_format($p['hitos']['avance_pct'], 2, '.', '') : 'No aplica') : 'Sin línea base',
-                    $p['hitos']['evaluable'] ? ($p['hitos']['con_retraso'] ? 'SÍ' : 'NO') : 'No aplica',
-                    $p['hitos']['evaluable'] ? $p['hitos']['vencidos_lb'] : 0,
-                    $p['financiero']['tiene_corte'] && $p['financiero']['presupuesto_planificado'] !== null ? number_format($p['financiero']['presupuesto_planificado'], 2, '.', '') : 'Sin corte exacto',
-                    $p['financiero']['tiene_corte'] && $p['financiero']['gasto_acumulado'] !== null ? number_format($p['financiero']['gasto_acumulado'], 2, '.', '') : 'Sin corte exacto',
-                    $p['financiero']['tiene_corte'] && $p['financiero']['diferencia'] !== null ? number_format($p['financiero']['diferencia'], 2, '.', '') : 'Sin corte exacto',
-                    $p['financiero']['tiene_corte'] && $p['financiero']['desviacion_pct'] !== null ? number_format($p['financiero']['desviacion_pct'], 2, '.', '') : ($p['financiero']['tiene_corte'] ? 'No aplica' : 'Sin corte exacto'),
-                    $p['financiero']['observacion'] ?? 'Corte conforme',
+                    'Avance de Hitos (Línea Base)',
+                    $resumen['avance_hitos']['valor_formateado'],
+                    '%',
+                    $resumen['avance_hitos']['numerador'],
+                    $resumen['avance_hitos']['denominador'],
+                    $resumen['avance_hitos']['cobertura_proyectos'],
+                    'Hitos de línea base concluidos al corte sobre el total de línea base',
                 ]);
+                fputcsv($file, [
+                    'Proyectos con Retraso',
+                    $resumen['proyectos_retraso']['valor_formateado'],
+                    '%',
+                    $resumen['proyectos_retraso']['numerador'],
+                    $resumen['proyectos_retraso']['denominador'],
+                    $resumen['proyectos_retraso']['cobertura_proyectos'],
+                    'Proyectos activos evaluables con al menos un hito de línea base vencido',
+                ]);
+                fputcsv($file, [
+                    'Desviación Presupuestal',
+                    $resumen['desviacion_presupuestal']['valor_formateado'],
+                    '%',
+                    number_format($resumen['desviacion_presupuestal']['gasto_acumulado'], 2, '.', ''),
+                    number_format($resumen['desviacion_presupuestal']['presupuesto_planificado'], 2, '.', ''),
+                    $resumen['desviacion_presupuestal']['cobertura_proyectos'],
+                    'Gasto acumulado vs presupuesto planificado acumulado para cortes elegibles',
+                ]);
+                fputcsv($file, [
+                    'Composición de Estados de Cartera',
+                    "En curso: {$resumen['conteo_estados']['En curso']} | Pendiente: {$resumen['conteo_estados']['Pendiente']} | Cerrado: {$resumen['conteo_estados']['Cerrado']}",
+                    'Proyectos',
+                    $resumen['total_proyectos'],
+                    $resumen['total_proyectos'],
+                    "Monto total: S/ " . number_format($resumen['monto_total_cartera'], 2, '.', ''),
+                    'Distribución de proyectos por estado vigente',
+                ]);
+
+                fputcsv($file, []); // Línea en blanco
+            }
+
+            if ($payload['por_objetivo']->isNotEmpty()) {
+                fputcsv($file, ['RESUMEN POR OBJETIVO']);
+                fputcsv($file, ['Código', 'Objetivo', 'Proyectos', 'Monto (S/)', 'Hitos LB Concluidos', 'Hitos LB Totales', 'Hitos LB Vencidos']);
+                foreach ($payload['por_objetivo'] as $o) {
+                    fputcsv($file, [$o['codigo'], $this->sanitizarCsv($o['descripcion']), $o['proyectos'], number_format($o['monto'], 2, '.', ''), $o['concluidos'], $o['total'], $o['vencidos']]);
+                }
+                fputcsv($file, []);
+            }
+
+            if (in_array('detalle', $payload['secciones'], true)) {
+                // 3. Detalle Proyecto por Proyecto
+                fputcsv($file, ['DETALLE INDIVIDUAL DE PROYECTOS']);
+                fputcsv($file, [
+                    'Código PGD',
+                    'Nombre del Proyecto',
+                    'Objetivo PGD',
+                    'Responsable Titular',
+                    'Estado Vigente',
+                    'Monto Presupuestado (S/)',
+                    'Fecha Corte Evaluada',
+                    'Hitos LB Concluidos',
+                    'Hitos LB Totales',
+                    'Avance Hitos (%)',
+                    'Con Retraso',
+                    'Hitos LB Vencidos',
+                    'Presupuesto Planificado (S/)',
+                    'Gasto Acumulado (S/)',
+                    'Diferencia Financiera (S/)',
+                    'Desviación Presupuestal (%)',
+                    'Observación Financiera',
+                ]);
+
+                foreach ($datos['proyectos'] as $p) {
+                    fputcsv($file, [
+                        $this->sanitizarCsv($p['codigo_pgd'], true), // Conservar ceros y texto
+                        $this->sanitizarCsv($p['nombre']),
+                        $this->sanitizarCsv(($p['objetivo']['codigo'] ?? '') . ' - ' . ($p['objetivo']['descripcion'] ?? '')),
+                        $this->sanitizarCsv($p['responsable']['nombre']),
+                        $p['estado'],
+                        number_format($p['monto'], 2, '.', ''),
+                        $p['fecha_evaluacion'] ?? 'Sin fecha',
+                        $p['hitos']['evaluable'] ? $p['hitos']['concluidos_lb'] : 'No aplica',
+                        $p['hitos']['evaluable'] ? $p['hitos']['total_lb'] : 'No aplica',
+                        $p['hitos']['evaluable'] ? ($p['hitos']['avance_pct'] !== null ? number_format($p['hitos']['avance_pct'], 2, '.', '') : 'No aplica') : 'Sin línea base',
+                        $p['hitos']['evaluable'] ? ($p['hitos']['con_retraso'] ? 'SÍ' : 'NO') : 'No aplica',
+                        $p['hitos']['evaluable'] ? $p['hitos']['vencidos_lb'] : 0,
+                        $p['financiero']['tiene_corte'] && $p['financiero']['presupuesto_planificado'] !== null ? number_format($p['financiero']['presupuesto_planificado'], 2, '.', '') : 'Sin corte exacto',
+                        $p['financiero']['tiene_corte'] && $p['financiero']['gasto_acumulado'] !== null ? number_format($p['financiero']['gasto_acumulado'], 2, '.', '') : 'Sin corte exacto',
+                        $p['financiero']['tiene_corte'] && $p['financiero']['diferencia'] !== null ? number_format($p['financiero']['diferencia'], 2, '.', '') : 'Sin corte exacto',
+                        $p['financiero']['tiene_corte'] && $p['financiero']['desviacion_pct'] !== null ? number_format($p['financiero']['desviacion_pct'], 2, '.', '') : ($p['financiero']['tiene_corte'] ? 'No aplica' : 'Sin corte exacto'),
+                        $p['financiero']['observacion'] ?? 'Corte conforme',
+                    ]);
+                }
+            }
+
+            if ($payload['vencidos']->isNotEmpty()) {
+                fputcsv($file, []);
+                fputcsv($file, ['HITOS VENCIDOS EN LA FECHA EVALUADA']);
+                fputcsv($file, ['Código PGD', 'Proyecto', 'Hito', 'Fecha Prevista', 'Días de Atraso', 'Responsable']);
+                foreach ($payload['vencidos'] as $h) {
+                    fputcsv($file, [$this->sanitizarCsv($h['codigo'], true), $this->sanitizarCsv($h['proyecto']), $this->sanitizarCsv($h['hito']), $h['prevista'], $h['dias'], $this->sanitizarCsv($h['responsable'])]);
+                }
+            }
+
+            if ($payload['riesgos']->isNotEmpty()) {
+                fputcsv($file, []);
+                fputcsv($file, ['RIESGOS ABIERTOS A LA FECHA DE EMISIÓN']);
+                fputcsv($file, ['Código PGD', 'Riesgo', 'Nivel', 'Exposición (1 a 25)', 'Plan de Respuesta', 'Dueño', 'Estado']);
+                foreach ($payload['riesgos'] as $g) {
+                    fputcsv($file, [$this->sanitizarCsv($g->codigo_pgd, true), $this->sanitizarCsv($g->descripcion), $g->nivel, $g->exposicion, $this->sanitizarCsv($g->plan_respuesta), $this->sanitizarCsv($g->dueno), $g->estado]);
+                }
             }
 
             fclose($file);

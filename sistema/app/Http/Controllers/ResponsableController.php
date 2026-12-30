@@ -23,11 +23,14 @@ class ResponsableController extends Controller
             abort(403, 'Solo el Administrador tiene acceso a la gestión de usuarios.');
         }
 
-        $usuarios = Responsable::orderBy('id_responsable')->get();
-
         if (request()->wantsJson()) {
-            return response()->json($usuarios);
+            return response()->json(Responsable::orderBy('id_responsable')->get());
         }
+
+        $usuarios = Responsable::orderByDesc('activo')->orderBy('nombre')->get();
+        // El modelo limita sus columnas para no exponer credenciales, por eso el conteo va en otra consulta.
+        $aCargo = \App\Models\Proyecto::query()->toBase()->groupBy('id_responsable')->selectRaw('id_responsable, COUNT(*) as n')->pluck('n', 'id_responsable');
+        $usuarios->each(fn ($u) => $u->setAttribute('proyectos_count', (int) ($aCargo[$u->id_responsable] ?? 0)));
 
         return view('usuarios.index', compact('usuarios'));
     }

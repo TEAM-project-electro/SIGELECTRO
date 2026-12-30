@@ -70,7 +70,7 @@ php artisan db:show
 php artisan db:table
 ```
 
-### 3.2 Comandos de Frontend (Vite, Tailwind, Alpine, Chart.js)
+### 3.2 Comandos de Frontend (Vite, Tailwind, Alpine, ECharts)
 Desde `sistema/`:
 ```powershell
 # Compilación para producción (activos locales sin CDN)

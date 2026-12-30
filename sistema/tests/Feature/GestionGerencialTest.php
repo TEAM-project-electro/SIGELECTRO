@@ -318,6 +318,6 @@ class GestionGerencialTest extends TestCase
             ->assertSee('Gestión gerencial del proyecto')
             ->assertSee('Tiempo de atención')
             ->assertSee('Versiones del presupuesto')
-            ->assertSee('Beneficio #'.$id);
+            ->assertSee('Beneficio n.º '.$id);
     }
 }

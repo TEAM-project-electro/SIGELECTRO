@@ -31,9 +31,8 @@
 
 <section class="sig-panel overflow-hidden sig-burbuja-entrada" aria-labelledby="titulo-dictamen" data-dictamen>
     {{-- Cabecera --}}
-    <div class="px-5 sm:px-6 py-4 bg-brand-950 text-white blueprint-grid flex flex-wrap items-center justify-between gap-3">
+    <div class="px-5 sm:px-6 py-4 bg-brand-900 text-white flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0">
-            <p class="text-2xs font-semibold uppercase tracking-widest text-brand-200">Dictamen del Agente de Decisión</p>
             <h2 id="titulo-dictamen" class="text-base sm:text-lg font-bold tracking-tight mt-0.5">{{ $decision['escenario_titulo'] }}</h2>
         </div>
         <x-badge :variant="$varAg">{{ $textoAg }}</x-badge>
@@ -42,7 +41,7 @@
     <div class="p-5 sm:p-6 space-y-6">
         @if ($bloqueado)
             <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-4 text-sm">
-                <p class="text-2xs font-bold uppercase tracking-wide text-rose-800 mb-1.5">Guardia de seguridad · OWASP LLM01</p>
+                <p class="text-sm font-bold text-rose-800 mb-1.5">Guardia de seguridad · OWASP LLM01</p>
                 {{ \App\Services\Rag\RagFormato::htmlSeguro($decision['recomendacion']) }}
             </div>
         @else
@@ -74,20 +73,18 @@
             {{-- Recomendación + gráfico --}}
             <div class="grid grid-cols-1 {{ count($ranking) ? 'lg:grid-cols-5' : '' }} gap-4">
                 <div class="{{ count($ranking) ? 'lg:col-span-3' : '' }} rounded-xl border border-brand-200 bg-brand-50/40 p-4 text-sm">
-                    <p class="text-2xs font-bold uppercase tracking-wide text-brand-800 mb-1.5">Recomendación ejecutiva</p>
+                    <p class="text-sm font-bold text-brand-800 mb-1.5">Recomendación ejecutiva</p>
                     {{ \App\Services\Rag\RagFormato::htmlSeguro($decision['recomendacion']) }}
                 </div>
                 @if (count($ranking))
                     <figure class="lg:col-span-2 rounded-xl border border-slate-200 p-4 flex flex-col">
                         <figcaption class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-2xs font-bold uppercase tracking-wide text-slate-500">Puntaje de prioridad</span>
+                            <span class="text-sm font-bold text-slate-500">Puntaje de prioridad</span>
                             <span class="text-2xs text-slate-500">0–100</span>
                         </figcaption>
-                        <div class="relative flex-1 min-h-[180px]" style="height: {{ 60 + count($ranking) * 38 }}px">
-                            <canvas data-grafico-ranking='@json($datosGrafico)'
+                        <div class="flex-1 min-h-[180px]" style="height: {{ 60 + count($ranking) * 34 }}px" data-grafico-ranking='@json($datosGrafico)'
                                     role="img"
-                                    aria-label="Gráfico de barras del puntaje de prioridad por proyecto: {{ collect($datosGrafico)->map(fn ($d) => $d['codigo'].' '.$d['puntaje'])->implode(', ') }}"></canvas>
-                        </div>
+                                    aria-label="Gráfico de barras del puntaje de prioridad por proyecto: {{ collect($datosGrafico)->map(fn ($d) => $d['codigo'].' '.$d['puntaje'])->implode(', ') }}"></div>
                         <div class="flex flex-wrap gap-x-3 gap-y-1 mt-3 text-2xs text-slate-600">
                             @foreach ($colorNivel as $nivel => $c)
                                 <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm {{ $c['barra'] }}" aria-hidden="true"></span>{{ $nivel }}</span>
@@ -101,7 +98,7 @@
         {{-- Opciones de decisión comparadas --}}
         @if (count($decision['opciones']))
             <div class="space-y-2.5">
-                <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Opciones de decisión evaluadas</h3>
+                <h3 class="text-base font-bold text-slate-900">Opciones de decisión evaluadas</h3>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                     @foreach ($decision['opciones'] as $op)
                         @php
@@ -125,7 +122,7 @@
         {{-- Ranking con medidor de riesgo por proyecto --}}
         @if (count($ranking))
             <div class="space-y-2.5">
-                <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Ranking de prioridad gerencial</h3>
+                <h3 class="text-base font-bold text-slate-900">Ranking de prioridad gerencial</h3>
                 <ol class="space-y-2">
                     @foreach ($ranking as $item)
                         @php $c = $colorNivel[$item['nivel']] ?? $colorNivel['Controlado']; @endphp
@@ -164,7 +161,7 @@
         {{-- Traza auditable del agente --}}
         @if (count($decision['pasos']))
             <div class="pt-4 border-t border-slate-100 space-y-3">
-                <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Traza de ejecución del agente</h3>
+                <h3 class="text-base font-bold text-slate-900">Traza de ejecución del agente</h3>
                 @php
                     $columnasTraza = match (count($decision['pasos'])) {
                         1 => 'md:grid-cols-1',

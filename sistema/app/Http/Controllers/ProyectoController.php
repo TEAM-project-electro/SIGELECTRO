@@ -29,12 +29,9 @@ class ProyectoController extends Controller
         Gate::authorize('viewAny', Proyecto::class);
 
         $query = Proyecto::query()->with(['objetivo', 'responsable'])
-            ->withCount(['hitos as hitos_vencidos' => fn ($q) => $q->where('en_linea_base', 1)->whereNull('fecha_cierre')->where('fecha_prevista', '<', now()->toDateString())]);
-
-        // Filtro por Estado
-        if ($request->filled('estado')) {
-            $query->where('estado', $request->estado);
-        }
+            ->withCount(['hitos as hitos_vencidos' => fn ($q) => $q->where('en_linea_base', 1)->whereNull('fecha_cierre')->where('fecha_prevista', '<', now()->toDateString()),
+                'hitos as hitos_lb' => fn ($q) => $q->where('en_linea_base', 1),
+                'hitos as hitos_lb_cerrados' => fn ($q) => $q->where('en_linea_base', 1)->where('fecha_cierre', '<=', now()->toDateString())]);
 
         // Filtro por Objetivo GD
         if ($request->filled('id_objetivo')) {
@@ -55,10 +52,16 @@ class ProyectoController extends Controller
             });
         }
 
-        $proyectos = $query->orderBy('codigo_pgd')->get();
+        $encontrados = $query->orderBy('codigo_pgd')->get();
+
+        // El estado se aplica al final: así cada botón de estado muestra cuántos proyectos hay con los demás filtros.
+        $porEstado = $encontrados->countBy('estado');
+        $proyectos = $request->filled('estado') ? $encontrados->where('estado', $request->estado)->values() : $encontrados;
 
         // Métricas resumidas
         $metricas = [
+            'por_estado' => ['' => $encontrados->count(), 'En curso' => $porEstado['En curso'] ?? 0, 'Pendiente' => $porEstado['Pendiente'] ?? 0, 'Cerrado' => $porEstado['Cerrado'] ?? 0],
+            'con_retraso' => $proyectos->where('estado', '<>', 'Cerrado')->where('hitos_vencidos', '>', 0)->count(),
             'total_proyectos' => $proyectos->count(),
             'monto_total' => $proyectos->sum('monto'),
             'en_curso' => $proyectos->where('estado', 'En curso')->count(),

@@ -166,8 +166,8 @@ class GateG2AuditoriaConsistenciaTest extends TestCase
         $this->actingAs($admin);
         $response = $this->get('/auditoria');
         $response->assertStatus(200);
-        $response->assertSee('Bitácora Técnica de Auditoría');
-        $response->assertSee('Inmutabilidad BD Activa');
+        $response->assertSee('Registro de cambios');
+        $response->assertSee('Nadie puede alterarlo');
     }
 
     /**

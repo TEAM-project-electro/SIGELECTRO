@@ -17,6 +17,6 @@
     "dependencies": {
         "@fontsource-variable/inter": "^6.0.1",
         "alpinejs": "^3.17.5",
-        "chart.js": "^4.6.1"
+        "echarts": "^6.1.0"
     }
 }

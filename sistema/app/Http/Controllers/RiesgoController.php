@@ -23,7 +23,7 @@ class RiesgoController extends Controller
             ->join('proyecto as p', 'p.id_proyecto', '=', 'g.id_proyecto')
             ->join('responsable as r', 'r.id_responsable', '=', 'g.id_responsable')
             ->when($estado === 'abiertos', fn ($q) => $q->where('g.estado', '<>', 'Cerrado'))
-            ->select('g.*', 'p.codigo_pgd', 'p.nombre as proyecto', 'r.nombre as dueno')
+            ->select('g.*', 'p.codigo_pgd', 'p.nombre as proyecto', 'p.id_responsable as id_titular', 'r.nombre as dueno')
             ->orderByDesc('g.exposicion')->orderBy('p.codigo_pgd')
             ->get()
             ->map(function ($g) use ($parametros) {
@@ -41,8 +41,47 @@ class RiesgoController extends Controller
             'matriz' => $matriz,
             'parametros' => $parametros,
             'estado' => $estado,
+            'puedeRegistrar' => $request->user()->esAdmin() || Proyecto::where('id_responsable', $request->user()->id_responsable)->exists() && $request->user()->esResponsable(),
             'proyectosCriticos' => $riesgos->where('estado', '<>', 'Cerrado')->where('nivel', 'Crítico')->pluck('codigo_pgd')->unique()->values(),
         ]);
+    }
+
+    /** Formulario de registro: desde Riesgos se elige el proyecto; desde una ficha ya viene elegido. */
+    public function create(Request $request)
+    {
+        $proyectos = Proyecto::orderBy('codigo_pgd')->get()->filter(fn ($p) => Gate::allows('gestionar-proyecto', $p))->values();
+        abort_if($proyectos->isEmpty(), 403, 'Solo el Administrador o el responsable de un proyecto registra riesgos.');
+
+        return $this->formulario(null, $proyectos, $request->integer('proyecto') ?: null);
+    }
+
+    public function edit(int $riesgo)
+    {
+        $registro = DB::connection('lector')->table('riesgo_proyecto')->where('id_riesgo', $riesgo)->first();
+        abort_if($registro === null, 404);
+        $proyecto = Proyecto::findOrFail($registro->id_proyecto);
+        Gate::authorize('gestionar-proyecto', $proyecto);
+
+        return $this->formulario($registro, collect([$proyecto]), $proyecto->id_proyecto);
+    }
+
+    private function formulario(?object $riesgo, $proyectos, ?int $elegido)
+    {
+        return view('riesgos.formulario', [
+            'riesgo' => $riesgo,
+            'proyectos' => $proyectos,
+            'elegido' => $proyectos->firstWhere('id_proyecto', $elegido),
+            'responsables' => \App\Models\Responsable::where('activo', 1)->orderBy('nombre')->get(),
+            'parametros' => AlertasService::parametros(),
+        ]);
+    }
+
+    /** Registro desde la pantalla Riesgos: el proyecto llega en el formulario. */
+    public function guardar(Request $request)
+    {
+        $datos = $request->validate(['id_proyecto' => ['required', 'integer', 'exists:lector.proyecto,id_proyecto']]);
+
+        return $this->store($request, Proyecto::findOrFail($datos['id_proyecto']));
     }
 
     public function store(Request $request, Proyecto $proyecto)
@@ -54,7 +93,7 @@ class RiesgoController extends Controller
             'id_proyecto' => $proyecto->id_proyecto,
             'fecha_identificacion' => $request->input('fecha_identificacion', now()->toDateString()),
         ]), "Registro de {$datos['tipo']} en el proyecto {$proyecto->codigo_pgd}", [$proyecto->id_proyecto],
-            "{$datos['tipo']} registrado en el proyecto {$proyecto->codigo_pgd}.", 201);
+            ($datos['tipo'] === 'Riesgo' ? 'Riesgo registrado' : 'Incidencia registrada')." en el proyecto {$proyecto->codigo_pgd}.", 201);
     }
 
     public function update(Request $request, int $riesgo)

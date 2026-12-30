@@ -22,9 +22,9 @@ class AsistenteController extends Controller
         '¿Qué puede hacer el perfil Consulta?',
     ];
 
-    public function index()
+    public function index(Request $request)
     {
-        return view('asistente.index', $this->datosVista('consulta'));
+        return view('asistente.index', $this->datosVista($request->query('modo') === 'decision' ? 'decision' : 'consulta'));
     }
 
     public function preguntar(Request $request, RagAsistente $asistente)

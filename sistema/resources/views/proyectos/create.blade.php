@@ -1,10 +1,10 @@
-@extends('layouts.app')
+@extends(request()->boolean('ventana') ? 'layouts.ventana' : 'layouts.app')
 
 @section('title', 'Nuevo proyecto')
 
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6" x-data="{ enviando: false }">
-    <div class="flex items-end justify-between gap-4">
+    <div class="flex items-end justify-between gap-4" data-solo-pagina>
         <div>
             <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="file-plus" tono="solido" size="sm" /><span>Nuevo proyecto</span></h1>
             <p class="text-sm text-slate-600 mt-1">Registro en la cartera del Plan de Gobierno Digital</p>
@@ -22,8 +22,8 @@
         </x-alert>
     @endif
 
-    <form method="POST" action="{{ route('proyectos.store') }}" @submit="enviando = true"
-          class="sig-panel p-6 space-y-5">
+    <form method="POST" action="{{ route('proyectos.store') }}" @submit="enviando = true" @sig-error="enviando = false"
+          data-formulario data-exito="Proyecto registrado en la cartera." class="sig-panel p-6 space-y-5">
         @csrf
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -75,7 +75,7 @@
                     <option value="">Seleccione…</option>
                     @foreach($objetivos as $obj)
                         <option value="{{ $obj->id_objetivo }}" @selected(old('id_objetivo') == $obj->id_objetivo)>
-                            {{ $obj->codigo }} — {{ Str::limit($obj->descripcion, 45) }}
+                            {{ $obj->codigo }} {{ Str::limit($obj->descripcion, 45) }}
                         </option>
                     @endforeach
                 </select>
@@ -99,8 +99,8 @@
                    autocomplete="off" class="sig-input">
         </div>
 
-        <div class="pt-4 border-t border-slate-100 flex justify-end gap-2">
-            <a href="{{ route('proyectos.index') }}" class="sig-btn-secondary">Cancelar</a>
+        <div class="sig-form-pie">
+            <a href="{{ route('proyectos.index') }}" data-cerrar class="sig-btn-secondary">Cancelar</a>
             <button type="submit" :disabled="enviando" class="sig-btn-primary">
                 <span x-text="enviando ? 'Guardando…' : 'Guardar proyecto'">Guardar proyecto</span>
             </button>
