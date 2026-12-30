@@ -44,8 +44,8 @@ class ResponsableSeeder extends Seeder
             ],
             [
                 'id_responsable' => 4,
-                'nombre' => 'Carlos Garcia',
-                'area' => 'Comite de Gobierno Digital',
+                'nombre' => 'Carlos García',
+                'area' => 'Comité de Gobierno Digital',
                 'perfil' => 'Consulta',
                 'usuario' => 'cgarcia',
                 'activo' => 1,

@@ -97,8 +97,19 @@ chown -R www-data:www-data /var/www/html/sistema/storage /var/www/html/sistema/b
 
 echo "=== [4/6] Migrando esquemas, sembrando cartera y reconciliando permisos mínimos ==="
 cd /var/www/html/sistema
+# La configuración en caché de un arranque anterior guarda contraseñas técnicas que ya no valen.
+rm -f bootstrap/cache/config.php
 php artisan migrate --database=mysql --force
-php artisan db:seed --force
+# Sembrar solo la primera vez: un reinicio no debe pisar los cambios hechos por los usuarios.
+PROYECTOS="$(mariadb --socket=/run/mysqld/mysqld.sock --user=root -N -B -e 'SELECT COUNT(*) FROM seguimiento_gd.proyecto')"
+if [[ "${PROYECTOS}" == "0" ]]; then
+  php artisan db:seed --force
+  if [[ "${SIG_DATOS_DEMOSTRATIVOS:-true}" == "true" ]]; then
+    php artisan db:seed --class=DemostracionGerencialSeeder --force
+  fi
+else
+  echo "La cartera ya existe (${PROYECTOS} proyectos): se conserva sin volver a sembrar."
+fi
 php /var/www/html/docker/bootstrap_nube.php --set-passwords
 php /var/www/html/scripts/ajustar_permisos.php seguimiento_gd dw_seguimiento_gd 127.0.0.1 3307
 

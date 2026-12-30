@@ -146,7 +146,8 @@ function iniciarChat() {
 
     const ajustarCampo = () => {
         campo.style.height = 'auto';
-        campo.style.height = `${Math.min(campo.scrollHeight, 160)}px`;
+        // Con el campo vacío manda la altura de una línea: el texto de ayuda no debe estirarlo ni recortarse.
+        if (campo.value !== '') campo.style.height = `${Math.min(campo.scrollHeight, 160)}px`;
         contador.textContent = String(campo.value.length);
     };
 

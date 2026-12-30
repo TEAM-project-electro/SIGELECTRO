@@ -2,7 +2,7 @@
 .SYNOPSIS
     Script de ejecucion de pruebas automatizadas - SIG Electrocentro.
 .DESCRIPTION
-    Ejecuta la suite completa de pruebas de Laravel (119 pruebas, 769 aserciones)
+    Ejecuta la suite completa de pruebas de Laravel (198 pruebas al 30/12/2026)
     certificando todas las compuertas Gate G1, Gate G2, Gate G3 y Gate G4.
 .PARAMETER Filter
     Filtro opcional para ejecutar una suite o metodo especifico (ej: IndicadoresMotorTest).

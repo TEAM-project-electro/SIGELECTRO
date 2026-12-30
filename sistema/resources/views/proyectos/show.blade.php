@@ -24,7 +24,7 @@
                     </div>
                     <h1 class="text-2xl font-bold tracking-tight text-slate-900 mt-2">{{ $proyecto->nombre }}</h1>
                     <p class="text-xs text-slate-500 mt-1">
-                        Fuente: {{ $proyecto->fuente ?? 'PGD Electrocentro' }} | Actualizado: <span class="font-mono">{{ $proyecto->fecha_actualizacion }}</span>
+                        Fuente: {{ $proyecto->fuente ?? 'PGD Electrocentro' }} | Actualizado: <span class="font-mono">{{ $proyecto->fecha_actualizacion?->format('Y-m-d H:i') }}</span>
                     </p>
                 </div>
 
@@ -81,7 +81,19 @@
 
     {{-- Franja unificada de indicadores del proyecto --}}
     @if($indicador)
+        @php
+            $hitosLbHoy = $proyecto->hitos->where('en_linea_base', true);
+            $hoy = now()->toDateString();
+            $concluidosHoy = $hitosLbHoy->filter(fn ($h) => $h->fecha_cierre && $h->fecha_cierre->toDateString() <= $hoy)->count();
+            $vencidosHoy = $hitosLbHoy->filter(fn ($h) => !$h->fecha_cierre && $h->fecha_prevista->toDateString() < $hoy)->count();
+        @endphp
         <div class="sig-panel overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-200/80 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 class="text-sm font-bold text-slate-900">
+                    {{ $indicador->ultimo_reporte ? 'Indicadores al corte del '.$indicador->ultimo_reporte : 'Indicadores (sin corte presupuestal)' }}
+                </h2>
+                <p class="text-xs text-slate-600 tabular-nums">Situación a hoy: {{ $concluidosHoy }} de {{ $hitosLbHoy->count() }} hitos de línea base concluidos, {{ $vencidosHoy }} {{ $vencidosHoy === 1 ? 'vencido' : 'vencidos' }}</p>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
                 <div class="p-4 sm:p-5">
                     <p class="text-xs font-semibold text-slate-600">Avance de Hitos (LB)</p>
@@ -117,7 +129,7 @@
     {{-- Hitos del proyecto --}}
     <section id="hitos" class="sig-panel overflow-hidden scroll-mt-6">
         <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-slate-900">Hitos del Proyecto ({{ $proyecto->hitos->count() }})</h2>
+            <h2 class="text-sm font-bold text-slate-900">Hitos del Proyecto ({{ $proyecto->hitos->count() }}) <span class="font-normal text-xs text-slate-500">· estado a hoy</span></h2>
             @if($proyecto->estado !== 'Cerrado')
                 @can('create', [App\Models\Hito::class, $proyecto])
                     <a href="{{ route('proyectos.hitos.create', $proyecto) }}" class="sig-btn-primary py-1.5">Registrar hito</a>
@@ -161,7 +173,7 @@
                                     @endif
                                 @endif
                             </td>
-                            <td class="px-4 py-3 text-center font-mono text-xs text-slate-700">{{ $hito->fecha_cierre ?? '—' }}</td>
+                            <td class="px-4 py-3 text-center font-mono text-xs text-slate-700 whitespace-nowrap">{{ $hito->fecha_cierre?->format('Y-m-d') ?? '—' }}</td>
                             <td class="px-4 py-3 text-xs text-slate-600 max-w-xs break-words">{{ $hito->evidencia ?: '—' }}</td>
                             <td class="px-4 py-3 whitespace-nowrap">
                                 @if($hito->fecha_cierre)
@@ -281,7 +293,7 @@
                             $pct = $av->presupuesto_planificado > 0 ? ($dif * 100 / $av->presupuesto_planificado) : 0;
                         @endphp
                         <tr class="hover:bg-brand-50/35 transition-colors duration-150">
-                            <td class="px-5 py-3 font-mono text-xs font-semibold text-slate-900">{{ $av->fecha_reporte }}</td>
+                            <td class="px-5 py-3 font-mono text-xs font-semibold text-slate-900">{{ $av->fecha_reporte?->format('Y-m-d') }}</td>
                             <td class="px-4 py-3 text-right tabular-nums text-slate-600">{{ number_format($av->presupuesto_planificado, 2) }}</td>
                             <td class="px-4 py-3 text-right tabular-nums font-semibold text-slate-900">{{ number_format($av->gasto_acumulado, 2) }}</td>
                             <td class="px-4 py-3 text-right tabular-nums {{ $dif > 0 ? 'text-amber-700' : 'text-slate-700' }}">{{ ($dif > 0 ? '+' : '') . number_format($dif, 2) }}</td>
@@ -314,7 +326,7 @@
         <div class="px-5 py-3.5 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
             <div>
                 <h2 class="text-sm font-bold text-slate-900">Compras y recepciones</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Abastecimiento vinculado desde Odoo (no altera los indicadores presupuestales del SIG).</p>
+                <p class="text-xs text-slate-500 mt-0.5">Abastecimiento vinculado desde Odoo (no altera los indicadores presupuestales del SIG).{{ $proyecto->compras->contains(fn ($c) => str_starts_with((string) $c->archivo_origen, 'DEMO_')) ? ' Incluye una compra de ejemplo de la base de prueba de Odoo.' : '' }}</p>
             </div>
             @can('import', \App\Models\AbastecimientoCompra::class)
                 <a href="{{ route('abastecimiento.importar', ['proyecto' => $proyecto->id_proyecto]) }}" class="sig-btn-primary py-1.5">
@@ -341,7 +353,7 @@
                     @forelse ($proyecto->compras as $compra)
                         <tr class="hover:bg-brand-50/35 transition-colors duration-150">
                             <td class="px-5 py-3 font-mono text-xs font-bold text-brand-900 whitespace-nowrap">{{ $compra->orden_compra }}</td>
-                            <td class="px-4 py-3 text-slate-900">
+                            <td class="px-4 py-3 text-slate-900 min-w-[13rem]">
                                 <span class="font-semibold block">{{ $compra->producto }}</span>
                                 @if($compra->descripcion)
                                     <span class="text-xs text-slate-500">{{ $compra->descripcion }}</span>
@@ -358,7 +370,7 @@
                             <td class="px-4 py-3 text-right tabular-nums font-medium text-slate-900">
                                 {{ $compra->importe_total !== null ? number_format((float)$compra->importe_total, 2) : '—' }}
                             </td>
-                            <td translate="no" class="px-4 py-3 font-mono text-[11px] text-slate-500">{{ $compra->id_externo_linea }}</td>
+                            <td translate="no" class="px-4 py-3 font-mono text-[11px] text-slate-500 max-w-[9rem] truncate" title="{{ $compra->id_externo_linea }}">{{ $compra->id_externo_linea }}</td>
                             <td class="px-5 py-3 text-xs text-slate-600 whitespace-nowrap">
                                 <span class="font-medium text-slate-800 block">{{ $compra->responsableCarga?->usuario ?? 'ID ' . $compra->id_responsable_carga }}</span>
                                 <span class="font-mono text-[11px] text-slate-500">{{ $compra->fecha_carga?->format('Y-m-d H:i') }}</span>

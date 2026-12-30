@@ -30,6 +30,12 @@
         </x-alert>
     @endif
 
+    @if (\Illuminate\Support\Facades\DB::table('evaluacion_priorizacion')->where('sustento', 'like', '[Demostrativo]%')->exists())
+        <x-alert type="info">
+            <strong>Calificaciones demostrativas.</strong> El ranking usa puntajes de ejemplo, no evaluaciones oficiales de la empresa. Use «Recalificar» para reemplazarlos.
+        </x-alert>
+    @endif
+
     {{-- Resumen --}}
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label="Resumen de la priorización">
         <div class="sig-panel p-5">

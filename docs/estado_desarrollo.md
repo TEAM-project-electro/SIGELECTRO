@@ -4,6 +4,7 @@
 
 Contrato maestro `PROMPT_SIG_ELECTROCENTRO_COMPARTIDO.md` intacto y modelo nuclear de 6 tablas operativas (41 columnas) preservado; extensiones técnicas aisladas en `control_revision`, `bitacora_motivo` y `abastecimiento_compra`.
 
+- **Actualización del 30/12/2026 (pulido final):** Laravel 12.78.0; **198 pruebas aprobadas**; `composer audit` sin avisos. Mensajes de validación y páginas de error en español, hora de Lima en la base de datos (`DB_TIMEZONE`), ficha con indicadores al corte separados de la situación a hoy, tablas sin desborde en celular, textos oficiales de OGD 01 y OGD 06 (PGD p. 25), asistente local que responde con el dato y su cita, y ejemplos demostrativos opcionales. El despliegue ya no vuelve a sembrar si la cartera existe. Las cifras de los puntos siguientes corresponden a cierres anteriores.
 - **Entorno comprobado:** Laravel 12.71.0 / PHP 8.3.28 / MariaDB 10.11 en `127.0.0.1:3307` / Vite local sin CDNs externos / Odoo 16 Community en `http://localhost:8069` (`sigelectro_odoo` sobre PostgreSQL `127.0.0.1:5432`).
 - **Suite automatizada vigente:** **174 pruebas aprobadas (1,729 aserciones)** (`GateG1` a `GateG4`, concurrencia determinista, seguridad de acceso, integración Odoo por lotes, cierre Laudon Cap. 1–11, Asistente RAG, Agente de Decisión DSS, carga documental Solo Admin y pruebas *red team* OWASP LLM01/02/06).
 - **Seguridad y operación (Cap. 6 y Cap. 8):**

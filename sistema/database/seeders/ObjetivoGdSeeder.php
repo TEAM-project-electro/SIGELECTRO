@@ -16,27 +16,27 @@ class ObjetivoGdSeeder extends Seeder
         $objetivos = [
             [
                 'codigo' => 'OGD 01',
-                'descripcion' => '(Descripcion pendiente de confirmacion documental - PGD p. 25)',
+                'descripcion' => 'Reforzar la cultura organizacional, con desarrollo de competencias en transformación/gobierno digital y de calidad de servicio, orientados a la mejora de la experiencia del ciudadano',
             ],
             [
                 'codigo' => 'OGD 02',
-                'descripcion' => 'Optimizar procesos, establecer politicas, procedimientos, metodologias y estandares',
+                'descripcion' => 'Optimizar procesos, establecer políticas, procedimientos, metodologías y estándares',
             ],
             [
                 'codigo' => 'OGD 03',
-                'descripcion' => 'Fortalecer y modernizar la infraestructura tecnologica',
+                'descripcion' => 'Fortalecer y modernizar la infraestructura tecnológica',
             ],
             [
                 'codigo' => 'OGD 04',
-                'descripcion' => 'Mejora continua del Sistema de Seguridad de la Informacion',
+                'descripcion' => 'Mejora continua del Sistema de Seguridad de la Información',
             ],
             [
                 'codigo' => 'OGD 05',
-                'descripcion' => 'Sistemas de informacion con datos de calidad para decidir',
+                'descripcion' => 'Sistemas de información con datos de calidad para decidir',
             ],
             [
                 'codigo' => 'OGD 06',
-                'descripcion' => '(Descripcion pendiente de confirmacion documental - PGD p. 25)',
+                'descripcion' => 'Implementar servicios digitales que permitan una experiencia satisfactoria en las interacciones con los ciudadanos y los grupos de interés',
             ],
         ];
 
