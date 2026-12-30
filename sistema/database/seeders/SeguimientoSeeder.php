@@ -8,14 +8,14 @@ use Illuminate\Support\Facades\DB;
 class SeguimientoSeeder extends Seeder
 {
     /**
-     * Carga de hitos y cortes presupuestales demostrativos.
+     * Carga de hitos y cortes presupuestales iniciales, preparados por el equipo del proyecto.
      * Idempotente.
      */
     public function run(): void
     {
         $idProy = DB::connection('escritor')->table('proyecto')->pluck('id_proyecto', 'codigo_pgd')->toArray();
 
-        // 1. HITOS DEMOSTRATIVOS (24 hitos de línea base + 1 hito fuera de línea base)
+        // 1. HITOS (24 hitos de línea base + 1 hito fuera de línea base)
         $hitos = [
             // 005 - Equipos de ciberseguridad (En curso)
             ['cod' => '005', 'desc' => 'Adquisición de equipamiento de seguridad', 'prev' => '2023-03-15', 'cie' => '2023-03-15', 'evi' => 'Acta de conformidad N° 012-TIC', 'lb' => 1],
@@ -81,7 +81,7 @@ class SeguimientoSeeder extends Seeder
             );
         }
 
-        // 2. AVANCES PRESUPUESTALES DEMOSTRATIVOS (24 cortes con gasto monotono)
+        // 2. AVANCES PRESUPUESTALES (24 cortes con gasto monotono)
         $avances = [
             // 005 (Monto: 500,000)
             ['cod' => '005', 'fecha' => '2023-03-31', 'plan' => 200000.00, 'gasto' => 150000.00],

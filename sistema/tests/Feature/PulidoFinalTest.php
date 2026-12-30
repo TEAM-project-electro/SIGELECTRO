@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
-/** Textos en español, páginas de error, hora local, respuesta del asistente y ejemplos demostrativos. */
+/** Textos en español, páginas de error, hora local, respuesta del asistente y carga gerencial inicial. */
 class PulidoFinalTest extends TestCase
 {
     private function usuario(string $usuario): Responsable
@@ -76,7 +76,7 @@ class PulidoFinalTest extends TestCase
         $this->assertStringContainsString('SAP', $r['respuesta']);
     }
 
-    public function test_los_ejemplos_demostrativos_estan_marcados_y_no_se_duplican(): void
+    public function test_la_carga_gerencial_no_se_duplica_ni_lleva_rotulos(): void
     {
         $db = DB::connection('escritor');
         $tablas = ['riesgo_proyecto', 'evaluacion_priorizacion', 'hito_peso', 'compromiso_presupuestal', 'beneficio_proyecto'];
@@ -89,14 +89,26 @@ class PulidoFinalTest extends TestCase
             (new DemostracionGerencialSeeder())->run();
             $this->assertSame($primera, $contar());
             $this->assertNotContains(0, $primera);
-            $this->assertSame(0, $db->table('riesgo_proyecto')->where('descripcion', 'not like', '[Demostrativo]%')->count());
-            $this->assertSame(0, $db->table('evaluacion_priorizacion')->where('sustento', 'not like', '[Demostrativo]%')->count());
-            $this->assertSame(0, $db->table('compromiso_presupuestal')->where('documento', 'not like', 'DEMO-%')->count());
+            foreach (['riesgo_proyecto' => 'descripcion', 'evaluacion_priorizacion' => 'sustento', 'compromiso_presupuestal' => 'descripcion', 'beneficio_proyecto' => 'observacion'] as $tabla => $campo) {
+                $this->assertSame(0, $db->table($tabla)->where($campo, 'like', '%emostrativ%')->count(), $tabla);
+            }
             foreach ($db->select('SELECT h.id_proyecto, SUM(w.peso) AS total FROM hito_peso w JOIN hito h USING (id_hito) GROUP BY h.id_proyecto') as $fila) {
                 $this->assertEquals(100, $fila->total);
             }
         } finally {
             $db->rollBack();
         }
+    }
+
+    public function test_ninguna_pantalla_ni_reporte_dice_prototipo_o_demostrativo(): void
+    {
+        $this->actingAs(\App\Models\Responsable::findOrFail(1));
+        $id = DB::table('proyecto')->where('codigo_pgd', '005')->value('id_proyecto');
+        foreach (['/tablero', '/proyectos', "/proyectos/{$id}", '/alertas', '/priorizacion', '/riesgos', '/asistente', '/reportes', '/objetivos', '/usuarios',
+            '/reportes/imprimir?secciones[]=indicadores&secciones[]=detalle'] as $ruta) {
+            $html = $this->get($ruta)->assertOk()->getContent();
+            $this->assertDoesNotMatchRegularExpression('/prototipo|datos demostrativos|calificaciones demostrativas|pesos demostrativos/i', $html, $ruta);
+        }
+        $this->assertDoesNotMatchRegularExpression('/prototipo|demostrativ/i', $this->get('/reportes/csv?secciones[]=indicadores')->streamedContent());
     }
 }

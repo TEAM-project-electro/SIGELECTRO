@@ -1,11 +1,13 @@
-# Inventario y Trazabilidad de la Muestra Canónica de Demostración
+# Inventario y Trazabilidad de los Datos Iniciales
 
 **Proyecto:** Sistema de Información Gerencial (SIG) - Electrocentro S. A.  
-**Versión de los Datos:** Demostrativo Canónico 2023–2026 (10 Proyectos PGD)  
+**Versión de los Datos:** Carga inicial 2023–2026 (19 proyectos del PGD)  
 **Fecha de Validación:** 2026-11-03  
 **Motor de Verificación:** MariaDB 10.11.11 (`seguimiento_gd`)  
 
 ---
+
+**Origen de los datos:** los proyectos, montos y años provienen del PGD. Los hitos, cortes presupuestales, responsables, riesgos, calificaciones, compromisos, beneficios y compras fueron preparados por el equipo del proyecto para el curso. No son registros oficiales de Electrocentro S. A.
 
 ## 1. Resumen Ejecutivo de Datos Sembrados
 
@@ -32,7 +34,7 @@
 
 ---
 
-## 3. Cuentas de Responsables y Credenciales de Demostración
+## 3. Cuentas de Responsables y Credenciales Iniciales
 
 > [!NOTE]
 > Las contraseñas se almacenan mediante hashing seguro **bcrypt** (`Hash::make()` en Laravel). Prohibido el uso de SHA2 o contraseñas en texto plano.
@@ -120,6 +122,6 @@ PGD  | Estado     | Últ. Reporte | Hitos LB | Vencidos | Presup. Plan   | Gasto
 ### Acceso privado desde la corrección de seguridad (06/11/2026)
 En una instalación nueva, `scripts/instalar.ps1` ejecuta `php artisan sig:inicializar` después de migrar. El comando solicita dos veces una contraseña privada para `msalas`, sin mostrarla ni guardarla en archivos o argumentos. Debe tener entre 12 y 72 bytes. No hay contraseñas predeterminadas públicas. El administrador asigna contraseñas privadas a las demás cuentas desde **Usuarios** antes de entregarlas.
 
-Repetir la inicialización o la siembra conserva las cuentas existentes, incluidas claves, perfil, estado y datos editados. Las claves demostrativas anteriores quedan rechazadas en el login y no pueden volver a asignarse desde Usuarios. En una instalación anterior, el operador debe ejecutar desde `sistema/`: `php artisan sig:cambiar-clave msalas` (y repetir con los demás usuarios que necesiten renovación). El comando pide la contraseña sin mostrarla; conserva perfil/estado y audita el cambio. No escriba contraseñas en argumentos o en el repositorio. Ejecutar `db:seed` directamente en una base nueva genera claves aleatorias no entregadas; utilice el flujo de inicialización interactiva para disponer del acceso administrador.
+Repetir la inicialización o la siembra conserva las cuentas existentes, incluidas claves, perfil, estado y datos editados. Las claves públicas anteriores quedan rechazadas en el login y no pueden volver a asignarse desde Usuarios. En una instalación anterior, el operador debe ejecutar desde `sistema/`: `php artisan sig:cambiar-clave msalas` (y repetir con los demás usuarios que necesiten renovación). El comando pide la contraseña sin mostrarla; conserva perfil/estado y audita el cambio. No escriba contraseñas en argumentos o en el repositorio. Ejecutar `db:seed` directamente en una base nueva genera claves aleatorias no entregadas; utilice el flujo de inicialización interactiva para disponer del acceso administrador.
 
 La sonda pública `/salud` devuelve únicamente `estado` y HTTP 200/503. Los detalles de errores quedan en el registro del servidor.

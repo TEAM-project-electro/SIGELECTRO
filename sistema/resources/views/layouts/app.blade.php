@@ -119,7 +119,7 @@
         </main>
 
         <footer class="no-print px-4 sm:px-6 lg:px-8 py-3.5 text-xs text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-1 border-t border-slate-200/80 bg-white/60">
-            <span>Prototipo académico local. Proyectos y montos del PGD 2023–2026; seguimiento y gastos demostrativos.</span>
+            <span>Seguimiento del Plan de Gobierno Digital 2023–2026</span>
             <span translate="no" class="font-medium">SIGELECTRO</span>
         </footer>
     </div>

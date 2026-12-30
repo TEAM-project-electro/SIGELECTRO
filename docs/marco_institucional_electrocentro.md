@@ -32,6 +32,6 @@ La formulación, ejecución y seguimiento del PGD de Electrocentro S. A. respond
 
 ## 5. Objetivo del Proyecto SIGELECTRO (Caso Electrocentro S. A., Huancayo)
 
-El objetivo del equipo en el proyecto **«La inteligencia artificial en la era digital: innovación en la gestión y seguimiento de proyectos mediante un sistema de información gerencial. Caso Electrocentro S. A., Huancayo»** es **desarrollar un prototipo de Sistema de Información Gerencial (SIG) para el seguimiento de la cartera de proyectos del área de Gestión de Proyectos del Gobierno Digital de Electrocentro S. A.**
+El objetivo del equipo en el proyecto **«La inteligencia artificial en la era digital: innovación en la gestión y seguimiento de proyectos mediante un sistema de información gerencial. Caso Electrocentro S. A., Huancayo»** es **desarrollar un Sistema de Información Gerencial (SIG) para el seguimiento de la cartera de proyectos del área de Gestión de Proyectos del Gobierno Digital de Electrocentro S. A.**
 
 Por ello, el sistema centraliza la cartera real de los 19 proyectos PGD (`001` a `029`, por S/ 10,819,550.00), integrando seguimiento de hitos y avances presupuestales con reglas de integridad en base de datos, Data Warehouse, Business Intelligence (Power BI), un Asistente RAG con citas verificables y un Agente de Apoyo a Decisiones Gerenciales (DSS) para el Comité de Gobierno Digital.

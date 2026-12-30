@@ -65,7 +65,7 @@ class GateG3ReportesExportacionTest extends TestCase
         $resImprimir = $this->get("/reportes/imprimir?{$params}");
 
         $resImprimir->assertStatus(200);
-        $resImprimir->assertSee('DATOS DEMOSTRATIVOS');
+        $resImprimir->assertDontSee('DATOS DEMOSTRATIVOS');
         $resImprimir->assertSee('10,819,550.00'); // Monto total cartera
         $resImprimir->assertSee('CORTE_COMUN');
         $resImprimir->assertSee('2024-06-30');
@@ -96,7 +96,7 @@ class GateG3ReportesExportacionTest extends TestCase
 
         // 2. Metadatos del Manifiesto
         $this->assertStringContainsString('SIG ELECTROCENTRO S. A.', $content);
-        $this->assertStringContainsString('DATOS DEMOSTRATIVOS', $content);
+        $this->assertStringContainsString('Fuente', $content);
         $this->assertStringContainsString('CORTE_COMUN', $content);
         $this->assertStringContainsString('2024-06-30', $content);
         $this->assertStringContainsString('PEN (S/)', $content);

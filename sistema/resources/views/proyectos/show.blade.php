@@ -14,7 +14,6 @@
     $vencidosHoy = $hitosLbHoy->filter(fn ($h) => !$h->fecha_cierre && $h->fecha_prevista->toDateString() < $hoy)->count();
     [$iconoObjetivo] = \App\Support\Presentacion::objetivo($proyecto->objetivo?->codigo);
     $abierto = $proyecto->estado !== 'Cerrado';
-    $demostrativo = \Illuminate\Support\Facades\DB::table('compromiso_presupuestal')->where('id_proyecto', $proyecto->id_proyecto)->where('documento', 'like', 'DEMO-%')->exists();
     $conGestion = $gestion['disponible'] ?? false;
     $pestanas = array_filter([
         'hitos' => ['Cronograma', 'calendar-range', $proyecto->hitos->count()],
@@ -88,7 +87,7 @@
         </div>
         <p class="flex items-start gap-2 text-xs text-slate-600 mt-3 tabular-nums">
             <x-icon name="info" class="w-4 h-4 mt-px text-slate-500" />
-            <span>{{ $indicador?->ultimo_reporte ? 'Indicadores al corte del '.$indicador->ultimo_reporte : 'Indicadores sin corte presupuestal' }}. Situación a hoy: {{ $concluidosHoy }} de {{ $hitosLbHoy->count() }} hitos de línea base concluidos, {{ $vencidosHoy }} {{ $vencidosHoy === 1 ? 'vencido' : 'vencidos' }}. Fuente: {{ $proyecto->fuente ?? 'PGD Electrocentro' }}. Actualizado: {{ $proyecto->fecha_actualizacion?->format('Y-m-d H:i') }}.@if($demostrativo) <strong class="font-semibold text-amber-800">Los pesos de hitos, compromisos, riesgos y beneficios son ejemplos demostrativos, no datos oficiales de la empresa.</strong>@endif</span>
+            <span>{{ $indicador?->ultimo_reporte ? 'Indicadores al corte del '.$indicador->ultimo_reporte : 'Indicadores sin corte presupuestal' }}. Situación a hoy: {{ $concluidosHoy }} de {{ $hitosLbHoy->count() }} hitos de línea base concluidos, {{ $vencidosHoy }} {{ $vencidosHoy === 1 ? 'vencido' : 'vencidos' }}. Fuente: {{ $proyecto->fuente ?? 'PGD Electrocentro' }}. Actualizado: {{ $proyecto->fecha_actualizacion?->format('Y-m-d H:i') }}.</span>
         </p>
     </section>
 

@@ -255,7 +255,7 @@ class ReporteController extends Controller
 
             // 1. Manifiesto y Metadatos Institucionales
             fputcsv($file, ['SIG ELECTROCENTRO S. A. - SEGUIMIENTO DE CARTERA PGD']);
-            fputcsv($file, ['AVISO', 'DATOS DEMOSTRATIVOS - Prototipo Académico (Sin valor oficial)']);
+            fputcsv($file, ['Fuente', 'Proyectos y montos del PGD 2023 a 2026. Hitos, cortes y riesgos registrados en SIGELECTRO.']);
             fputcsv($file, ['Título', $this->sanitizarCsv($payload['titulo'])]);
             if ($payload['observaciones']) {
                 fputcsv($file, ['Observaciones', $this->sanitizarCsv($payload['observaciones'])]);

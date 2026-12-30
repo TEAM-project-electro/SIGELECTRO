@@ -18,7 +18,7 @@
         </div>
         <p class="text-sm text-slate-600 !mt-1">
             Evaluado al <span class="tabular-nums font-semibold">{{ $vg['fecha'] }}</span>{{ $vg['fecha_corte'] ? ' (último corte del proyecto)' : '' }}.
-            El avance físico pondera los hitos de línea base cerrados{{ $vg['ponderado'] ? ($demostrativo ? ' con pesos demostrativos' : ' con los pesos aprobados') : '; sin pesos aprobados usa igual peso para todos' }}.
+            El avance físico pondera los hitos de línea base cerrados{{ $vg['ponderado'] ? ' con los pesos registrados' : '; sin pesos aprobados usa igual peso para todos' }}.
         </p>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             @foreach ([

@@ -30,7 +30,7 @@ class TableroGerencialTest extends TestCase
     }
 
     /**
-     * 2. El tablero muestra los cuatro indicadores canónicos y el distintivo demostrativo.
+     * 2. El tablero muestra los cuatro indicadores canónicos sin rótulos de demostración.
      */
     public function test_tablero_renderiza_cuatro_kpis_canonicos(): void
     {
@@ -40,8 +40,8 @@ class TableroGerencialTest extends TestCase
         $response = $this->get('/tablero?modo=CORTE_COMUN&fecha_corte=2024-06-30');
         $response->assertStatus(200);
 
-        // 1. Distintivo obligatorio de datos demostrativos
-        $response->assertSee('DATOS DEMOSTRATIVOS');
+        // 1. Sin rótulos de demostración (decisión del 30/12/2026)
+        $response->assertDontSee('DATOS DEMOSTRATIVOS');
         $response->assertSee('Tablero Gerencial de Seguimiento PGD');
 
         // 2. Los cuatro indicadores

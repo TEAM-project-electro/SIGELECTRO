@@ -13,14 +13,12 @@
     $grupoDe = $criterios->pluck('grupo', 'id_criterio');
     $completos = $filas->where('completo', true)->values();
     $incompletos = $filas->where('completo', false)->values();
-    $demostrativo = \Illuminate\Support\Facades\DB::table('evaluacion_priorizacion')->where('sustento', 'like', '[Demostrativo]%')->exists();
     $pestanas = ['ranking' => ['Ranking', 'trophy', $completos->count()], 'criterios' => ['Criterios y pesos', 'scale', $vigentes->count()]];
 @endphp
 
 <div class="space-y-5" x-data="fichaPestanas(@js(array_keys($pestanas)), 'priorizacion')" @hashchange.window="leerEnlace()">
     <x-encabezado icono="list-ordered" titulo="Priorización de la cartera">
         <span>Puntaje de 0 a 100 según {{ $vigentes->count() }} criterios calificados de 1 a 5</span>
-        @if ($demostrativo)<x-badge variant="warning" icon="info">Calificaciones demostrativas</x-badge>@endif
         <x-slot:acciones>
             <button type="button" @click="elegir('criterios')" class="sig-btn-secondary h-10 px-4 text-sm"><x-icon name="scale" class="w-4 h-4" />{{ $esAdmin ? 'Ajustar pesos' : 'Ver pesos' }}</button>
             @if ($esAdmin)

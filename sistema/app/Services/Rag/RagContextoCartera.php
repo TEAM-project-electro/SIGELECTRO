@@ -238,11 +238,10 @@ class RagContextoCartera
                 return;
             }
             $detalle = $compras->take(10)->map(fn ($c) => sprintf(
-                'Orden %s del %s (Proyecto %s, %s, %s): importe %s, comprado %s, recibido %s, pendiente %s%s',
+                'Orden %s del %s (Proyecto %s, %s, %s): importe %s, comprado %s, recibido %s, pendiente %s',
                 $c->orden_compra, $c->fecha_orden ?? 'fecha no registrada', $visibles[(int) $c->id_proyecto]['codigo_pgd'], $c->proveedor, $c->producto,
                 $c->importe_total !== null ? 'S/ '.number_format((float) $c->importe_total, 2) : 'no registrado',
-                number_format((float) $c->cantidad_comprada, 2), number_format((float) $c->cantidad_recibida, 2), number_format((float) $c->saldo_pendiente, 2),
-                str_starts_with((string) $c->archivo_origen, 'DEMO_') ? ' [ejemplo demostrativo]' : ''
+                number_format((float) $c->cantidad_comprada, 2), number_format((float) $c->cantidad_recibida, 2), number_format((float) $c->saldo_pendiente, 2)
             ))->implode('; ');
             $fragmentos[] = [
                 'origen' => 'cartera',

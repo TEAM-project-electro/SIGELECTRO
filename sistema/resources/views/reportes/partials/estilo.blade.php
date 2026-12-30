@@ -12,7 +12,6 @@
     .rep-cabecera p b { display: block; font-size: 11px; }
     .rep-titulo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 3mm; margin: 5mm 0 4mm; }
     .rep-titulo h1 { font-size: 23px; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
-    .rep-sello { border: 1.5px solid var(--tinta); padding: 1px 8px; font-size: 9.5px; font-weight: 700; color: var(--tinta); letter-spacing: .04em; }
 
     .rep-ficha { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--linea); border-width: 1px 0 0 1px; }
     .rep-ficha div { padding: 5px 9px; border: 1px solid var(--linea); border-width: 0 1px 1px 0; min-width: 0; }
@@ -69,7 +68,6 @@
     .rep.color .rep-cabecera { border-bottom-color: #0057a8; position: relative; }
     .rep.color .rep-cabecera::after { content: ""; position: absolute; left: 0; bottom: -3px; width: 34mm; height: 3px; background: #3ba62d; }
     .rep.color .rep-cabecera img { filter: none; }
-    .rep.color .rep-sello { border-color: #b45309; background: #fffbeb; color: #92400e; }
     .rep.color .rep-nota { border-left-color: #0057a8; background: #f6fafe; }
     .rep.color .rep-ficha div { background: #f8fbfe; }
     .rep.color .rep-seccion > h2 > span { background: #0057a8; }

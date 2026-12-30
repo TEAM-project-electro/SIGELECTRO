@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
     {
         // 1. Establecer contexto de autor administrativo para la siembra inicial
         DB::connection('escritor')->statement('SET @id_responsable = 1;');
-        DB::connection('escritor')->statement('SET @motivo_cambio = "Carga inicial demostrativa de la cartera";');
+        DB::connection('escritor')->statement('SET @motivo_cambio = "Carga inicial de la cartera";');
 
         try {
             $this->call([
