@@ -65,9 +65,9 @@ class RagContextoCartera
             }
             $porEstado[$p['estado']][] = "Proyecto {$p['codigo_pgd']}, {$p['nombre']}";
             $directorio[] = sprintf(
-                "%s %s [%s, S/ %s, avance %s, desv. %s]",
+                "%s %s [%s, S/ %s, resp. %s, avance %s, desv. %s]",
                 $p['codigo_pgd'], $p['nombre'], $p['estado'],
-                number_format($p['monto'], 2), $p['hitos']['avance_formateado'],
+                number_format($p['monto'], 2), $p['responsable']['nombre'], $p['hitos']['avance_formateado'],
                 $f['desviacion_formateada'] ?? 'Sin datos'
             );
 

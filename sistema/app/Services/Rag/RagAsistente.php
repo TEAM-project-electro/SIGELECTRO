@@ -163,6 +163,9 @@ TXT;
             $subir(fn ($f) => $f['origen'] === 'cartera' && $f['seccion'] === $estado);
         } elseif ($atencion && preg_match('/proyecto|cartera|portafolio|hoy|ahora/', $q)) {
             $inyectar(['Proyectos con retraso', 'Matriz de riesgos e incidencias abiertas', 'Alertas preventivas activas', 'Ranking de priorización multicriterio']);
+        } elseif (preg_match('/\b(caro|costos|barat|mayor monto|menor monto|mas presupuesto|menos presupuesto|a cargo|responsable|luis rojas|ana quispe)\b/', $q) && preg_match('/proyecto|cartera|portafolio/', $q)) {
+            $inyectar(['Directorio completo de proyectos de la cartera', 'Resumen de indicadores']);
+            $subir(fn ($f) => $f['origen'] === 'cartera' && $f['seccion'] === 'Directorio completo de proyectos de la cartera');
         } elseif (preg_match('/cuant[oa]s?\s+proyecto|total.*proyecto|proyecto.*total|proyecto.*actual|(?:monto|avance|resumen|estado|situacion|indicador\w*)\s+.*cartera/', $q)) {
             $inyectar(['Resumen de indicadores', 'Directorio completo de proyectos de la cartera']);
             $subir(fn ($f) => $f['origen'] === 'cartera' && $f['seccion'] === 'Resumen de indicadores');

@@ -29,9 +29,13 @@ class RagTexto
         'plata' => ['monto', 'presupuestal', 'gasto'],
         'dinero' => ['monto', 'presupuestal', 'gasto'],
         'costo' => ['monto', 'presupuestal', 'gasto'],
+        'caro' => ['monto', 'cartera', 'presupuestal'],
+        'costoso' => ['monto', 'cartera', 'presupuestal'],
+        'barato' => ['monto', 'cartera', 'presupuestal'],
         'presupuesto' => ['presupuestal', 'desviacion', 'monto'],
         'encargado' => ['responsable'],
         'dueno' => ['responsable'],
+        'cargo' => ['responsable'],
         'portafolio' => ['cartera', 'proyecto'],
     ];
 
