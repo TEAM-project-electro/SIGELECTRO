@@ -11,6 +11,24 @@
     </x-encabezado>
     <x-errores />
 
+    @if($solicitudes->isNotEmpty())
+        <section class="sig-panel border-amber-200 bg-amber-50/60 p-4 sm:p-5" aria-labelledby="titulo-solicitudes">
+            <h2 id="titulo-solicitudes" class="flex items-center gap-2 text-sm font-bold text-slate-900"><x-icon name="key-round" class="w-5 h-5 text-amber-700" />{{ $solicitudes->count() === 1 ? 'Una persona olvidó' : $solicitudes->count().' personas olvidaron' }} su contraseña</h2>
+            <p class="text-xs text-slate-700 mt-0.5">Confirme quién lo pide antes de entregar el enlace.</p>
+            <ul class="mt-3 grid gap-2">
+                @foreach($solicitudes as $s)
+                    <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-white px-4 py-3">
+                        <span class="text-sm"><b class="text-slate-900">{{ $s->nombre }}</b> <span translate="no" class="text-slate-600">({{ $s->usuario }})</span><span class="block text-xs text-slate-600">Lo pidió {{ $s->fecha->locale('es')->diffForHumans() }}</span></span>
+                        <span class="flex flex-wrap gap-2">
+                            <form method="POST" action="{{ route('usuarios.solicitud.descartar', $s->id_responsable) }}">@csrf @method('DELETE')<button type="submit" class="sig-btn-secondary h-9">Descartar</button></form>
+                            <form method="POST" action="{{ route('usuarios.enlace', $s->id_responsable) }}">@csrf<button type="submit" class="sig-btn-primary h-9"><x-icon name="link" class="w-4 h-4" />Generar enlace</button></form>
+                        </span>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
     <section class="sig-panel overflow-hidden" aria-label="Usuarios">
         <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div class="sig-segmento" role="group" aria-label="Filtrar por perfil">
@@ -47,6 +65,9 @@
                                     <x-accion icono="history" texto="Ver los cambios que hizo {{ $usr->nombre }}" :href="route('auditoria.index', ['id_responsable' => $usr->id_responsable])" />
                                     @can('update', $usr)
                                         <x-accion icono="pencil" tono="azul" texto="Editar a {{ $usr->nombre }}" data-abrir="ventana-usuario-{{ $usr->id_responsable }}" />
+                                        @if($usr->activo && !$usr->is(Auth::user()))
+                                            <form method="POST" action="{{ route('usuarios.enlace', $usr) }}" class="inline">@csrf<x-accion icono="key-round" tono="ambar" type="submit" texto="Generar enlace para que {{ $usr->nombre }} cambie su contraseña" /></form>
+                                        @endif
                                         <form method="POST" action="{{ route('usuarios.activo', $usr) }}" class="inline"
                                               @if($usr->activo)
                                                   data-confirmar="¿Está seguro de que desea desactivar a {{ $usr->nombre }}?" data-detalle="Ya no podrá ingresar al sistema. Sus registros se conservan y puede volver a activarlo." data-boton="Sí, desactivar" data-tono="peligro" data-motivo="motivo_cambio" data-etiqueta-motivo="Motivo (al menos 5 caracteres)"
@@ -69,6 +90,18 @@
         </div>
     </section>
 
+    @if($enlace = session('enlace_clave'))
+        <x-ventana id="ventana-enlace" titulo="Enlace para {{ $enlace['nombre'] }}" descripcion="Sirve una sola vez y vence en 60 minutos." icono="link" abierta>
+            <div x-data="{ copiado: false }">
+                <label for="enlace-clave" class="block text-xs font-semibold text-slate-700 mb-1.5">Entréguelo solo a esa persona</label>
+                <div class="flex gap-2">
+                    <input id="enlace-clave" x-ref="enlace" value="{{ $enlace['url'] }}" readonly @focus="$el.select()" class="sig-input">
+                    <button type="button" class="sig-btn-primary shrink-0 h-10" @click="$refs.enlace.select(); (navigator.clipboard?.writeText($refs.enlace.value) ?? Promise.reject()).then(() => copiado = true, () => copiado = document.execCommand('copy'))"><x-icon name="copy" class="w-4 h-4" /><span x-text="copiado ? 'Copiado' : 'Copiar'" aria-live="polite">Copiar</span></button>
+                </div>
+                <p class="mt-3 pb-1 text-sm text-slate-600">Al abrirlo, la persona elige su nueva contraseña. Usted no la verá.</p>
+            </div>
+        </x-ventana>
+    @endif
     <x-ventana id="ventana-usuario-nuevo" titulo="Nuevo usuario" icono="user-plus">@include('usuarios.formulario', ['usr' => null])</x-ventana>
     @foreach($usuarios as $usr)
         <x-ventana id="ventana-usuario-{{ $usr->id_responsable }}" titulo="Editar a {{ $usr->nombre }}" icono="pencil">@include('usuarios.formulario', ['usr' => $usr])</x-ventana>

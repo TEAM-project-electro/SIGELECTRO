@@ -53,6 +53,15 @@ El acceso al sistema está controlado por roles y políticas estrictas a nivel d
 
 ---
 
+### Ingreso y recuperación de contraseña
+
+- El icono del ojo muestra u oculta la contraseña escrita.
+- Si olvidó su contraseña, pulse **¿Olvidó su contraseña?** y escriba su usuario. El Administrador ve el pedido en **Usuarios**, confirma quién lo pide y genera un enlace. El enlace vence en 60 minutos y sirve una sola vez; con él, la persona elige su nueva contraseña.
+- El sistema no envía correos, porque las cuentas no guardan una dirección. El Administrador entrega el enlace por el medio que ambos usen.
+- Si el único Administrador olvida su contraseña, el operador del servidor ejecuta `php artisan sig:cambiar-clave msalas`.
+
+---
+
 ## 3. Guía Operativa por Perfil
 
 ### 3.1 Perfil Consulta (Auditoría y Directivos)

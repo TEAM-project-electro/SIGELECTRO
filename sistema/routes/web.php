@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RecuperarClaveController;
 use App\Http\Controllers\ObjetivoGdController;
 use App\Http\Controllers\ProyectoController;
 use App\Models\Hito;
@@ -33,6 +34,12 @@ Route::get('/salud', function () {
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+
+    // Recuperación de contraseña: la persona la pide y el Administrador entrega un enlace temporal de un solo uso.
+    Route::get('/clave/olvidada', [RecuperarClaveController::class, 'create'])->name('clave.olvidada');
+    Route::post('/clave/olvidada', [RecuperarClaveController::class, 'store'])->name('clave.solicitar');
+    Route::get('/clave/restablecer/{id}', [RecuperarClaveController::class, 'edit'])->whereNumber('id')->name('clave.restablecer');
+    Route::put('/clave/restablecer/{id}', [RecuperarClaveController::class, 'update'])->whereNumber('id')->name('clave.guardar');
 });
 
 // Rutas protegidas (Autenticación requerida)
@@ -87,6 +94,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/usuarios', [\App\Http\Controllers\ResponsableController::class, 'store'])->name('usuarios.store');
     Route::put('/usuarios/{responsable}', [\App\Http\Controllers\ResponsableController::class, 'update'])->name('usuarios.update');
     Route::patch('/usuarios/{responsable}/activo', [\App\Http\Controllers\ResponsableController::class, 'toggleActivo'])->name('usuarios.activo');
+    Route::post('/usuarios/{responsable}/enlace-clave', [\App\Http\Controllers\ResponsableController::class, 'enlaceClave'])->name('usuarios.enlace');
+    Route::delete('/usuarios/{responsable}/solicitud-clave', [\App\Http\Controllers\ResponsableController::class, 'descartarSolicitud'])->name('usuarios.solicitud.descartar');
 
     // Gestión de Cartera de Proyectos PGD
     Route::get('/proyectos', [ProyectoController::class, 'index'])->name('proyectos.index');
