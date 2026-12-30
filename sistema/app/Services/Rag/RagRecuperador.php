@@ -55,7 +55,7 @@ class RagRecuperador
             if ($vector) {
                 // Si no hubo coincidencia léxica en el corpus, exigir alta similitud semántica
                 // para descartar preguntas fuera del dominio del SIG.
-                $umbral = $bm25 === [] ? 0.72 : 0.62;
+                $umbral = $bm25 === [] ? 0.66 : 0.60;
                 $similitudes = [];
                 foreach ($corpus as $i => $c) {
                     if ($c['embedding']) {

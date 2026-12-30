@@ -28,9 +28,37 @@ class RagTexto
             if (strlen($t) < 2 || in_array($t, self::VACIAS, true)) {
                 continue;
             }
+            $t = self::raizSimple($t);
             $frecuencias[$t] = ($frecuencias[$t] ?? 0) + 1;
         }
         return $frecuencias;
+    }
+
+    /**
+     * Flexión ligera en español para mejorar coincidencia léxica BM25
+     * (p. ej. proyectos->proyecto, riesgos->riesgo, retrasados->retraso, normas->norma).
+     */
+    private static function raizSimple(string $t): string
+    {
+        if (strlen($t) < 5 || ctype_digit($t)) {
+            return $t;
+        }
+        if (str_starts_with($t, 'retras')) {
+            return 'retraso';
+        }
+        if (str_ends_with($t, 'ciones') && strlen($t) > 7) {
+            return substr($t, 0, -2); // desviaciones -> desviacion
+        }
+        if (str_ends_with($t, 'ces') && strlen($t) > 5) {
+            return substr($t, 0, -3).'z'; // avances no entra (acaba en nces); matrices -> matriz
+        }
+        if (str_ends_with($t, 'es') && preg_match('/[lrndz]es$/', $t)) {
+            return substr($t, 0, -2); // indicadores -> indicador, alertas no entra
+        }
+        if (str_ends_with($t, 's') && !str_ends_with($t, 'ss') && !str_ends_with($t, 'is')) {
+            return substr($t, 0, -1); // proyectos -> proyecto, normas -> norma, hitos -> hito
+        }
+        return $t;
     }
 
     /** Neutraliza delimitadores para que un texto no pueda cerrar ni abrir etiquetas del prompt. */

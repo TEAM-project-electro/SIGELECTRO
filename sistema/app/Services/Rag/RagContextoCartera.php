@@ -4,17 +4,24 @@ namespace App\Services\Rag;
 
 use App\Models\Proyecto;
 use App\Models\Responsable;
+use App\Services\Gestion\AlertasService;
+use App\Services\Gestion\PriorizacionService;
 use App\Services\IndicadoresService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Datos vivos de cartera para el RAG: consultas predefinidas de IndicadoresService sobre la
- * conexión de solo lectura. El modelo nunca escribe SQL; cada proyecto pasa por ProyectoPolicy::view.
+ * Datos vivos de cartera para el RAG: consultas predefinidas de solo lectura sobre la cartera,
+ * retrasos, riesgos, priorización, alertas preventivas y compras Odoo.
+ * El modelo nunca escribe SQL; cada proyecto pasa por ProyectoPolicy::view.
  */
 class RagContextoCartera
 {
-    public function __construct(private IndicadoresService $indicadores)
-    {
+    public function __construct(
+        private IndicadoresService $indicadores,
+        private AlertasService $alertas,
+        private PriorizacionService $priorizacion,
+    ) {
     }
 
     /** @return array<int,array{origen:string,titulo:string,seccion:string,texto:string}> */
@@ -36,7 +43,10 @@ class RagContextoCartera
             ),
         ]];
 
+        $visibles = [];
         $retrasados = [];
+        $directorio = [];
+
         foreach ($datos['proyectos'] as $p) {
             $modelo = new Proyecto();
             $modelo->id_proyecto = $p['id_proyecto'];
@@ -44,10 +54,19 @@ class RagContextoCartera
             if (!Gate::forUser($usuario)->allows('view', $modelo)) {
                 continue;
             }
-            if ($p['hitos']['con_retraso']) {
-                $retrasados[] = "Proyecto {$p['codigo_pgd']}, {$p['nombre']}: {$p['hitos']['vencidos_lb']} hito(s) vencido(s), responsable {$p['responsable']['nombre']}";
-            }
+            $visibles[(int) $p['id_proyecto']] = $p;
             $f = $p['financiero'];
+
+            if ($p['hitos']['con_retraso']) {
+                $retrasados[] = "Proyecto {$p['codigo_pgd']}, {$p['nombre']}: {$p['hitos']['vencidos_lb']} hito(s) vencido(s), avance {$p['hitos']['avance_formateado']}, responsable {$p['responsable']['nombre']}";
+            }
+            $directorio[] = sprintf(
+                "%s %s [%s, S/ %s, avance %s, desv. %s]",
+                $p['codigo_pgd'], $p['nombre'], $p['estado'],
+                number_format($p['monto'], 2), $p['hitos']['avance_formateado'],
+                $f['desviacion_formateada'] ?? 'Sin datos'
+            );
+
             $fragmentos[] = [
                 'origen' => 'cartera',
                 'titulo' => 'Datos vivos de la cartera PGD',
@@ -65,6 +84,7 @@ class RagContextoCartera
                 ),
             ];
         }
+
         $fragmentos[] = [
             'origen' => 'cartera',
             'titulo' => 'Datos vivos de la cartera PGD',
@@ -73,6 +93,146 @@ class RagContextoCartera
                 .($retrasados === [] ? 'Ningún proyecto que usted puede consultar tiene retraso.' : implode('. ', $retrasados).'.'),
         ];
 
+        if ($visibles !== []) {
+            $fragmentos[] = [
+                'origen' => 'cartera',
+                'titulo' => 'Datos vivos de la cartera PGD',
+                'seccion' => 'Directorio completo de proyectos de la cartera',
+                'texto' => sprintf(
+                    "Cartera PGD visible (%d proyectos con estado, monto, avance y desviación): %s.",
+                    count($directorio),
+                    implode('; ', $directorio)
+                ),
+            ];
+
+            $idsVisibles = array_keys($visibles);
+            $this->agregarRiesgos($fragmentos, $idsVisibles, $visibles);
+            $this->agregarPriorizacion($fragmentos, $idsVisibles);
+            $this->agregarAlertas($fragmentos, $usuario);
+            $this->agregarOdoo($fragmentos, $idsVisibles, $visibles);
+        }
+
         return $fragmentos;
+    }
+
+    private function agregarRiesgos(array &$fragmentos, array $idsVisibles, array $visibles): void
+    {
+        try {
+            $riesgos = DB::connection('lector')->table('riesgo_proyecto')
+                ->whereIn('id_proyecto', $idsVisibles)
+                ->where('estado', '<>', 'Cerrado')
+                ->orderByDesc('exposicion')
+                ->limit(10)
+                ->get();
+            if ($riesgos->isEmpty()) {
+                return;
+            }
+            $params = AlertasService::parametros();
+            $detalle = $riesgos->map(function ($r) use ($visibles, $params) {
+                $cod = $visibles[(int) $r->id_proyecto]['codigo_pgd'] ?? (string) $r->id_proyecto;
+                $nivel = AlertasService::nivelRiesgo((int) $r->exposicion, $params);
+                return sprintf(
+                    "Proyecto %s (%s, nivel %s, exposición %d/25, estado %s): %s. Plan: %s",
+                    $cod, $r->tipo, $nivel, (int) $r->exposicion, $r->estado, $r->descripcion, $r->plan_respuesta
+                );
+            })->implode('; ');
+            $fragmentos[] = [
+                'origen' => 'cartera',
+                'titulo' => 'Datos vivos de gestión gerencial',
+                'seccion' => 'Matriz de riesgos e incidencias abiertas',
+                'texto' => sprintf("Riesgos e incidencias abiertas en proyectos visibles (%d): %s.", $riesgos->count(), $detalle),
+            ];
+        } catch (\Throwable $e) {
+            // Esquema sin tabla de riesgos.
+        }
+    }
+
+    private function agregarPriorizacion(array &$fragmentos, array $idsVisibles): void
+    {
+        try {
+            $ranking = $this->priorizacion->ranking();
+            $filas = $ranking['filas']->whereIn('id_proyecto', $idsVisibles)->values();
+            if ($filas->isEmpty()) {
+                return;
+            }
+            $evaluados = $filas->where('completo', true)->values();
+            $pendientes = $filas->where('completo', false)->count();
+            $top = $evaluados->map(fn ($f, $idx) => sprintf(
+                "#%d Proyecto %s (%s): %.2f/100 [%s]",
+                $idx + 1, $f['codigo_pgd'], $f['nombre'], $f['puntaje'], $f['estado']
+            ))->implode('; ');
+            $sens = $ranking['sensibilidad']['aplica']
+                ? ($ranking['sensibilidad']['estable'] ? 'primer lugar estable ante ±10 % en pesos' : 'sensible en: '.implode(', ', $ranking['sensibilidad']['criterios']))
+                : 'requiere al menos 2 proyectos evaluados';
+            $fragmentos[] = [
+                'origen' => 'cartera',
+                'titulo' => 'Datos vivos de gestión gerencial',
+                'seccion' => 'Ranking de priorización multicriterio',
+                'texto' => sprintf(
+                    "Priorización multicriterio (%d criterios vigentes): %d proyectos evaluados completamente y %d incompletos. %s Sensibilidad: %s.",
+                    $ranking['vigentes']->count(), $evaluados->count(), $pendientes,
+                    $top !== '' ? "Ranking actual: {$top}." : 'Aún no hay proyectos evaluados en todos los criterios.',
+                    $sens
+                ),
+            ];
+        } catch (\Throwable $e) {
+            // Esquema sin tablas de priorización.
+        }
+    }
+
+    private function agregarAlertas(array &$fragmentos, Responsable $usuario): void
+    {
+        try {
+            $soloResp = $usuario->perfil === 'Responsable' ? (int) $usuario->id_responsable : null;
+            $res = $this->alertas->generar(null, $soloResp);
+            if ($res['resumen']['total'] === 0) {
+                return;
+            }
+            $tipos = collect($res['resumen']['por_tipo'])->map(fn ($n, $t) => "{$t}: {$n}")->implode(', ');
+            $principales = $res['alertas']->take(6)->map(fn ($a) => sprintf(
+                "[%s] Proyecto %s — %s: %s",
+                $a->severidad, $a->codigo_pgd, $a->tipo, $a->detalle
+            ))->implode('; ');
+            $fragmentos[] = [
+                'origen' => 'cartera',
+                'titulo' => 'Datos vivos de gestión gerencial',
+                'seccion' => 'Alertas preventivas activas',
+                'texto' => sprintf(
+                    "Alertas preventivas al %s: %d alertas en %d proyectos (Alta %d, Media %d, Baja %d). Por tipo: %s. Principales alertas: %s.",
+                    $res['fecha'], $res['resumen']['total'], $res['resumen']['proyectos'],
+                    $res['resumen']['por_severidad']['ALTA'], $res['resumen']['por_severidad']['MEDIA'], $res['resumen']['por_severidad']['BAJA'],
+                    $tipos, $principales
+                ),
+            ];
+        } catch (\Throwable $e) {
+            // Esquema sin alertas.
+        }
+    }
+
+    private function agregarOdoo(array &$fragmentos, array $idsVisibles, array $visibles): void
+    {
+        try {
+            $compras = DB::connection('lector')->table('abastecimiento_compra')
+                ->whereIn('id_proyecto', $idsVisibles)
+                ->orderByDesc('fecha_orden')
+                ->limit(10)
+                ->get();
+            if ($compras->isEmpty()) {
+                return;
+            }
+            $total = $compras->sum(fn ($c) => (float) $c->monto_total);
+            $detalle = $compras->map(function ($c) use ($visibles) {
+                $cod = $visibles[(int) $c->id_proyecto]['codigo_pgd'] ?? (string) $c->id_proyecto;
+                return sprintf("OC %s (Proyecto %s, %s, S/ %s, estado %s)", $c->referencia_odoo, $cod, $c->proveedor, number_format((float) $c->monto_total, 2), $c->estado);
+            })->implode('; ');
+            $fragmentos[] = [
+                'origen' => 'cartera',
+                'titulo' => 'Datos vivos de abastecimiento Odoo',
+                'seccion' => 'Órdenes de compra importadas desde Odoo',
+                'texto' => sprintf("Órdenes de compra Odoo vinculadas a proyectos visibles (%d registros, total S/ %s): %s.", $compras->count(), number_format($total, 2), $detalle),
+            ];
+        } catch (\Throwable $e) {
+            // Esquema sin tabla de abastecimiento.
+        }
     }
 }

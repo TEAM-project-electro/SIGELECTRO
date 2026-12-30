@@ -156,4 +156,23 @@ class AsistenteRagTest extends TestCase
             ->assertJsonPath('modo', 'bloqueado')
             ->assertJsonPath('ranking', []);
     }
+
+    public function test_citas_agrupadas_se_normalizan_sin_degradar_respuesta(): void
+    {
+        $asistente = app(RagAsistente::class);
+        $validada = $asistente->validarSalida('El proyecto 005 presenta retraso [F1, F2] y desviación [F2; F9].', ['F1', 'F2']);
+        $this->assertNotNull($validada);
+        $this->assertStringContainsString('[F1]', $validada);
+        $this->assertStringContainsString('[F2]', $validada);
+        $this->assertStringNotContainsString('[F9]', $validada);
+    }
+
+    public function test_consulta_de_proyectos_retrasados_recupera_listado_consolidado(): void
+    {
+        $respuesta = $this->actingAs(Responsable::findOrFail(4))
+            ->postJson('/asistente/preguntar', ['pregunta' => '¿Qué proyectos están retrasados en la cartera?'])
+            ->assertOk();
+        $secciones = array_column($respuesta->json('fuentes'), 'seccion');
+        $this->assertContains('Proyectos con retraso', $secciones);
+    }
 }
