@@ -5,10 +5,29 @@
 ![Laravel 12](https://img.shields.io/badge/Laravel-12.78-FF2D20?style=flat-square&logo=laravel&logoColor=white)
 ![PHP 8.3](https://img.shields.io/badge/PHP-8.3-777BB4?style=flat-square&logo=php&logoColor=white)
 ![MariaDB 10.11](https://img.shields.io/badge/MariaDB-10.11-003545?style=flat-square&logo=mariadb&logoColor=white)
+![Odoo 20](https://img.shields.io/badge/Odoo%20Community-20.0-714B67?style=flat-square&logo=odoo&logoColor=white)
+![Oracle Cloud](https://img.shields.io/badge/Oracle%20Cloud-24%2F7%20HTTPS-F80000?style=flat-square&logo=oracle&logoColor=white)
 ![Power BI](https://img.shields.io/badge/Power%20BI-Desktop-F2C811?style=flat-square&logo=powerbi&logoColor=black)
 ![Tests](https://img.shields.io/badge/Pruebas-198%20aprobadas-2E7D32?style=flat-square)
 
 **Sistema de Información Gerencial (SIG)** desarrollado en la **Universidad Nacional de Huancavelica (UNH) — E. P. Ingeniería de Sistemas** para el seguimiento de la cartera de proyectos del área de **Gestión de Proyectos del Gobierno Digital** de **Electrocentro S. A.** (19 proyectos estratégicos del PGD 2023–2026 por **S/ 10,819,550.00**, alineados a 6 Objetivos de Gobierno Digital `OGD 01`–`OGD 06`).
+
+---
+
+## Despliegue Activo en Oracle Cloud (24/7)
+
+El ecosistema completo opera en producción académica continua (**24/7**, sin suspensión por inactividad y con almacenamiento persistente) sobre una máquina virtual Linux en **Oracle Cloud Infrastructure (OCI — US East Ashburn)** mediante **Docker Compose** y proxy inverso **Caddy** con certificados TLS automáticos (Let's Encrypt, HTTP/2):
+
+| Servicio | URL Pública (HTTPS) | Stack y Persistencia |
+| :--- | :--- | :--- |
+| **SIGELECTRO (SIG)** | https://sigelectro.129-80-168-180.sslip.io | Laravel 12 + PHP 8.3 + Nginx + **MariaDB 10.11 persistente** (19 proyectos PGD, Data Warehouse y base documental RAG). |
+| **Odoo Community 20 (ERP/SCM)** | https://odoo.129-80-168-180.sslip.io | **Odoo 20.0-20261223** + **PostgreSQL 16** (base `sigelectrocentro`, localización peruana `l10n_pe`, compras, inventario, contabilidad y proyectos). |
+
+### Integración SIGELECTRO ↔ Odoo 20 y Seguridad en la Nube
+- **Comunicación interna sin exposición de puertos de BD:** SIGELECTRO consulta Odoo 20 por red interna Docker (`http://odoo20:8069`) mediante JSON-RPC autenticado con usuario dedicado de **solo lectura** (`sig_lectura`) y **API Key** con alcance `rpc` y vigencia acotada.
+- **Datos sincronizados y coherentes:** los 19 proyectos PGD están registrados con cuentas analíticas (`PROYGD-001`–`PROYGD-029`) en Odoo 20, junto con 7 órdenes de compra confirmadas sincronizadas en vivo en SIGELECTRO (sin alterar los 4 KPIs canónicos del SIG ni duplicar contraseñas).
+- **Endurecimiento y continuidad:** firewall perimetral restringido únicamente a puertos `22/80/443`, Odoo endurecido (`list_db = False`, `dbfilter = ^sigelectrocentro$`, `proxy_mode = True`), secretos protegidos en `.env` (`chmod 600`) y **respaldos automáticos diarios a las 03:00** con retención de 7 días.
+- **Evaluación de ciberseguridad:** documentada en `docs/seguridad/Informe_Evaluacion_Seguridad_SIGELECTRO.docx` (**62 pruebas automatizadas de seguridad** cubriendo RBAC, SQLi, XSS, CSRF, Prompt Injection/RAG y API de Odoo).
 
 ---
 
@@ -104,6 +123,7 @@ Cada usuario autenticado puede cambiar su propia contraseña desde **Mi clave** 
 ```text
 SIGELECTRO/
 ├── README.md                  # Guía principal del proyecto
+├── .github/workflows/         # Verificación continua del despliegue en Oracle Cloud
 ├── scripts/                   # Automatización: instalación, arranque, respaldo y pruebas
 ├── backups/                   # Destino local de volcados SQL (excluidos de Git)
 ├── docs/                      # Documentación técnica, académica y de sustentación
@@ -116,10 +136,12 @@ SIGELECTRO/
 │   ├── informe_cierre.md                  # Informe de cierre, guion y preguntas del jurado
 │   ├── estado_desarrollo.md               # Registro de avance y certificaciones
 │   ├── decisiones/                        # Registro formal de decisiones de arquitectura
+│   ├── seguridad/                         # Informe de Evaluación de Seguridad (Word, 62 pruebas)
+│   ├── parte4_laudon/                     # Plan de Sistemas de Información (Laudon Cap. 13–15)
 │   ├── procesos_bpmn/                     # 14 procesos de negocio modelados en BPMN 2.0
 │   ├── bi/                                # Tablero Power BI (.pbix), CSVs y catálogo DAX
-│   ├── odoo/                              # Exportación CSV real de intercambio (Odoo 16)
-│   └── presentacion/                      # Tríptico imprimible (INNOVATECH FEST 2026)
+│   ├── odoo/                              # Exportación CSV de respaldo para intercambio Odoo
+│   └── presentacion/                      # Tríptico imprimible (HTML, Word y PDF — INNOVATECH FEST 2026)
 └── sistema/                   # Aplicación Laravel 12 (Blade, Tailwind, Alpine, ECharts)
 ```
 

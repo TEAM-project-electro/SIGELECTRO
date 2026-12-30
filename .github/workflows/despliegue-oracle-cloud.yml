@@ -1,0 +1,32 @@
+name: Verificación de Despliegue en Oracle Cloud
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  verificar-oracle-cloud:
+    name: Oracle Cloud (Producción 24/7)
+    runs-on: ubuntu-latest
+    environment:
+      name: Oracle Cloud
+      url: https://sigelectro.129-80-168-180.sslip.io
+    steps:
+      - name: Verificar salud de SIGELECTRO en Oracle Cloud
+        run: |
+          STATUS=$(curl -sS -o /tmp/salud.json -w "%{http_code}" https://sigelectro.129-80-168-180.sslip.io/salud)
+          echo "SIGELECTRO /salud -> HTTP $STATUS"
+          cat /tmp/salud.json
+          echo ""
+          test "$STATUS" -eq 200
+
+      - name: Verificar acceso HTTPS a Odoo Community 20
+        run: |
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" https://odoo.129-80-168-180.sslip.io/web/login)
+          echo "Odoo 20 /web/login -> HTTP $STATUS"
+          test "$STATUS" -eq 200
