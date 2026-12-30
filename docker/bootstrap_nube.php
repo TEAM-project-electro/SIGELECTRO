@@ -74,7 +74,7 @@ if ($modo === '--set-passwords') {
             if ($clave === '') {
                 continue;
             }
-            if (strlen($clave) < 12 || strlen($clave) > 72 || trim($clave) !== $clave || App\Services\ClavesPublicasLegadas::esLegada($clave)) {
+            if (strlen($clave) < 12 || strlen($clave) > 72 || trim($clave) !== $clave || App\Services\ClavesPublicasLegadas::contiene($clave)) {
                 fwrite(STDERR, "Aviso: clave ignorada para {$usuario} por no cumplir política de 12-72 bytes o ser legada.\n");
                 continue;
             }
