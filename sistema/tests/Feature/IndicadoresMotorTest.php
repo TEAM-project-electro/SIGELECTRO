@@ -368,7 +368,7 @@ class IndicadoresMotorTest extends TestCase
     }
 
     /**
-     * 7. Verificación de cálculo sobre la cartera real canónica (10 proyectos, S/ 8,623,550.00).
+     * 7. Verificación de cálculo sobre la cartera real canónica (19 proyectos, S/ 10,819,550.00).
      */
     public function test_calculo_cartera_canonica_completa(): void
     {

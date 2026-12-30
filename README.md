@@ -8,7 +8,7 @@
 ![Power BI](https://img.shields.io/badge/Power%20BI-Desktop-F2C811?style=flat-square&logo=powerbi&logoColor=black)
 ![Tests](https://img.shields.io/badge/Pruebas-198%20aprobadas-2E7D32?style=flat-square)
 
-Prototipo funcional de **Sistema de Información Gerencial (SIG)** desarrollado en la **Universidad Nacional de Huancavelica (UNH) — E. P. Ingeniería de Sistemas** para el seguimiento de la cartera de proyectos del área de **Gestión de Proyectos del Gobierno Digital** de **Electrocentro S. A.** (10 proyectos estratégicos del PGD 2023–2026 por **S/ 8,623,550.00**, alineados a 6 Objetivos de Gobierno Digital `OGD 01`–`OGD 06`).
+Prototipo funcional de **Sistema de Información Gerencial (SIG)** desarrollado en la **Universidad Nacional de Huancavelica (UNH) — E. P. Ingeniería de Sistemas** para el seguimiento de la cartera de proyectos del área de **Gestión de Proyectos del Gobierno Digital** de **Electrocentro S. A.** (19 proyectos estratégicos del PGD 2023–2026 por **S/ 10,819,550.00**, alineados a 6 Objetivos de Gobierno Digital `OGD 01`–`OGD 06`).
 
 ---
 
@@ -127,4 +127,4 @@ SIGELECTRO/
 
 ## 7. Aviso de Datos Demostrativos
 
-Los nombres, códigos y montos de los 10 proyectos corresponden a la cartera pública del PGD 2023–2026 de Electrocentro S. A.; los hitos, fechas de seguimiento y avances presupuestales son **datos demostrativos con fines académicos** y no representan la ejecución financiera real de la empresa.
+Los nombres, códigos y montos de los 19 proyectos corresponden a la cartera pública del PGD 2023–2026 de Electrocentro S. A.; los hitos, fechas de seguimiento y avances presupuestales son **datos demostrativos con fines académicos** y no representan la ejecución financiera real de la empresa.

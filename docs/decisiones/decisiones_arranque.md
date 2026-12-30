@@ -4,7 +4,7 @@ Fecha de consolidación: 3 de noviembre de 2026.
 Referencia canónica: [PROMPT_SIG_ELECTROCENTRO_COMPARTIDO.md](../../PROMPT_SIG_ELECTROCENTRO_COMPARTIDO.md).
 
 ## 1. Fuente canónica y precedencia
-El contrato maestro en Markdown es la única fuente contractual viva. En caso de conflicto: los DOCX prevalecen sobre sus extracciones TXT; para nombres y montos de cartera prevalece el Plan (S/ 8,623,550.00 en 10 proyectos); para el esquema de datos prevalece el Informe. El contrato no se edita en caliente; las decisiones se registran aquí.
+El contrato maestro en Markdown es la única fuente contractual viva. En caso de conflicto: los DOCX prevalecen sobre sus extracciones TXT; para nombres y montos de cartera prevalece el Plan (S/ 8,623,550.00 en 10 proyectos; desde el 30/12/2026, S/ 10,819,550.00 en 19, ver `2026-12-30_cartera_completa_pgd.md`); para el esquema de datos prevalece el Informe. El contrato no se edita en caliente; las decisiones se registran aquí.
 
 ## 2. Retraso y línea base
 El KPI de retraso evalúa exclusivamente hitos marcados `en_linea_base = 1`. Un hito fuera de línea base con fecha prevista anterior al corte no computa para retraso ni avance (puede aparecer como aviso de calidad). Denominador: proyectos activos (Pendiente, En curso) con línea base evaluable. Numerador: activos con al menos un hito de línea base vencido (fecha prevista < corte y cierre nulo o > corte).

@@ -107,7 +107,7 @@ class MuestraProcedenciaTest extends TestCase
     }
 
     /**
-     * Verifica que la vista v_indicadores_proyecto reporte los 10 proyectos con indicadores calculados.
+     * Verifica que la vista v_indicadores_proyecto reporte los 19 proyectos con indicadores calculados.
      */
     public function test_vista_indicadores_proyecto(): void
     {

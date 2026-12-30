@@ -50,7 +50,7 @@ Conforme a la Decisión 1 del contrato, todos los scripts de base de datos, proc
 ## 3. Registro de discrepancias y decisiones iniciales
 
 1. **Denominación Social:** "Electrocentro S. A." es la razón social explícita en ambos documentos.
-2. **Cartera:** 10 proyectos de la muestra que suman exactamente S/ 8,623,550.00. Cubren OGD 01 a OGD 06. Se toman los nombres y montos del Plan frente a las abreviaciones del Informe.
+2. **Cartera:** 19 proyectos del PGD que suman exactamente S/ 10,819,550.00 (hasta el 30/12/2026 se usó una muestra de 10 por S/ 8,623,550.00). Cubren OGD 01 a OGD 06. Se toman los nombres y montos del Plan frente a las abreviaciones del Informe.
 3. **Descripciones OGD Pendientes:** OGD 01 y OGD 06 no tienen descripción textual completa en el texto disponible; se mantienen marcadas como pendientes de confirmación según la página 25 del PGD.
 4. **Muestra Completa de Filas:** Se mencionan 24 hitos y 24 cortes en el informe, pero no se publicaron todas las filas de la muestra en el texto. Se construirá una muestra determinista y demostrativa en la Etapa 04.
 5. **Decisiones de Arranque:** Se adoptan las decisiones 1 a 12 de [PROMPT_SIG_ELECTROCENTRO_COMPARTIDO.md](../PROMPT_SIG_ELECTROCENTRO_COMPARTIDO.md).

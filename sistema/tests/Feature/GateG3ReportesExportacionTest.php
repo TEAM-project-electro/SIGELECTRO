@@ -101,7 +101,7 @@ class GateG3ReportesExportacionTest extends TestCase
         $this->assertStringContainsString('2024-06-30', $content);
         $this->assertStringContainsString('PEN (S/)', $content);
 
-        // 3. Los 10 proyectos de la cartera presentes (códigos canónicos 005 a 023)
+        // 3. La cartera presente: códigos de muestra y monto total de los 19 proyectos
         $this->assertStringContainsString('005', $content);
         $this->assertStringContainsString('010', $content);
         $this->assertStringContainsString('023', $content);

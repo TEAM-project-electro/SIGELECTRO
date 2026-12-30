@@ -4,7 +4,7 @@ Fecha: 24 de noviembre de 2026. Alcance: formalización documental y delimitaci�
 
 ## Contexto y motivación académica
 
-El contrato canónico define a SIGELECTRO como un Sistema de Información Gerencial (SIG / MIS) acotado al seguimiento de 10 proyectos de la cartera PGD, sus hitos y sus cortes presupuestales, excluyendo facturación, clientes, operaciones eléctricas, SAP productivo y gestión general de suministros.
+El contrato canónico define a SIGELECTRO como un Sistema de Información Gerencial (SIG / MIS) acotado al seguimiento de la cartera PGD (10 proyectos al tomar esta decisión, 19 desde el 30/12/2026), sus hitos y sus cortes presupuestales, excluyendo facturación, clientes, operaciones eléctricas, SAP productivo y gestión general de suministros.
 
 En el marco de la asignatura *Sistema de Información Gerencial* —guiada por la 18.ª edición de Laudon, Laudon y Traver (*Sistemas de Información Gerencial*, Cap. 9: *Aplicaciones empresariales*, PDF 323–351)— se incorporó una práctica demostrativa sobre la dificultad real de integrar sistemas empresariales heterogéneos con herramientas de supervisión gerencial.
 

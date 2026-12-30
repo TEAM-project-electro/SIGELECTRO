@@ -12,7 +12,7 @@ Estado del documento: Aprobado para implementación (Etapa 01).
 Desarrollar una aplicación web académica local para la supervisión y seguimiento gerencial de la cartera de proyectos de gobierno digital de **Electrocentro S. A.** correspondiente al Plan de Gobierno Digital (PGD) 2023–2026. El sistema centraliza la planificación de hitos, los cortes presupuestales periódicos y la auditoría de cambios para proveer indicadores ejecutivos al Comité de Gobierno Digital.
 
 ### 1.2 Alcance
-- Seguimiento de una cartera acotada de **10 proyectos** (S/ 8,623,550.00) que cubren los seis Objetivos de Gobierno Digital (`OGD 01` a `OGD 06`).
+- Seguimiento de la cartera completa del PGD, **19 proyectos** (S/ 10,819,550.00), que cubren los seis Objetivos de Gobierno Digital (`OGD 01` a `OGD 06`).
 - Registro y edición de proyectos y catálogos de objetivos.
 - Registro periódico de hitos (previsto, cierre, evidencia, línea base).
 - Registro de avances presupuestales (presupuesto planificado acumulado y gasto acumulado).

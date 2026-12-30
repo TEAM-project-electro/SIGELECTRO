@@ -46,6 +46,7 @@ class RagContextoCartera
         $visibles = [];
         $retrasados = [];
         $directorio = [];
+        $porEstado = [];
 
         foreach ($datos['proyectos'] as $p) {
             $modelo = new Proyecto();
@@ -60,6 +61,7 @@ class RagContextoCartera
             if ($p['hitos']['con_retraso']) {
                 $retrasados[] = "Proyecto {$p['codigo_pgd']}, {$p['nombre']}: {$p['hitos']['vencidos_lb']} hito(s) vencido(s), avance {$p['hitos']['avance_formateado']}, responsable {$p['responsable']['nombre']}";
             }
+            $porEstado[$p['estado']][] = "Proyecto {$p['codigo_pgd']}, {$p['nombre']}";
             $directorio[] = sprintf(
                 "%s %s [%s, S/ %s, avance %s, desv. %s]",
                 $p['codigo_pgd'], $p['nombre'], $p['estado'],
@@ -92,6 +94,18 @@ class RagContextoCartera
             'texto' => 'Proyectos con retraso (atrasados, con hitos vencidos) en el último corte: '.count($retrasados).'. '
                 .($retrasados === [] ? 'Ningún proyecto que usted puede consultar tiene retraso.' : implode('. ', $retrasados).'.'),
         ];
+
+        foreach (['Pendiente' => 'pendientes', 'En curso' => 'en curso', 'Cerrado' => 'cerrados'] as $estado => $plural) {
+            $lista = $porEstado[$estado] ?? [];
+            if ($lista !== []) {
+                $fragmentos[] = [
+                    'origen' => 'cartera',
+                    'titulo' => 'Datos vivos de la cartera PGD',
+                    'seccion' => "Proyectos {$plural}",
+                    'texto' => "Proyectos {$plural} (estado {$estado}): ".count($lista).'. '.implode('. ', $lista).'.',
+                ];
+            }
+        }
 
         if ($visibles !== []) {
             $fragmentos[] = [

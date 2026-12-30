@@ -61,7 +61,7 @@ $$\text{Proyectos (n)} = \{\text{Pendiente: } n_1, \text{En curso: } n_2, \text{
 - **Tratamiento de Faltantes:** Si un proyecto no tiene un reporte en la fecha $C$:
   - Sus hitos sí se evalúan al día $C$ si tiene línea base.
   - Se excluye del cálculo de la desviación financiera y se muestra en la tabla con la etiqueta *"Sin corte financiero exacto"*.
-  - El reporte informa la cobertura financiera (ej. "8 de 10 proyectos con corte a la fecha").
+  - El reporte informa la cobertura financiera (ej. "8 de 19 proyectos con corte a la fecha").
   - **No se interpolan ni arrastran saldos silenciosamente.**
 
 ### 2.2 Modalidad de Compatibilidad: `ULTIMO_REPORTE_POR_PROYECTO`

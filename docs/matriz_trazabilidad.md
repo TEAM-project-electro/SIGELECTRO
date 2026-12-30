@@ -24,7 +24,7 @@ Referencia canónica: [PROMPT_SIG_ELECTROCENTRO_COMPARTIDO.md](../PROMPT_SIG_ELE
 
 ### Requisitos Originales de los Documentos Fuente
 1. Seis tablas relacionales con 41 columnas y 5 llaves foráneas con `ON DELETE RESTRICT` y `ON UPDATE CASCADE`.
-2. Cartera de 10 proyectos por S/ 8,623,550.00.
+2. Cartera de 19 proyectos por S/ 10,819,550.00.
 3. Tres perfiles de usuario (`Administrador`, `Responsable`, `Consulta`).
 4. Cuatro indicadores gerenciales y reportes exportables.
 5. Base Data Warehouse (`dw_seguimiento_gd`) con 4 dimensiones tipo 1 y 2 tablas de hechos semiaditivas.
@@ -45,7 +45,7 @@ graph TD
     subgraph Fase 1: Arquitectura y Datos (G1)
         B01["E02: Entorno MariaDB 10.11 portátil (puerto 3307) y Laravel base"]
         B02["E03: Esquema DDL, Triggers R1-R4, control_revision, bitacora_motivo"]
-        B03["E04: Seeder determinista de cartera (10 proyectos, 6 OGD)"]
+        B03["E04: Seeder determinista de cartera (19 proyectos, 6 OGD)"]
         B04["E05: Autenticación, Policies y pruebas HTTP (Gate G1)"]
         B01 --> B02 --> B03 --> B04
     end

@@ -13,7 +13,7 @@
 | :--- | :---: | :---: | :--- |
 | **Objetivos GD (`objetivo_gd`)** | 6 | 6 objetivos PGD | Códigos `OGD 01` al `OGD 06` |
 | **Responsables (`responsable`)** | 4 | 4 perfiles clave | 1 Administrador, 2 Responsables TIC, 1 Consulta |
-| **Proyectos (`proyecto`)** | 10 | 10 proyectos PGD | Monto total: **S/ 8,623,550.00** exacto |
+| **Proyectos (`proyecto`)** | 19 | 19 proyectos PGD | Monto total: **S/ 10,819,550.00** exacto |
 | **Hitos (`hito`)** | 26 | 25 LB + 1 Fuera LB | Permite validar oráculo de cálculo con hitos imprevistos |
 | **Avances Presupuestales (`avance_presupuestal`)** | 24 | 24 cortes trimestrales | Verificación R1 y R2 cumplidas en cada corte |
 
@@ -48,19 +48,30 @@
 
 ## 4. Cartera de Proyectos PGD (`proyecto`)
 
-| ID | PGD | Nombre del Proyecto | Monto (S/) | Años | Estado | Objetivo | Responsable |
+| N.º | PGD | Nombre del Proyecto | Monto (S/) | Años | Estado | Objetivo | Responsable |
 | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| 1 | `005` | Equipos de ciberseguridad | S/ 500,000.00 | 2023–2024 | En curso | OGD 04 | Ana Quispe |
-| 2 | `010` | Servicio Software Factory (FONAFE 5) | S/ 2,383,550.00 | 2023–2026 | En curso | OGD 05 | Ana Quispe |
-| 3 | `011` | Enlaces de fibra óptica en subestaciones | S/ 2,500,000.00 | 2023–2025 | En curso | OGD 03 | Luis Rojas |
-| 4 | `013` | Implementación de SAP S/4 HANA | S/ 2,000,000.00 | 2023–2026 | En curso | OGD 06 | Luis Rojas |
-| 5 | `014` | Actualización del marco de gobierno e incorporación del Comité de Gobierno Digital | S/ 120,000.00 | 2023–2023 | **Cerrado** | OGD 02 | Ana Quispe |
-| 6 | `017` | Fortalecimiento de las competencias digitales del personal | S/ 300,000.00 | 2023–2026 | En curso | OGD 01 | Ana Quispe |
-| 7 | `020` | Transición al protocolo IPv6 | S/ 400,000.00 | 2023–2025 | En curso | OGD 03 | Luis Rojas |
-| 8 | `022` | Publicación de datos abiertos en la Plataforma Nacional de Datos Abiertos | S/ 108,000.00 | 2023–2023 | **Cerrado** | OGD 05 | Ana Quispe |
-| 9 | `023` | Implementación y certificación del sistema de gestión de seguridad de la información (NTP ISO/IEC 27001:2014) | S/ 212,000.00 | 2023–2023 | **Cerrado** | OGD 04 | Ana Quispe |
-| 10 | `024` | Mesa de partes digital integrada al sistema de gestión documental | S/ 100,000.00 | 2023–2025 | En curso | OGD 05 | Ana Quispe |
-| **TOTAL** | — | **10 Proyectos de Cartera PGD** | **S/ 8,623,550.00** | — | **3 Cerrados / 7 En curso** | — | — |
+| 1 | `001` | Remodelación de Data Center | S/ 200,000.00 | 2023–2024 | Pendiente | OGD 03 | Luis Rojas |
+| 2 | `002` | Red de acceso Wifi Corporativo | S/ 250,000.00 | 2023–2024 | Pendiente | OGD 03 | Luis Rojas |
+| 3 | `004` | Implementación Sistema Grabación de voz y gestión de incidencias | S/ 100,000.00 | 2023–2024 | Pendiente | OGD 05 | Ana Quispe |
+| 4 | `005` | Equipos de ciberseguridad | S/ 500,000.00 | 2023–2024 | En curso | OGD 04 | Ana Quispe |
+| 5 | `007` | Switches LAN e industriales para oficinas y subestaciones | S/ 450,000.00 | 2023–2024 | Pendiente | OGD 03 | Luis Rojas |
+| 6 | `008` | Consola de gestión de equipos informáticos - Server | S/ 100,000.00 | 2023–2024 | Pendiente | OGD 04 | Luis Rojas |
+| 7 | `010` | Servicio Software Factory (FONAFE 5) | S/ 2,383,550.00 | 2023–2026 | En curso | OGD 05 | Ana Quispe |
+| 8 | `011` | Enlaces de fibra óptica en subestaciones | S/ 2,500,000.00 | 2023–2025 | En curso | OGD 03 | Luis Rojas |
+| 9 | `013` | Implementación de SAP S/4 HANA | S/ 2,000,000.00 | 2023–2026 | En curso | OGD 06 | Luis Rojas |
+| 10 | `014` | Actualización del marco de gobierno e incorporación del Comité de Gobierno Digital | S/ 120,000.00 | 2023–2023 | **Cerrado** | OGD 02 | Ana Quispe |
+| 11 | `017` | Fortalecimiento de las competencias digitales del personal | S/ 300,000.00 | 2023–2026 | En curso | OGD 01 | Ana Quispe |
+| 12 | `018` | Lanzar la estrategia digital de la entidad con los servidores públicos internos y medios externos | S/ 150,000.00 | 2023–2023 | Pendiente | OGD 01 | Ana Quispe |
+| 13 | `019` | Implementar la página web DISTRILUZ en la Plataforma Digital Única del Estado Peruano GOB.PE | S/ 150,000.00 | 2023–2023 | Pendiente | OGD 05 | Ana Quispe |
+| 14 | `020` | Transición al protocolo IPv6 | S/ 400,000.00 | 2023–2025 | En curso | OGD 03 | Luis Rojas |
+| 15 | `021` | Incorporación de información geográfica de infraestructura eléctrica a la Plataforma Georreferenciada | S/ 96,000.00 | 2023–2023 | Pendiente | OGD 05 | Ana Quispe |
+| 16 | `022` | Publicación de datos abiertos en la Plataforma Nacional de Datos Abiertos | S/ 108,000.00 | 2023–2023 | **Cerrado** | OGD 05 | Ana Quispe |
+| 17 | `023` | Implementación y certificación del sistema de gestión de seguridad de la información (NTP ISO/IEC 27001:2014) | S/ 212,000.00 | 2023–2023 | **Cerrado** | OGD 04 | Ana Quispe |
+| 18 | `024` | Mesa de partes digital integrada al sistema de gestión documental | S/ 100,000.00 | 2023–2023 | En curso | OGD 05 | Ana Quispe |
+| 19 | `029` | Video vigilancia con tecnología IP y analítica para oficinas y subestaciones | S/ 700,000.00 | 2023–2024 | Pendiente | OGD 05 | Luis Rojas |
+| **TOTAL** | — | **19 Proyectos de Cartera PGD** | **S/ 10,819,550.00** | — | **3 Cerrados / 7 En curso / 9 Pendientes** | — | — |
+
+Los códigos, objetivos, montos y años se contrastaron el 30/12/2026 con el portafolio del Plan de Gobierno Digital 2023–2026 (p. 28). Los 9 proyectos pendientes (001, 002, 004, 007, 008, 018, 019, 021 y 029) no tienen hitos ni cortes registrados, porque el PGD no los publica y no se inventan. Por eso no intervienen en los porcentajes de avance, retraso y desviación.
 
 ---
 
