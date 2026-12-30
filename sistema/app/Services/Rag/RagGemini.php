@@ -21,13 +21,27 @@ class RagGemini
             return null;
         }
         try {
+            $url = config('rag.gemini.url').'/'.config('rag.gemini.modelo').':generateContent';
+            $payload = [
+                'systemInstruction' => ['parts' => [['text' => $instruccionSistema]]],
+                'contents' => [['role' => 'user', 'parts' => [['text' => $contenidoUsuario]]]],
+                'generationConfig' => [
+                    'temperature' => 0.2,
+                    'maxOutputTokens' => 4096,
+                    'thinkingConfig' => ['thinkingBudget' => 0],
+                ],
+            ];
             $respuesta = Http::timeout((int) config('rag.gemini.timeout'))
                 ->withHeaders(['x-goog-api-key' => config('rag.gemini.api_key')])
-                ->post(config('rag.gemini.url').'/'.config('rag.gemini.modelo').':generateContent', [
-                    'systemInstruction' => ['parts' => [['text' => $instruccionSistema]]],
-                    'contents' => [['role' => 'user', 'parts' => [['text' => $contenidoUsuario]]]],
-                    'generationConfig' => ['temperature' => 0.1, 'maxOutputTokens' => 2048],
-                ]);
+                ->post($url, $payload);
+
+            // Si el modelo configurado no soporta thinkingConfig, reintenta sin ese parámetro.
+            if ($respuesta->status() === 400) {
+                unset($payload['generationConfig']['thinkingConfig']);
+                $respuesta = Http::timeout((int) config('rag.gemini.timeout'))
+                    ->withHeaders(['x-goog-api-key' => config('rag.gemini.api_key')])
+                    ->post($url, $payload);
+            }
             if (!$respuesta->successful()) {
                 return null;
             }

@@ -43,7 +43,7 @@ class RagRecuperador
             return [];
         }
 
-        $consulta = array_keys(RagTexto::terminos($pregunta));
+        $consulta = RagTexto::expandirConsulta($pregunta);
         $bm25 = array_filter($this->bm25($consulta, $corpus), fn ($score) => $score >= 0.8);
         $rankings = [];
         if ($bm25 !== []) {

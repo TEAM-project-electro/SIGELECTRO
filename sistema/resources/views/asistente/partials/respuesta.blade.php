@@ -4,6 +4,7 @@
     $bloqueado = $modo === 'bloqueado';
     $etiquetasModo = [
         'generativo' => ['Redactada con IA a partir de las fuentes', 'info'],
+        'conversacional' => ['Orientación del asistente', 'info'],
         'extractivo' => ['Fragmentos de las fuentes', 'neutral'],
         'bloqueado' => ['Consulta rechazada', 'danger'],
     ];

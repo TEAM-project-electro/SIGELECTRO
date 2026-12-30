@@ -13,6 +13,28 @@ class RagTexto
         'the','of','and','to','is',
     ];
 
+    /** Sinónimos de dominio para expansión ligera de consultas (Advanced RAG). */
+    private const EXPANSION = [
+        'atencion' => ['retraso', 'alerta', 'riesgo', 'critico'],
+        'inmediata' => ['retraso', 'alerta', 'riesgo', 'critico'],
+        'inmediato' => ['retraso', 'alerta', 'riesgo', 'critico'],
+        'urgente' => ['retraso', 'alerta', 'riesgo', 'critico'],
+        'critico' => ['riesgo', 'alerta', 'retraso'],
+        'problema' => ['retraso', 'riesgo', 'alerta'],
+        'atraso' => ['retraso', 'vencido', 'hito'],
+        'atrasado' => ['retraso', 'vencido', 'hito'],
+        'atrasaron' => ['retraso', 'vencido', 'hito'],
+        'demora' => ['retraso', 'vencido'],
+        'demorado' => ['retraso', 'vencido'],
+        'plata' => ['monto', 'presupuestal', 'gasto'],
+        'dinero' => ['monto', 'presupuestal', 'gasto'],
+        'costo' => ['monto', 'presupuestal', 'gasto'],
+        'presupuesto' => ['presupuestal', 'desviacion', 'monto'],
+        'encargado' => ['responsable'],
+        'dueno' => ['responsable'],
+        'portafolio' => ['cartera', 'proyecto'],
+    ];
+
     public static function normalizar(string $texto): string
     {
         $texto = mb_strtolower($texto, 'UTF-8');
@@ -25,6 +47,7 @@ class RagTexto
         $tokens = preg_split('/[^a-z0-9]+/', self::normalizar($texto), -1, PREG_SPLIT_NO_EMPTY) ?: [];
         $frecuencias = [];
         foreach ($tokens as $t) {
+            $t = self::corregirRepetidas($t);
             if (strlen($t) < 2 || in_array($t, self::VACIAS, true)) {
                 continue;
             }
@@ -32,6 +55,37 @@ class RagTexto
             $frecuencias[$t] = ($frecuencias[$t] ?? 0) + 1;
         }
         return $frecuencias;
+    }
+
+    /**
+     * Términos de consulta expandidos con sinónimos gerenciales del dominio (sin alterar la indexación).
+     * @return string[]
+     */
+    public static function expandirConsulta(string $pregunta): array
+    {
+        $base = array_keys(self::terminos($pregunta));
+        $expandidos = $base;
+        foreach ($base as $t) {
+            if (isset(self::EXPANSION[$t])) {
+                foreach (self::EXPANSION[$t] as $sin) {
+                    $expandidos[] = self::raizSimple($sin);
+                }
+            }
+        }
+        return array_values(array_unique($expandidos));
+    }
+
+    /** Colapsa letras repetidas por error de tipeo en español (p. ej. aactuaalmente -> actualmente). */
+    public static function corregirRepetidas(string $t): string
+    {
+        if (ctype_digit($t) || strlen($t) < 4) {
+            return $t;
+        }
+        // 3 o más letras iguales seguidas siempre son error de tipeo.
+        $t = preg_replace('/([a-z])\1{2,}/', '$1', $t) ?? $t;
+        // Vocales a, i, u repetidas o consonantes no dobles en español.
+        $t = preg_replace('/([aiubdfghjkmpqstvwxyz])\1+/', '$1', $t) ?? $t;
+        return $t;
     }
 
     /**

@@ -204,4 +204,28 @@ class AsistenteRagTest extends TestCase
             $this->assertStringContainsString("Proyecto {$codigo}, ", $respuesta->json('respuesta'));
         }
     }
+
+    public function test_saludos_e_identidad_responden_de_forma_natural_y_util(): void
+    {
+        $res = $this->actingAs(Responsable::findOrFail(1))
+            ->postJson('/asistente/preguntar', ['pregunta' => 'quisiera saber como te llamas?'])
+            ->assertOk()
+            ->assertJsonPath('modo', 'conversacional');
+        $this->assertStringContainsString('Asistente de SIGELECTRO', $res->json('respuesta'));
+    }
+
+    public function test_preguntas_con_errores_de_tipeo_y_urgencia_gerencial_recuperan_datos_vivos(): void
+    {
+        $r1 = $this->actingAs(Responsable::findOrFail(1))
+            ->postJson('/asistente/preguntar', ['pregunta' => 'cuantos proyectos hay aactuaalmente'])
+            ->assertOk();
+        $this->assertContains('Resumen de indicadores', array_column($r1->json('fuentes'), 'seccion'));
+
+        $r2 = $this->actingAs(Responsable::findOrFail(1))
+            ->postJson('/asistente/preguntar', ['pregunta' => 'que proyectos necesitan atencion inmediata?'])
+            ->assertOk();
+        $secciones = array_column($r2->json('fuentes'), 'seccion');
+        $this->assertContains('Proyectos con retraso', $secciones);
+        $this->assertContains('Ranking de priorización multicriterio', $secciones);
+    }
 }

@@ -59,7 +59,9 @@ class RagContextoCartera
             $f = $p['financiero'];
 
             if ($p['hitos']['con_retraso']) {
-                $retrasados[] = "Proyecto {$p['codigo_pgd']}, {$p['nombre']}: {$p['hitos']['vencidos_lb']} hito(s) vencido(s), avance {$p['hitos']['avance_formateado']}, responsable {$p['responsable']['nombre']}";
+                $nVenc = (int) $p['hitos']['vencidos_lb'];
+                $etiqHitos = $nVenc === 1 ? '1 hito vencido' : "{$nVenc} hitos vencidos";
+                $retrasados[] = "Proyecto {$p['codigo_pgd']}, {$p['nombre']}: {$etiqHitos}, avance {$p['hitos']['avance_formateado']}, responsable {$p['responsable']['nombre']}";
             }
             $porEstado[$p['estado']][] = "Proyecto {$p['codigo_pgd']}, {$p['nombre']}";
             $directorio[] = sprintf(
