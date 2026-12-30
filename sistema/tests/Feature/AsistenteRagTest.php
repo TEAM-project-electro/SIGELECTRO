@@ -175,4 +175,22 @@ class AsistenteRagTest extends TestCase
         $secciones = array_column($respuesta->json('fuentes'), 'seccion');
         $this->assertContains('Proyectos con retraso', $secciones);
     }
+
+    public function test_el_asistente_ve_las_compras_importadas_de_odoo(): void
+    {
+        $compra = \Illuminate\Support\Facades\DB::table('abastecimiento_compra')->orderByDesc('fecha_orden')->orderByDesc('id_abastecimiento')->first();
+        $this->assertNotNull($compra);
+        $fragmento = collect(app(\App\Services\Rag\RagContextoCartera::class)->fragmentos(Responsable::findOrFail(4)))
+            ->firstWhere('seccion', 'Órdenes de compra importadas desde Odoo');
+
+        $this->assertNotNull($fragmento);
+        $this->assertStringContainsString($compra->orden_compra, $fragmento['texto']);
+        $this->assertStringContainsString($compra->proveedor, $fragmento['texto']);
+        $this->assertStringContainsString('pendiente '.number_format((float) $compra->saldo_pendiente, 2), $fragmento['texto']);
+
+        $fuentes = $this->actingAs(Responsable::findOrFail(4))
+            ->postJson('/asistente/preguntar', ['pregunta' => '¿Qué órdenes de compra de Odoo hay registradas?'])
+            ->assertOk()->json('fuentes');
+        $this->assertContains('Órdenes de compra importadas desde Odoo', array_column($fuentes, 'seccion'));
+    }
 }
