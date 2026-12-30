@@ -1,0 +1,21 @@
+.git
+.gitignore
+backups/
+AGENTS.md
+PROMPT_SIG_ELECTROCENTRO_COMPARTIDO.md
+docs/sistemas de informacion gerencial 18 edicion.pdf
+docs/fuentes/*.docx
+docs/bi/*.pbix
+sistema/vendor/
+sistema/node_modules/
+sistema/public/build/
+sistema/.env
+sistema/.env.testing
+sistema/storage/logs/*.log
+sistema/storage/framework/cache/*
+sistema/storage/framework/sessions/*
+sistema/storage/framework/views/*
+sistema/storage/composer-cache/
+.phpunit.cache
+.phpunit.result.cache
+*.err

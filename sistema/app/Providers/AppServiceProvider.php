@@ -13,6 +13,7 @@ use App\Policies\HitoPolicy;
 use App\Policies\ObjetivoGdPolicy;
 use App\Policies\ProyectoPolicy;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -30,6 +31,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         \Illuminate\Support\Facades\Auth::provider('responsable', function ($app, array $config) {
             return new \App\Auth\ResponsableProvider($app['hash'], $config['model']);
         });

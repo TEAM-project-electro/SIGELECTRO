@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: sigelectro
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    healthCheckPath: /salud
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: false
+        sync: false
+      - key: SIG_CLAVE_ADMIN
+        sync: false
+      - key: SIG_CLAVE_RESP1
+        sync: false
+      - key: SIG_CLAVE_RESP2
+        sync: false
+      - key: SIG_CLAVE_CONS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
