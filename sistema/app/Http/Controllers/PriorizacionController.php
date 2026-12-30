@@ -16,12 +16,28 @@ class PriorizacionController extends Controller
 
     public function index(Request $request, PriorizacionService $servicio)
     {
+        // Enlaces anteriores (?proyecto=5#evaluar) llevan ahora al formulario propio.
+        if ($request->integer('proyecto') && Gate::allows('administrar-cartera')) {
+            return redirect()->route('priorizacion.calificar', $request->integer('proyecto'));
+        }
         $datos = $servicio->ranking();
-        $seleccionado = $request->integer('proyecto') ?: null;
 
         return view('priorizacion.index', $datos + [
-            'proyectoSeleccionado' => $seleccionado,
             'esAdmin' => Gate::allows('administrar-cartera'),
+        ]);
+    }
+
+    /** Formulario de calificación de un proyecto. */
+    public function calificar(Proyecto $proyecto, PriorizacionService $servicio)
+    {
+        Gate::authorize('administrar-cartera');
+        abort_if($proyecto->estado === 'Cerrado', 422, 'Un proyecto cerrado no se prioriza.');
+        $datos = $servicio->ranking();
+
+        return view('priorizacion.calificar', [
+            'proyecto' => $proyecto,
+            'vigentes' => $datos['vigentes'],
+            'fila' => $datos['filas']->firstWhere('id_proyecto', $proyecto->id_proyecto),
         ]);
     }
 

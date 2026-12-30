@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 /** Alertas preventivas de la cartera activa y sus umbrales configurables. */
 class AlertaController extends Controller
@@ -49,10 +50,10 @@ class AlertaController extends Controller
         $claves = array_keys(AlertasService::PREDETERMINADOS);
         $valores = array_intersect_key($datos['valores'], array_flip($claves));
         if (($valores['exigir_acta_cierre'] ?? 0) != 0 && ($valores['exigir_acta_cierre'] ?? 0) != 1) {
-            return back()->withErrors(['valores' => 'exigir_acta_cierre solo admite 0 o 1.']);
+            throw ValidationException::withMessages(['valores' => 'Exigir acta para cerrar solo admite Sí o No.']);
         }
         if (isset($valores['exposicion_critica'], $valores['exposicion_media']) && $valores['exposicion_media'] >= $valores['exposicion_critica']) {
-            return back()->withErrors(['valores' => 'La exposición media debe ser menor que la crítica.']);
+            throw ValidationException::withMessages(['valores' => 'El riesgo medio debe empezar en un valor menor que el crítico.']);
         }
 
         return $this->escribir($request, function ($db) use ($valores) {

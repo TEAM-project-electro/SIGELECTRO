@@ -21,7 +21,7 @@ class Navegacion
                 ['ruta' => 'priorizacion.index', 'activo' => 'priorizacion*', 'texto' => 'Priorización', 'icono' => 'list-ordered'],
                 ['ruta' => 'riesgos.index', 'activo' => 'riesgos*', 'texto' => 'Riesgos', 'icono' => 'shield-alert'],
                 ['ruta' => 'asistente.index', 'activo' => 'asistente*', 'texto' => 'Asistente', 'icono' => 'bot'],
-                ['ruta' => 'reportes.imprimir', 'activo' => 'reportes*', 'texto' => 'Reportes', 'icono' => 'file-chart-column'],
+                ['ruta' => 'reportes.index', 'activo' => 'reportes*', 'texto' => 'Reportes', 'icono' => 'file-chart-column'],
             ],
         ];
         if (Auth::user()?->esAdmin()) {
@@ -56,6 +56,21 @@ class Navegacion
     public static function totalAlertas(): int
     {
         return (int) rescue(fn () => app(AlertasService::class)->generar()['resumen']['total'], 0, false);
+    }
+
+    /** Preguntas sugeridas en el asistente flotante, según la página en que está el usuario. @return list<string> */
+    public static function sugerenciasAsistente(): array
+    {
+        $proyecto = request()->route('proyecto');
+        if ($proyecto instanceof \App\Models\Proyecto) {
+            return ["¿Cuál es el estado del proyecto {$proyecto->codigo_pgd}?", '¿Qué requisitos debe cumplir un proyecto para cerrarse?', '¿Cómo se calcula la desviación presupuestal?'];
+        }
+
+        return match (true) {
+            request()->routeIs('tablero') => ['¿Cómo se calcula la desviación presupuestal?', '¿Qué diferencia hay entre corte común y último reporte?', '¿Qué proyectos presentan retraso?'],
+            request()->routeIs('usuarios*', 'auditoria*') => ['¿Qué puede hacer el perfil Consulta?', '¿Qué puede hacer el perfil Responsable?'],
+            default => ['¿Qué proyectos presentan retraso?', '¿Cuál es el estado del proyecto 005?', '¿Qué requisitos debe cumplir un proyecto para cerrarse?'],
+        };
     }
 
     public static function iniciales(string $nombre): string

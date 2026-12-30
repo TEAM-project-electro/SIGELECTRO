@@ -10,6 +10,9 @@ export default {
         './resources/js/**/*.js',
     ],
 
+    // El nombre de estas clases se arma al dibujar la página y Tailwind no lo encuentra solo.
+    safelist: [{ pattern: /^sig-ventana-(sm|md|lg|xl)$/ }],
+
     theme: {
         extend: {
             fontFamily: {

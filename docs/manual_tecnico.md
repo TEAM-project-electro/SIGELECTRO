@@ -14,7 +14,7 @@ El **SIG Electrocentro** está diseñado bajo un patrón arquitectónico desacop
 ```mermaid
 flowchart TD
     subgraph Cliente["Capa de Presentación"]
-        Browser["Navegador Web (Blade + Tailwind + Alpine.js + Chart.js)"]
+        Browser["Navegador Web (Blade + Tailwind + Alpine.js + ECharts)"]
         PowerBI["Microsoft Power BI Desktop (Conexión CSV / MySQL)"]
     end
 

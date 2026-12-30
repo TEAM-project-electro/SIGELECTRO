@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ObjetivoGd;
 use App\Models\Responsable;
 use App\Services\EtlService;
+use App\Services\Gestion\AlertasService;
 use App\Services\IndicadoresService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -17,7 +18,7 @@ class TableroController extends Controller
     protected IndicadoresService $indicadoresService;
     protected EtlService $etlService;
 
-    public function __construct(IndicadoresService $indicadoresService, EtlService $etlService)
+    public function __construct(IndicadoresService $indicadoresService, EtlService $etlService, private AlertasService $alertasService)
     {
         $this->indicadoresService = $indicadoresService;
         $this->etlService = $etlService;
@@ -118,7 +119,29 @@ class TableroController extends Controller
             'estadoDw' => $estadoDw,
             'alertas' => $alertas,
             'evolucion' => $evolucion,
+            'hoy' => $this->situacionDeHoy(collect($datos['proyectos'])->pluck('id_proyecto')),
         ]);
+    }
+
+    /** Alertas y riesgos abiertos a la fecha de hoy (no dependen del corte), solo de los proyectos que muestra el tablero. */
+    private function situacionDeHoy(Collection $ids): array
+    {
+        $resultado = $this->alertasService->generar();
+        $alertas = $resultado['alertas']->whereIn('id_proyecto', $ids);
+        $riesgos = DB::connection('lector')->table('riesgo_proyecto as g')
+            ->join('proyecto as p', 'p.id_proyecto', '=', 'g.id_proyecto')
+            ->whereIn('g.id_proyecto', $ids)->where('g.estado', '<>', 'Cerrado')
+            ->select('g.id_proyecto', 'g.descripcion', 'g.exposicion', 'p.codigo_pgd')
+            ->orderByDesc('g.exposicion')->orderBy('p.codigo_pgd')->get()
+            ->each(fn ($g) => $g->nivel = AlertasService::nivelRiesgo((int) $g->exposicion, $resultado['parametros']));
+
+        return [
+            'fecha' => $resultado['fecha'],
+            'alertas' => $alertas->count(),
+            'altas' => $alertas->where('severidad', 'ALTA')->count(),
+            'riesgos' => $riesgos,
+            'por_nivel' => collect(['Crítico', 'Medio', 'Bajo'])->mapWithKeys(fn ($n) => [$n => $riesgos->where('nivel', $n)->count()])->all(),
+        ];
     }
 
     /**

@@ -1,10 +1,10 @@
-@extends('layouts.app')
+@extends(request()->boolean('ventana') ? 'layouts.ventana' : 'layouts.app')
 
 @section('title', 'Editar PGD ' . $proyecto->codigo_pgd)
 
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6" x-data="{ enviando: false }">
-    <div class="flex items-end justify-between gap-4">
+    <div class="flex items-end justify-between gap-4" data-solo-pagina>
         <div class="min-w-0">
             <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="pencil" tono="solido" size="sm" /><span>Editar proyecto <span translate="no" class="tabular-nums text-brand-800">PGD {{ $proyecto->codigo_pgd }}</span></span></h1>
             <p class="text-sm text-slate-600 mt-1 truncate">{{ $proyecto->nombre }}</p>
@@ -28,8 +28,8 @@
         </x-alert>
     @endif
 
-    <form method="POST" action="{{ route('proyectos.update', $proyecto) }}" @submit="enviando = true"
-          class="sig-panel p-6 space-y-5">
+    <form method="POST" action="{{ route('proyectos.update', $proyecto) }}" @submit="enviando = true" @sig-error="enviando = false"
+          data-formulario data-exito="Los cambios del proyecto se guardaron." class="sig-panel p-6 space-y-5">
         @csrf
         @method('PUT')
         <input type="hidden" name="revision_esperada" value="{{ old('revision_esperada', \Illuminate\Support\Facades\DB::table('control_revision')->where('id', 1)->value('version')) }}">
@@ -92,13 +92,13 @@
                     <select name="id_objetivo" id="id_objetivo" required class="sig-input">
                         @foreach($objetivos as $obj)
                             <option value="{{ $obj->id_objetivo }}" @selected(old('id_objetivo', $proyecto->id_objetivo) == $obj->id_objetivo)>
-                                {{ $obj->codigo }} — {{ Str::limit($obj->descripcion, 40) }}
+                                {{ $obj->codigo }} {{ Str::limit($obj->descripcion, 40) }}
                             </option>
                         @endforeach
                     </select>
                 @else
                     <input type="hidden" name="id_objetivo" value="{{ $proyecto->id_objetivo }}">
-                    <input id="id_objetivo" type="text" value="{{ $proyecto->objetivo->codigo ?? '' }} — {{ $proyecto->objetivo->descripcion ?? '' }}" disabled
+                    <input id="id_objetivo" type="text" value="{{ $proyecto->objetivo->codigo ?? '' }} {{ $proyecto->objetivo->descripcion ?? '' }}" disabled
                            class="w-full rounded-lg border-slate-200 bg-slate-100 text-slate-600 text-sm">
                 @endif
             </div>
@@ -133,8 +133,8 @@
                    class="sig-input">
         </div>
 
-        <div class="pt-4 border-t border-slate-100 flex justify-end gap-2">
-            <a href="{{ route('proyectos.show', $proyecto) }}" class="sig-btn-secondary">Cancelar</a>
+        <div class="sig-form-pie">
+            <a href="{{ route('proyectos.show', $proyecto) }}" data-cerrar class="sig-btn-secondary">Cancelar</a>
             <button type="submit" :disabled="enviando" class="sig-btn-primary">
                 <span x-text="enviando ? 'Guardando…' : 'Guardar cambios'">Guardar cambios</span>
             </button>

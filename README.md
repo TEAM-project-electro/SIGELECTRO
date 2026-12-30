@@ -120,7 +120,7 @@ SIGELECTRO/
 │   ├── bi/                                # Tablero Power BI (.pbix), CSVs y catálogo DAX
 │   ├── odoo/                              # Exportación CSV real de intercambio (Odoo 16)
 │   └── presentacion/                      # Tríptico imprimible (INNOVATECH FEST 2026)
-└── sistema/                   # Aplicación Laravel 12 (Blade, Tailwind, Alpine, Chart.js)
+└── sistema/                   # Aplicación Laravel 12 (Blade, Tailwind, Alpine, ECharts)
 ```
 
 ---

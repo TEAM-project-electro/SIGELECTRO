@@ -6,13 +6,6 @@
  * sesión vencida, red), el formulario se envía de forma tradicional.
  */
 
-import Chart from 'chart.js/auto';
-
-const NIVELES_UMBRAL = [
-    { valor: 40, etiqueta: 'Alto' },
-    { valor: 65, etiqueta: 'Crítico' },
-];
-
 const MENSAJES_ESPERA = [
     'Buscando en las fuentes autorizadas…',
     'Contrastando con los datos de la cartera…',
@@ -20,90 +13,29 @@ const MENSAJES_ESPERA = [
     'Redactando la respuesta…',
 ];
 
-/** Líneas discontinuas en los umbrales de nivel (40 = Alto, 65 = Crítico). */
-const pluginUmbrales = {
-    id: 'sigUmbrales',
-    afterDatasetsDraw(chart) {
-        const { ctx, chartArea, scales } = chart;
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.lineWidth = 1;
-        ctx.font = '600 10px "Segoe UI", sans-serif';
-        ctx.textAlign = 'center';
-        for (const u of NIVELES_UMBRAL) {
-            const x = scales.x.getPixelForValue(u.valor);
-            ctx.strokeStyle = 'rgba(100, 116, 139, 0.55)';
-            ctx.beginPath();
-            ctx.moveTo(x, chartArea.top);
-            ctx.lineTo(x, chartArea.bottom);
-            ctx.stroke();
-            ctx.fillStyle = '#64748b';
-            ctx.fillText(u.etiqueta, x, chartArea.top - 4);
-        }
-        ctx.restore();
-    },
-};
-
-export function dibujarRanking(raiz = document) {
-    raiz.querySelectorAll('canvas[data-grafico-ranking]').forEach((lienzo) => {
-        if (lienzo.dataset.dibujado) return;
-        let datos;
-        try {
-            datos = JSON.parse(lienzo.dataset.graficoRanking);
-        } catch {
-            return;
-        }
-        lienzo.dataset.dibujado = '1';
-        const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        new Chart(lienzo, {
-            type: 'bar',
-            data: {
-                labels: datos.map((d) => d.codigo),
-                datasets: [{
-                    data: datos.map((d) => d.puntaje),
-                    backgroundColor: datos.map((d) => d.color),
-                    borderRadius: 4,
-                    borderSkipped: false,
-                    barThickness: 18,
-                }],
-            },
-            options: {
-                indexAxis: 'y',
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: reducirMovimiento ? false : { duration: 900, easing: 'easeOutQuart' },
-                layout: { padding: { top: 14, right: 8 } },
-                scales: {
-                    x: {
-                        min: 0,
-                        max: 100,
-                        ticks: { stepSize: 20, color: '#64748b', font: { size: 10 } },
-                        grid: { color: 'rgba(148, 163, 184, 0.18)' },
-                        border: { display: false },
-                    },
-                    y: {
-                        ticks: { color: '#0f172a', font: { size: 11, weight: '600', family: '"Cascadia Code", Consolas, monospace' } },
-                        grid: { display: false },
-                        border: { display: false },
-                    },
+/** Barras horizontales del puntaje de cada proyecto, con las líneas de los niveles Alto (40) y Crítico (65). */
+export async function dibujarRanking(raiz = document) {
+    const cajas = [...raiz.querySelectorAll('[data-grafico-ranking]')].filter((c) => !c.dataset.dibujado);
+    if (!cajas.length) return;
+    const { crearGrafico, TINTA } = await import('./graficos');
+    cajas.forEach((caja) => {
+        const datos = JSON.parse(caja.dataset.graficoRanking);
+        caja.dataset.dibujado = '1';
+        crearGrafico(caja, {
+            grid: { left: 4, right: 40, top: 22, bottom: 4, containLabel: true },
+            tooltip: { trigger: 'item', formatter: ({ dataIndex: i }) => `<b>${datos[i].codigo}</b> ${datos[i].nombre}<br>${datos[i].nivel}: ${datos[i].puntaje} de 100` },
+            xAxis: { type: 'value', min: 0, max: 100, interval: 25, axisLabel: { color: TINTA.suave }, splitLine: { lineStyle: { color: TINTA.rejilla } } },
+            yAxis: { type: 'category', inverse: true, data: datos.map((d) => d.codigo), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: TINTA.fuerte, fontWeight: 600 } },
+            series: [{
+                type: 'bar', barMaxWidth: 18,
+                data: datos.map((d) => ({ value: d.puntaje, itemStyle: { color: d.color, borderRadius: [0, 4, 4, 0] } })),
+                label: { show: true, position: 'right', color: TINTA.fuerte, fontWeight: 600 },
+                markLine: {
+                    symbol: 'none', silent: true, lineStyle: { color: '#8494a8', type: 'dashed' },
+                    label: { formatter: '{b}', color: TINTA.suave, fontWeight: 600 },
+                    data: [{ name: 'Alto', xAxis: 40 }, { name: 'Crítico', xAxis: 65 }],
                 },
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: '#001836',
-                        padding: 10,
-                        callbacks: {
-                            title: (items) => {
-                                const d = datos[items[0].dataIndex];
-                                return `${d.codigo} · ${d.nombre}`;
-                            },
-                            label: (item) => ` ${datos[item.dataIndex].nivel}: ${item.parsed.x}/100`,
-                        },
-                    },
-                },
-            },
-            plugins: [pluginUmbrales],
+            }],
         });
     });
 }
@@ -130,9 +62,9 @@ function envioTradicional(form) {
     HTMLFormElement.prototype.submit.call(form);
 }
 
-function iniciarChat() {
-    const chat = document.querySelector('[data-chat]');
-    if (!chat) return;
+function iniciarChat(chat) {
+    // La conversación se guarda solo en esta pestaña y por usuario: sigue al cambiar de página y se borra al cerrar sesión.
+    const clave = `sig-chat-${chat.dataset.usuario}`;
 
     const log = chat.querySelector('[data-chat-log]');
     const form = chat.querySelector('[data-chat-form]');
@@ -143,6 +75,24 @@ function iniciarChat() {
     const tplAviso = document.getElementById('tpl-aviso');
     const limite = chat.dataset.limiteMinuto;
     let ocupado = false;
+
+    const guardar = () => {
+        try {
+            const mensajes = [...log.querySelectorAll('[data-mensaje]:not([data-mensaje=escribiendo])')].slice(-12);
+            sessionStorage.setItem(clave, mensajes.map((n) => n.outerHTML).join(''));
+        } catch {
+            // Sin espacio o sin almacenamiento, la conversación dura solo esta página.
+        }
+    };
+    const recuperar = () => {
+        if (log.querySelector('[data-mensaje]')) return guardar();
+        try {
+            // Es el mismo HTML que el servidor ya devolvió escapado en esta sesión.
+            log.insertAdjacentHTML('beforeend', (sessionStorage.getItem(clave) ?? '').replaceAll('sig-burbuja-entrada', ''));
+        } catch {
+            // Se empieza una conversación nueva.
+        }
+    };
 
     const ajustarCampo = () => {
         campo.style.height = 'auto';
@@ -160,7 +110,7 @@ function iniciarChat() {
         fila.className = 'flex justify-end sig-burbuja-entrada';
         fila.dataset.mensaje = 'usuario';
         const burbuja = document.createElement('div');
-        burbuja.className = 'max-w-[36rem] rounded-2xl rounded-tr-md bg-brand-800 text-white px-4 py-2.5 text-sm leading-relaxed shadow-panel whitespace-pre-line break-words';
+        burbuja.className = 'max-w-[36rem] rounded-2xl rounded-tr-md bg-brand-700 text-white px-4 py-2.5 text-sm whitespace-pre-line break-words';
         burbuja.textContent = texto;
         fila.appendChild(burbuja);
         log.appendChild(fila);
@@ -180,7 +130,7 @@ function iniciarChat() {
         }
     });
 
-    form.querySelectorAll('[data-sugerencia]').forEach((b) => {
+    chat.querySelectorAll('[data-sugerencia]').forEach((b) => {
         b.addEventListener('click', () => {
             campo.value = b.dataset.sugerencia;
             ajustarCampo();
@@ -188,8 +138,10 @@ function iniciarChat() {
         });
     });
 
-    chat.querySelector('[data-chat-reiniciar]')?.addEventListener('click', () => {
+    document.querySelector('[data-chat-reiniciar]')?.addEventListener('click', () => {
         log.querySelectorAll('[data-mensaje]').forEach((n) => n.remove());
+        guardar();
+        log.scrollTop = 0;
         campo.value = '';
         ajustarCampo();
         campo.focus();
@@ -242,14 +194,16 @@ function iniciarChat() {
             agregarAviso('No se pudo contactar con el servidor. Revise la conexión e inténtelo de nuevo.');
         } finally {
             clearInterval(rotador);
+            guardar();
             ocupado = false;
             boton.disabled = false;
             campo.focus();
         }
     });
 
+    recuperar();
     ajustarCampo();
-    alFinal();
+    if (log.querySelector('[data-mensaje]')) alFinal();
 }
 
 function iniciarAgente() {
@@ -319,7 +273,10 @@ function iniciarAgente() {
 }
 
 function iniciar() {
-    iniciarChat();
+    document.querySelectorAll('[data-chat]').forEach(iniciarChat);
+    document.querySelector('form[action$="/logout"]')?.addEventListener('submit', () => {
+        Object.keys(sessionStorage).filter((k) => k.startsWith('sig-chat-')).forEach((k) => sessionStorage.removeItem(k));
+    });
     iniciarAgente();
     dibujarRanking();
 }

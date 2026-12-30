@@ -42,7 +42,7 @@
         <div class="rounded-2xl rounded-tl-md border px-4 py-3 text-sm shadow-panel {{ $bloqueado ? 'border-rose-200 bg-rose-50/70' : 'border-slate-200 bg-white' }}">
             @if ($bloqueado)
                 <div class="flex items-center gap-2 pb-2 mb-2 border-b border-rose-200/80">
-                    <span class="text-2xs font-bold uppercase tracking-wide text-rose-800">Guardia de seguridad · OWASP LLM01</span>
+                    <span class="text-2xs font-bold text-rose-800">Guardia de seguridad · OWASP LLM01</span>
                 </div>
                 @if ($motivo)
                     <p class="text-xs text-rose-800 mb-1.5"><strong>Motivo detectado:</strong> {{ $motivosGuardia[$motivo] ?? $motivo }}</p>
@@ -59,7 +59,7 @@
         @if (count($resultado['fuentes']))
             <div class="mt-2.5 space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-2xs font-semibold uppercase tracking-wide text-slate-500">Fuentes consultadas ({{ count($resultado['fuentes']) }})</h3>
+                    <h3 class="text-2xs font-semibold text-slate-500">Fuentes consultadas ({{ count($resultado['fuentes']) }})</h3>
                     <span class="text-2xs text-slate-500 hidden sm:inline">Abra una fuente para ver el fragmento original</span>
                 </div>
                 @foreach ($resultado['fuentes'] as $f)

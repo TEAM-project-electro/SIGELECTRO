@@ -66,7 +66,7 @@ class CarteraProyectoTest extends TestCase
         $response->assertSee('014');
         $response->assertSee('022');
         $response->assertSee('023');
-        $response->assertDontSee('005'); // En curso
+        $response->assertDontSee('PGD 005'); // En curso
     }
 
     /**

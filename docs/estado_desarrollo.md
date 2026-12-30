@@ -138,3 +138,9 @@ Las certificaciones y cifras de sesiones anteriores que siguen a continuación s
 - Decisión y operación: [Seguridad de acceso](decisiones/2026-11-06_seguridad_acceso.md).
 - Verificación actual: `php artisan test --compact`, **143 pruebas aprobadas, 1.498 aserciones**, 41,67 s; sintaxis PHP y PowerShell y revisión de diff sin errores. Pruebas sobre esquemas aislados `_test` y recorrido de restauración descartable existente.
 - No se modificaron el contrato maestro, las vistas del usuario ni archivos de Power BI. Las mejoras operativas de respaldos del informe anterior permanecen como trabajo separado.
+
+## Mejora de pantallas — 2026-12-30
+
+- Tablero rediseñado con ECharts (reemplaza a Chart.js); formularios en ventanas, confirmaciones propias, acciones con iconos, asistente flotante, preparación previa del reporte y diseño adaptable a celular, tableta y computadora.
+- Los indicadores no cambian: 68,00 % de avance, 42,86 % con retraso y −6,54 % de desviación al corte común del 30/09/2024.
+- Verificación: `php artisan test`, **219 pruebas aprobadas**; 32 pantallas revisadas a 390 y 820 px sin desborde horizontal.

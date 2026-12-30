@@ -12,7 +12,9 @@
     $hitosLbHoy = $proyecto->hitos->where('en_linea_base', true);
     $concluidosHoy = $hitosLbHoy->filter(fn ($h) => $h->fecha_cierre && $h->fecha_cierre->toDateString() <= $hoy)->count();
     $vencidosHoy = $hitosLbHoy->filter(fn ($h) => !$h->fecha_cierre && $h->fecha_prevista->toDateString() < $hoy)->count();
-    $iconoObjetivo = ['OGD 01' => 'graduation-cap', 'OGD 02' => 'workflow', 'OGD 03' => 'radio-tower', 'OGD 04' => 'shield-check', 'OGD 05' => 'database', 'OGD 06' => 'monitor-smartphone'][$proyecto->objetivo?->codigo] ?? 'folder-kanban';
+    [$iconoObjetivo] = \App\Support\Presentacion::objetivo($proyecto->objetivo?->codigo);
+    $abierto = $proyecto->estado !== 'Cerrado';
+    $demostrativo = \Illuminate\Support\Facades\DB::table('compromiso_presupuestal')->where('id_proyecto', $proyecto->id_proyecto)->where('documento', 'like', 'DEMO-%')->exists();
     $conGestion = $gestion['disponible'] ?? false;
     $pestanas = array_filter([
         'hitos' => ['Cronograma', 'calendar-range', $proyecto->hitos->count()],
@@ -26,8 +28,8 @@
     ]);
 @endphp
 
-<div class="space-y-6" x-data="{ modalReabrir: false, ...fichaPestanas(@js(array_keys($pestanas)), {{ $proyecto->id_proyecto }}) }"
-     @keydown.escape.window="modalReabrir = false" @hashchange.window="leerEnlace()">
+<div class="space-y-5" x-data="fichaPestanas(@js(array_keys($pestanas)), {{ $proyecto->id_proyecto }})"
+     @hashchange.window="leerEnlace()">
 
     {{-- Encabezado del proyecto --}}
     <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
@@ -35,7 +37,7 @@
             <x-icon-tile :icon="$iconoObjetivo" tono="solido" size="lg" />
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2 text-sm">
-                    <span translate="no" class="sig-codigo">PGD {{ $proyecto->codigo_pgd }}</span>
+                    <span translate="no" class="font-bold text-brand-700">PGD {{ $proyecto->codigo_pgd }}</span>
                     <x-estado-proyecto :estado="$proyecto->estado" :retraso="$vencidosHoy > 0" />
                     <span class="text-slate-600 tabular-nums">{{ $proyecto->anio_inicio }} a {{ $proyecto->anio_fin }}</span>
                 </div>
@@ -47,19 +49,19 @@
         <div class="flex flex-wrap items-center gap-2 shrink-0">
             <a href="{{ route('proyectos.index') }}" class="sig-btn-secondary lg:hidden"><x-icon name="arrow-left" class="w-4 h-4" />Proyectos</a>
             @can('update', $proyecto)
-                <a href="{{ route('proyectos.edit', $proyecto) }}" class="sig-btn-secondary"><x-icon name="pencil" class="w-4 h-4" />Editar proyecto</a>
+                <a href="{{ route('proyectos.edit', $proyecto) }}" data-ventana="Editar proyecto" class="sig-btn-secondary h-10 px-4 text-sm"><x-icon name="pencil" class="w-4 h-4" />Editar proyecto</a>
             @endcan
             @if($proyecto->estado !== 'Cerrado')
                 @can('cerrar', $proyecto)
-                    <form method="POST" action="{{ route('proyectos.cerrar', $proyecto) }}" class="inline"
-                          onsubmit="return confirm('¿Cerrar formalmente el proyecto? Todos los hitos de línea base deben estar concluidos.');">
+                    <form method="POST" action="{{ route('proyectos.cerrar', $proyecto) }}" class="inline" data-tono="aviso" data-boton="Sí, cerrar"
+                          data-confirmar="¿Está seguro de que desea cerrar el proyecto?" data-detalle="Todos los hitos de línea base deben estar concluidos. Después de cerrarlo no se podrán registrar hitos ni cortes, salvo que se reabra.">
                         @csrf
-                        <button type="submit" class="sig-btn-primary"><x-icon name="circle-check" class="w-4 h-4" />Cerrar proyecto</button>
+                        <button type="submit" class="sig-btn-primary h-10 px-4 text-sm"><x-icon name="circle-check" class="w-4 h-4" />Cerrar proyecto</button>
                     </form>
                 @endcan
             @else
                 @can('reabrir', $proyecto)
-                    <button type="button" @click="modalReabrir = true" class="sig-btn-secondary"><x-icon name="rotate-ccw" class="w-4 h-4" />Reabrir proyecto</button>
+                    <button type="button" data-abrir="ventana-reabrir" class="sig-btn-secondary h-10 px-4 text-sm"><x-icon name="rotate-ccw" class="w-4 h-4" />Reabrir proyecto</button>
                 @endcan
             @endif
         </div>
@@ -67,7 +69,7 @@
 
     {{-- Indicadores del proyecto --}}
     <section aria-label="Indicadores del proyecto">
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
             <x-stat-card titulo="Avance de Hitos (LB)" icono="flag" tono="azul" :valor="$indicador?->avance_hitos_pct !== null ? $indicador->avance_hitos_pct.' %' : 'Sin hitos'">
                 <div class="h-2 rounded-full bg-slate-200/80 overflow-hidden" aria-hidden="true"><div class="h-full rounded-full bg-brand-500" style="width: {{ $avancePct }}%"></div></div>
                 <p>{{ $indicador?->hitos_lb_concluidos ?? 0 }} de {{ $indicador?->hitos_lb_total ?? 0 }} concluidos, {{ $indicador?->hitos_lb_vencidos ?? 0 }} {{ ($indicador?->hitos_lb_vencidos ?? 0) == 1 ? 'vencido' : 'vencidos' }}</p>
@@ -86,27 +88,17 @@
         </div>
         <p class="flex items-start gap-2 text-xs text-slate-600 mt-3 tabular-nums">
             <x-icon name="info" class="w-4 h-4 mt-px text-slate-500" />
-            <span>{{ $indicador?->ultimo_reporte ? 'Indicadores al corte del '.$indicador->ultimo_reporte : 'Indicadores sin corte presupuestal' }}. Situación a hoy: {{ $concluidosHoy }} de {{ $hitosLbHoy->count() }} hitos de línea base concluidos, {{ $vencidosHoy }} {{ $vencidosHoy === 1 ? 'vencido' : 'vencidos' }}. Fuente: {{ $proyecto->fuente ?? 'PGD Electrocentro' }}. Actualizado: {{ $proyecto->fecha_actualizacion?->format('Y-m-d H:i') }}.</span>
+            <span>{{ $indicador?->ultimo_reporte ? 'Indicadores al corte del '.$indicador->ultimo_reporte : 'Indicadores sin corte presupuestal' }}. Situación a hoy: {{ $concluidosHoy }} de {{ $hitosLbHoy->count() }} hitos de línea base concluidos, {{ $vencidosHoy }} {{ $vencidosHoy === 1 ? 'vencido' : 'vencidos' }}. Fuente: {{ $proyecto->fuente ?? 'PGD Electrocentro' }}. Actualizado: {{ $proyecto->fecha_actualizacion?->format('Y-m-d H:i') }}.@if($demostrativo) <strong class="font-semibold text-amber-800">Los pesos de hitos, compromisos, riesgos y beneficios son ejemplos demostrativos, no datos oficiales de la empresa.</strong>@endif</span>
         </p>
     </section>
 
     {{-- Secciones de la ficha --}}
-    <div id="gestion" class="sig-panel px-2 sm:px-4 scroll-mt-20">
+    <div id="gestion" class="scroll-mt-20">
         <h2 class="sr-only">Gestión gerencial del proyecto</h2>
-        <div class="flex overflow-x-auto" role="tablist" aria-label="Secciones de la ficha" @keydown.arrow-right.prevent="mover(1)" @keydown.arrow-left.prevent="mover(-1)">
-            @foreach($pestanas as $clave => [$texto, $icono, $n])
-                <button type="button" role="tab" id="tab-{{ $clave }}" aria-controls="panel-{{ $clave }}" @click="elegir('{{ $clave }}')"
-                        :aria-selected="(pestana === '{{ $clave }}').toString()" :tabindex="pestana === '{{ $clave }}' ? 0 : -1"
-                        :class="pestana === '{{ $clave }}' ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-600 hover:text-slate-900'"
-                        class="flex items-center gap-1.5 h-14 px-2.5 text-sm font-semibold whitespace-nowrap border-b-[3px] transition-colors focus-visible:-outline-offset-2">
-                    <x-icon :name="$icono" class="w-[18px] h-[18px]" />{{ $texto }}
-                    @if($n)<span class="rounded-md bg-slate-100 px-1.5 text-xs text-slate-700 tabular-nums">{{ $n }}</span>@endif
-                </button>
-            @endforeach
-        </div>
+        <x-pestanas :items="$pestanas" etiqueta="Secciones de la ficha" />
     </div>
 
-    <div id="panel-hitos" role="tabpanel" aria-labelledby="tab-hitos" x-show="pestana === 'hitos'" class="space-y-6">
+    <div id="panel-hitos" role="tabpanel" aria-labelledby="tab-hitos" x-show="pestana === 'hitos'" class="space-y-5">
     @if($proyecto->hitos->isNotEmpty())
         <section class="sig-panel p-5" aria-labelledby="titulo-cronograma">
             <h2 id="titulo-cronograma" class="text-base font-bold text-slate-900">{{ $concluidosHoy }} de {{ $hitosLbHoy->count() }} hitos cumplidos{{ $vencidosHoy > 0 ? ' y '.$vencidosHoy.($vencidosHoy === 1 ? ' sigue vencido' : ' siguen vencidos') : '' }}</h2>
@@ -116,80 +108,55 @@
     @endif
 
     {{-- Hitos del proyecto --}}
-    <section class="sig-panel overflow-hidden scroll-mt-6">
-        <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-slate-900">Hitos del Proyecto ({{ $proyecto->hitos->count() }}) <span class="font-normal text-xs text-slate-500">· estado a hoy</span></h2>
-            @if($proyecto->estado !== 'Cerrado')
+    <section class="sig-panel overflow-hidden" aria-labelledby="titulo-hitos">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div><h2 id="titulo-hitos" class="text-base font-bold text-slate-900">Hitos del Proyecto ({{ $proyecto->hitos->count() }})</h2><p class="text-xs text-slate-600">Estado a hoy</p></div>
+            @if($abierto)
                 @can('create', [App\Models\Hito::class, $proyecto])
-                    <a href="{{ route('proyectos.hitos.create', $proyecto) }}" class="sig-btn-primary py-1.5">Registrar hito</a>
+                    <a href="{{ route('proyectos.hitos.create', $proyecto) }}" data-ventana="Registrar hito" class="sig-btn-primary"><x-icon name="plus" class="w-4 h-4" />Registrar hito</a>
                 @endcan
             @endif
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-                <thead class="bg-slate-50/90 text-slate-600 text-left text-xs border-b border-slate-200/80">
-                    <tr>
-                        <th class="px-5 py-3 font-semibold">Descripción</th>
-                        <th class="px-4 py-3 font-semibold text-center">Línea base</th>
-                        <th class="px-4 py-3 font-semibold text-center">Fecha prevista</th>
-                        <th class="px-4 py-3 font-semibold text-center">Fecha cierre</th>
-                        <th class="px-4 py-3 font-semibold">Evidencia</th>
-                        <th class="px-4 py-3 font-semibold">Estado</th>
-                        <th class="px-5 py-3"><span class="sr-only">Acciones</span></th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
+            <table class="sig-tabla">
+                <thead><tr><th>Hito</th><th>Fecha prevista</th><th>Fecha de cierre</th><th>Evidencia</th><th>Estado</th><th class="text-right">Acciones</th></tr></thead>
+                <tbody>
                     @forelse ($proyecto->hitos as $hito)
-                        <tr class="hover:bg-brand-50/35 transition-colors duration-150">
-                            <td class="px-5 py-3 font-medium text-slate-900">{{ $hito->descripcion }}</td>
-                            <td class="px-4 py-3 text-center">
-                                <span class="inline-flex px-2 py-0.5 rounded text-2xs font-medium {{ $hito->en_linea_base ? 'bg-brand-50 text-brand-800 border border-brand-200/70' : 'bg-slate-100 text-slate-600' }}">
-                                    {{ $hito->en_linea_base ? 'Sí' : 'No' }}
-                                </span>
-                            </td>
-                            @php
-                                $lb = $resumenLb->get($hito->id_hito);
-                                $fechaPrevista = $hito->fecha_prevista?->format('Y-m-d');
-                            @endphp
-                            <td class="px-4 py-3 text-center tabular-nums text-xs whitespace-nowrap text-slate-700">
-                                {{ $fechaPrevista }}
-                                @if($lb && $lb['reprogramaciones'] > 0)
-                                    <span class="block mt-1 font-sans">
-                                        <x-badge size="sm" variant="warning">Reprogramado {{ $lb['reprogramaciones'] }} {{ $lb['reprogramaciones'] === 1 ? 'vez' : 'veces' }}</x-badge>
+                        @php
+                            $lb = $resumenLb->get($hito->id_hito);
+                            $fechaPrevista = $hito->fecha_prevista?->format('Y-m-d');
+                            [$estadoH, $varH, $icoH, $tonoH] = match (true) {
+                                (bool) $hito->fecha_cierre => ['Concluido', 'success', 'circle-check', 'verde'],
+                                $fechaPrevista < $hoy => ['Vencido', 'danger', 'clock-alert', 'rojo'],
+                                default => ['Pendiente', 'neutral', 'hourglass', 'azul'],
+                            };
+                        @endphp
+                        <tr>
+                            <td class="sig-celda-principal"><div class="flex items-center gap-3"><x-icon-tile icon="flag" :tono="$tonoH" size="sm" /><div class="min-w-0"><p class="font-semibold text-slate-900 leading-snug">{{ $hito->descripcion }}</p><p class="text-xs text-slate-600">{{ $hito->en_linea_base ? 'En línea base' : 'Fuera de línea base' }}</p></div></div></td>
+                            <td data-etiqueta="Fecha prevista" class="tabular-nums whitespace-nowrap text-slate-700"><div>{{ $fechaPrevista }}
+                                @if($lb && $lb['reprogramaciones'] > 0)<p class="text-xs font-semibold text-amber-800">Reprogramado {{ $lb['reprogramaciones'] }} {{ $lb['reprogramaciones'] === 1 ? 'vez' : 'veces' }}</p>
+                                    @if($lb['fecha_original'] && $lb['fecha_original'] !== $fechaPrevista)<p class="text-xs text-slate-600">Original: {{ $lb['fecha_original'] }}</p>@endif
+                                @endif</div></td>
+                            <td data-etiqueta="Fecha de cierre" class="tabular-nums whitespace-nowrap text-slate-700">{{ $hito->fecha_cierre?->format('Y-m-d') ?? 'Sin cerrar' }}</td>
+                            <td data-etiqueta="Evidencia" class="text-slate-700 md:max-w-xs break-words">{{ $hito->evidencia ?: 'Sin evidencia' }}</td>
+                            <td data-etiqueta="Estado" class="whitespace-nowrap"><x-badge :variant="$varH" :icon="$icoH">{{ $estadoH }}</x-badge></td>
+                            <td class="sig-celda-acciones text-right">
+                                @if($abierto)
+                                    <span class="sig-acciones">
+                                        @can('update', $hito)<x-accion icono="pencil" tono="azul" texto="Editar el hito" :href="route('hitos.edit', $hito)" data-ventana="Editar hito" />@endcan
+                                        @can('delete', $hito)
+                                            <form method="POST" action="{{ route('hitos.destroy', $hito) }}" class="inline" data-tono="peligro" data-boton="Sí, eliminar" data-confirmar="¿Está seguro de que desea eliminar este hito?" data-detalle="{{ $hito->descripcion }}. Esta acción no se puede deshacer.">
+                                                @csrf
+                                                @method('DELETE')
+                                                <x-accion icono="trash-2" tono="rojo" type="submit" texto="Eliminar el hito" />
+                                            </form>
+                                        @endcan
                                     </span>
-                                    @if($lb['fecha_original'] && $lb['fecha_original'] !== $fechaPrevista)
-                                        <span class="block mt-0.5 font-sans text-2xs text-slate-500">Original: <span class="tabular-nums">{{ $lb['fecha_original'] }}</span></span>
-                                    @endif
-                                @endif
-                            </td>
-                            <td class="px-4 py-3 text-center tabular-nums text-xs text-slate-700 whitespace-nowrap">{{ $hito->fecha_cierre?->format('Y-m-d') ?? '—' }}</td>
-                            <td class="px-4 py-3 text-xs text-slate-600 max-w-xs break-words">{{ $hito->evidencia ?: '—' }}</td>
-                            <td class="px-4 py-3 whitespace-nowrap">
-                                @if($hito->fecha_cierre)
-                                    <x-badge size="sm" variant="success">Concluido</x-badge>
-                                @elseif($hito->fecha_prevista < now()->toDateString())
-                                    <x-badge size="sm" variant="danger">Vencido</x-badge>
-                                @else
-                                    <x-badge size="sm" variant="neutral">Pendiente</x-badge>
-                                @endif
-                            </td>
-                            <td class="px-5 py-3 text-right whitespace-nowrap space-x-3 text-xs">
-                                @if($proyecto->estado !== 'Cerrado')
-                                    @can('update', $hito)
-                                        <a href="{{ route('hitos.edit', $hito) }}" class="font-semibold text-brand-700 hover:underline">Editar</a>
-                                    @endcan
-                                    @can('delete', $hito)
-                                        <form method="POST" action="{{ route('hitos.destroy', $hito) }}" class="inline" onsubmit="return confirm('¿Eliminar este hito?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="font-medium text-rose-700 hover:underline">Eliminar</button>
-                                        </form>
-                                    @endcan
                                 @endif
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="px-5 py-10 text-center text-sm text-slate-500">No hay hitos registrados para este proyecto.</td></tr>
+                        <tr><td colspan="6" class="!py-12"><x-vacio icono="flag" texto="No hay hitos registrados para este proyecto." /></td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -206,15 +173,13 @@
                     'ELIMINACION' => ['Eliminación', 'danger'],
                 ];
             @endphp
-            <details class="group border-t border-slate-200/80" @if($cambiosLb->isNotEmpty()) open @endif>
-                <summary class="cursor-pointer list-none px-5 py-3 flex items-center justify-between gap-3 text-xs hover:bg-slate-50/80">
+            <details class="group border-t border-slate-200/80">
+                <summary class="cursor-pointer list-none px-5 py-3 flex items-center justify-between gap-3 text-sm hover:bg-slate-50/80">
                     <span class="font-semibold text-slate-800">
                         Historial de la línea base
-                        <span class="font-normal text-slate-500">· {{ $cambiosLb->count() === 0 ? 'sin cambios desde su alta' : $cambiosLb->count().' '.($cambiosLb->count() === 1 ? 'cambio' : 'cambios').' desde su alta' }}</span>
+                        <span class="font-normal text-slate-600">: {{ $cambiosLb->count() === 0 ? 'sin cambios desde su alta' : $cambiosLb->count().' '.($cambiosLb->count() === 1 ? 'cambio' : 'cambios').' desde su alta' }}</span>
                     </span>
-                    <svg class="w-4 h-4 text-slate-500 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
+                    <x-icon name="chevron-down" class="w-4 h-4 text-slate-500 group-open:rotate-180 transition-transform" />
                 </summary>
                 <div class="overflow-x-auto border-t border-slate-100">
                     <table class="w-full text-xs">
@@ -242,7 +207,7 @@
                                             {{ $v->fecha_prevista ?? $v->fecha_prevista_anterior }}
                                         @endif
                                     </td>
-                                    <td class="px-4 py-2.5 text-slate-600 max-w-xs break-words">{{ $v->motivo ?: '—' }}</td>
+                                    <td class="px-4 py-2.5 text-slate-600 max-w-xs break-words">{{ $v->motivo ?: 'Sin dato' }}</td>
                                     <td class="px-5 py-2.5 text-slate-600 whitespace-nowrap">{{ $v->responsable }}</td>
                                 </tr>
                             @endforeach
@@ -255,67 +220,58 @@
 
     </div>
 
-    <div id="panel-cortes" role="tabpanel" aria-labelledby="tab-cortes" x-show="pestana === 'cortes'" x-cloak class="space-y-6">
+    <div id="panel-cortes" role="tabpanel" aria-labelledby="tab-cortes" x-show="pestana === 'cortes'" x-cloak class="space-y-5">
+    @if($conGestion)
+        @include('proyectos.partials.gestion-presupuesto')
+    @endif
+
     {{-- Cortes presupuestales --}}
-    <section class="sig-panel overflow-hidden scroll-mt-6">
-        <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-slate-900">Historial de Cortes Presupuestales ({{ $proyecto->avances->count() }})</h2>
-            @if($proyecto->estado !== 'Cerrado')
+    <section class="sig-panel overflow-hidden" aria-labelledby="titulo-cortes">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="titulo-cortes" class="text-base font-bold text-slate-900">Historial de Cortes Presupuestales ({{ $proyecto->avances->count() }})</h2>
+            @if($abierto)
                 @can('create', [App\Models\AvancePresupuestal::class, $proyecto])
-                    <a href="{{ route('proyectos.avances.create', $proyecto) }}" class="sig-btn-primary py-1.5">Registrar corte</a>
+                    <a href="{{ route('proyectos.avances.create', $proyecto) }}" data-ventana="Registrar corte presupuestal" class="sig-btn-primary"><x-icon name="plus" class="w-4 h-4" />Registrar corte</a>
                 @endcan
             @endif
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-                <thead class="bg-slate-50/90 text-slate-600 text-left text-xs border-b border-slate-200/80">
-                    <tr>
-                        <th class="px-5 py-3 font-semibold">Fecha</th>
-                        <th class="px-4 py-3 font-semibold text-right">Planificado (S/)</th>
-                        <th class="px-4 py-3 font-semibold text-right">Gasto acumulado (S/)</th>
-                        <th class="px-4 py-3 font-semibold text-right">Diferencia (S/)</th>
-                        <th class="px-4 py-3 font-semibold text-right">Desviación</th>
-                        <th class="px-5 py-3"><span class="sr-only">Acciones</span></th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
+            <table class="sig-tabla">
+                <thead><tr><th>Fecha del corte</th><th class="text-right">Planificado (S/)</th><th class="text-right">Gasto acumulado (S/)</th><th class="text-right">Diferencia (S/)</th><th class="text-right">Desviación</th><th class="text-right">Acciones</th></tr></thead>
+                <tbody>
                     @forelse ($proyecto->avances as $av)
                         @php
                             $dif = $av->gasto_acumulado - $av->presupuesto_planificado;
                             $pct = $av->presupuesto_planificado > 0 ? ($dif * 100 / $av->presupuesto_planificado) : 0;
                         @endphp
-                        <tr class="hover:bg-brand-50/35 transition-colors duration-150">
-                            <td class="px-5 py-3 tabular-nums text-xs whitespace-nowrap font-semibold text-slate-900">{{ $av->fecha_reporte?->format('Y-m-d') }}</td>
-                            <td class="px-4 py-3 text-right tabular-nums text-slate-600">{{ number_format($av->presupuesto_planificado, 2) }}</td>
-                            <td class="px-4 py-3 text-right tabular-nums font-semibold text-slate-900">{{ number_format($av->gasto_acumulado, 2) }}</td>
-                            <td class="px-4 py-3 text-right tabular-nums {{ $dif > 0 ? 'text-amber-700' : 'text-slate-700' }}">{{ ($dif > 0 ? '+' : '') . number_format($dif, 2) }}</td>
-                            <td class="px-4 py-3 text-right tabular-nums font-semibold {{ $pct > 0 ? 'text-amber-700' : 'text-slate-700' }}">{{ ($pct > 0 ? '+' : '') . number_format($pct, 1) }}%</td>
-                            <td class="px-5 py-3 text-right whitespace-nowrap space-x-3 text-xs">
-                                @if($proyecto->estado !== 'Cerrado')
-                                    @can('update', $av)
-                                        <a href="{{ route('avances.edit', $av) }}" class="font-semibold text-brand-700 hover:underline">Editar</a>
-                                    @endcan
-                                    @can('delete', $av)
-                                        <form method="POST" action="{{ route('avances.destroy', $av) }}" class="inline" onsubmit="return confirm('¿Eliminar este corte presupuestal?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="font-medium text-rose-700 hover:underline">Eliminar</button>
-                                        </form>
-                                    @endcan
+                        <tr>
+                            <td class="sig-celda-principal"><span class="inline-flex items-center gap-3 font-semibold text-slate-900 tabular-nums"><x-icon-tile icon="wallet" tono="ambar" size="sm" />{{ $av->fecha_reporte?->format('Y-m-d') }}</span></td>
+                            <td data-etiqueta="Planificado (S/)" class="text-right tabular-nums text-slate-700">{{ number_format($av->presupuesto_planificado, 2) }}</td>
+                            <td data-etiqueta="Gasto acumulado (S/)" class="text-right tabular-nums font-semibold text-slate-900">{{ number_format($av->gasto_acumulado, 2) }}</td>
+                            <td data-etiqueta="Diferencia (S/)" class="text-right tabular-nums {{ $dif > 0 ? 'text-amber-800' : 'text-slate-700' }}">{{ ($dif > 0 ? '+' : '').number_format($dif, 2) }}</td>
+                            <td data-etiqueta="Desviación" class="text-right tabular-nums font-semibold {{ $pct > 0 ? 'text-amber-800' : 'text-slate-800' }}">{{ ($pct > 0 ? '+' : '').number_format($pct, 2) }} %</td>
+                            <td class="sig-celda-acciones text-right">
+                                @if($abierto)
+                                    <span class="sig-acciones">
+                                        @can('update', $av)<x-accion icono="pencil" tono="azul" texto="Editar el corte" :href="route('avances.edit', $av)" data-ventana="Editar corte presupuestal" />@endcan
+                                        @can('delete', $av)
+                                            <form method="POST" action="{{ route('avances.destroy', $av) }}" class="inline" data-tono="peligro" data-boton="Sí, eliminar" data-confirmar="¿Está seguro de que desea eliminar este corte?" data-detalle="Corte del {{ $av->fecha_reporte?->format('Y-m-d') }}. Cambiarán los indicadores del proyecto y no se puede deshacer.">
+                                                @csrf
+                                                @method('DELETE')
+                                                <x-accion icono="trash-2" tono="rojo" type="submit" texto="Eliminar el corte" />
+                                            </form>
+                                        @endcan
+                                    </span>
                                 @endif
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="px-5 py-10 text-center text-sm text-slate-500">No se registran cortes presupuestales para este proyecto.</td></tr>
+                        <tr><td colspan="6" class="!py-12"><x-vacio icono="wallet" texto="No se registran cortes presupuestales para este proyecto." /></td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
     </section>
-
-    @if($conGestion)
-        @include('proyectos.partials.gestion-presupuesto')
-    @endif
     </div>
 
     <div id="panel-compras" role="tabpanel" aria-labelledby="tab-compras" x-show="pestana === 'compras'" x-cloak>
@@ -327,55 +283,24 @@
                 <p class="text-xs text-slate-500 mt-0.5">Abastecimiento vinculado desde Odoo (no altera los indicadores presupuestales del SIG).{{ $proyecto->compras->contains(fn ($c) => str_starts_with((string) $c->archivo_origen, 'DEMO_')) ? ' Incluye una compra de ejemplo de la base de prueba de Odoo.' : '' }}</p>
             </div>
             @can('import', \App\Models\AbastecimientoCompra::class)
-                <a href="{{ route('abastecimiento.importar', ['proyecto' => $proyecto->id_proyecto]) }}" class="sig-btn-primary py-1.5">
-                    + Importar CSV Odoo
-                </a>
+                <a href="{{ route('abastecimiento.importar', ['proyecto' => $proyecto->id_proyecto]) }}" class="sig-btn-primary"><x-icon name="upload" class="w-4 h-4" />Importar CSV Odoo</a>
             @endcan
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-                <thead class="bg-slate-50/90 text-slate-600 text-left text-xs border-b border-slate-200/80">
-                    <tr>
-                        <th class="px-5 py-3 font-semibold">Orden</th>
-                        <th class="px-4 py-3 font-semibold">Producto</th>
-                        <th class="px-4 py-3 font-semibold">Proveedor</th>
-                        <th class="px-4 py-3 font-semibold text-right">Comprada</th>
-                        <th class="px-4 py-3 font-semibold text-right">Recibida</th>
-                        <th class="px-4 py-3 font-semibold text-right">Pendiente</th>
-                        <th class="px-4 py-3 font-semibold text-right">Total (S/)</th>
-                        <th class="px-4 py-3 font-semibold">ID externo</th>
-                        <th class="px-5 py-3 font-semibold">Control de carga</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
+            <table class="sig-tabla">
+                <thead><tr><th>Orden y producto</th><th>Proveedor</th><th>Recepción</th><th class="text-right">Total (S/)</th><th>Control de carga</th></tr></thead>
+                <tbody>
                     @forelse ($proyecto->compras as $compra)
-                        <tr class="hover:bg-brand-50/35 transition-colors duration-150">
-                            <td class="px-5 py-3 tabular-nums text-xs font-bold text-brand-900 whitespace-nowrap">{{ $compra->orden_compra }}</td>
-                            <td class="px-4 py-3 text-slate-900 min-w-[13rem]">
-                                <span class="font-semibold block">{{ $compra->producto }}</span>
-                                @if($compra->descripcion)
-                                    <span class="text-xs text-slate-500">{{ $compra->descripcion }}</span>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3 text-slate-700 whitespace-nowrap">{{ $compra->proveedor }}</td>
-                            <td class="px-4 py-3 text-right tabular-nums text-slate-800">{{ number_format((float)$compra->cantidad_comprada, 2) }}</td>
-                            <td class="px-4 py-3 text-right tabular-nums font-semibold text-energy-700">{{ number_format((float)$compra->cantidad_recibida, 2) }}</td>
-                            <td class="px-4 py-3 text-right tabular-nums">
-                                <span class="inline-flex px-2 py-0.5 rounded text-xs font-bold {{ (float)$compra->saldo_pendiente > 0 ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-energy-50 text-energy-700 border border-energy-100' }}">
-                                    {{ number_format((float)$compra->saldo_pendiente, 2) }}
-                                </span>
-                            </td>
-                            <td class="px-4 py-3 text-right tabular-nums font-medium text-slate-900">
-                                {{ $compra->importe_total !== null ? number_format((float)$compra->importe_total, 2) : '—' }}
-                            </td>
-                            <td translate="no" class="px-4 py-3 tabular-nums text-2xs text-slate-500 max-w-[9rem] truncate" title="{{ $compra->id_externo_linea }}">{{ $compra->id_externo_linea }}</td>
-                            <td class="px-5 py-3 text-xs text-slate-600 whitespace-nowrap">
-                                <span class="font-medium text-slate-800 block">{{ $compra->responsableCarga?->usuario ?? 'ID ' . $compra->id_responsable_carga }}</span>
-                                <span class="tabular-nums text-2xs text-slate-500">{{ $compra->fecha_carga?->format('Y-m-d H:i') }}</span>
-                            </td>
+                        @php $recibido = $compra->cantidad_comprada > 0 ? min(100, $compra->cantidad_recibida / $compra->cantidad_comprada * 100) : 0; @endphp
+                        <tr>
+                            <td class="sig-celda-principal md:min-w-[260px]"><div class="flex items-center gap-3"><x-icon-tile icon="shopping-cart" tono="ambar" size="sm" /><div class="min-w-0"><p class="font-semibold text-slate-900 leading-snug">{{ $compra->producto }}</p><p class="text-xs text-slate-600"><span class="font-semibold text-brand-700">{{ $compra->orden_compra }}</span>@if($compra->descripcion), {{ $compra->descripcion }}@endif</p></div></div></td>
+                            <td data-etiqueta="Proveedor" class="text-slate-700">{{ $compra->proveedor }}</td>
+                            <td data-etiqueta="Recepción" class="tabular-nums"><div class="md:w-40"><p class="text-slate-800">{{ number_format((float) $compra->cantidad_recibida, 2) }} de {{ number_format((float) $compra->cantidad_comprada, 2) }}</p><div class="h-1.5 my-1 rounded-full bg-slate-200 overflow-hidden" aria-hidden="true"><div class="h-full rounded-full {{ $recibido >= 100 ? 'bg-energy-500' : 'bg-amber-500' }}" style="width: {{ $recibido }}%"></div></div><p class="text-xs {{ (float) $compra->saldo_pendiente > 0 ? 'font-semibold text-amber-800' : 'text-slate-600' }}">{{ (float) $compra->saldo_pendiente > 0 ? 'Pendiente: '.number_format((float) $compra->saldo_pendiente, 2) : 'Recibido completo' }}</p></div></td>
+                            <td data-etiqueta="Total (S/)" class="text-right tabular-nums font-semibold text-slate-900">{{ $compra->importe_total !== null ? number_format((float) $compra->importe_total, 2) : 'Sin dato' }}</td>
+                            <td data-etiqueta="Control de carga"><div class="text-xs text-slate-600"><p class="text-sm text-slate-800">{{ $compra->responsableCarga?->usuario ?? 'Usuario n.º '.$compra->id_responsable_carga }}</p><p class="tabular-nums">{{ $compra->fecha_carga?->format('Y-m-d H:i') }}</p><p translate="no" class="max-w-[11rem] truncate" title="{{ $compra->id_externo_linea }}">ID: {{ $compra->id_externo_linea }}</p></div></td>
                         </tr>
                     @empty
-                        <tr><td colspan="9" class="px-5 py-10 text-center text-sm text-slate-500">No se registran compras o recepciones importadas para este proyecto.</td></tr>
+                        <tr><td colspan="5" class="!py-12"><x-vacio icono="shopping-cart" texto="No se registran compras o recepciones importadas para este proyecto." /></td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -388,27 +313,17 @@
         @include('proyectos.partials.gestion')
     @endif
 
-    {{-- Modal de reapertura --}}
-    <div x-show="modalReabrir" x-cloak
-         class="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] z-50 flex items-center justify-center p-4 overscroll-contain"
-         role="dialog" aria-modal="true" aria-labelledby="titulo-modal-reabrir">
-        <div @click.outside="modalReabrir = false" class="bg-white rounded-xl max-w-md w-full p-6 border border-slate-200 shadow-elevated space-y-4">
-            <h3 id="titulo-modal-reabrir" class="text-base font-bold text-slate-900">Reabrir proyecto PGD {{ $proyecto->codigo_pgd }}</h3>
-            <p class="text-xs text-slate-600 leading-relaxed">El proyecto pasará al estado En curso. Indique el motivo del cambio (entre 5 y 200 caracteres).</p>
-            <form method="POST" action="{{ route('proyectos.reabrir', $proyecto) }}" class="space-y-4">
-                @csrf
-                <div>
-                    <label for="motivo" class="block text-xs font-semibold text-slate-700 mb-1.5">Motivo de reapertura</label>
-                    <textarea name="motivo" id="motivo" rows="3" required minlength="5" maxlength="200"
-                              placeholder="Describa la razón administrativa…"
-                              class="sig-input"></textarea>
-                </div>
-                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" @click="modalReabrir = false" class="sig-btn-secondary">Cancelar</button>
-                    <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-amber-600 hover:bg-amber-700 px-4 py-2 text-xs font-semibold text-white transition-colors duration-150">Confirmar reapertura</button>
-                </div>
-            </form>
-        </div>
-    </div>
+    @can('reabrir', $proyecto)
+        @if(!$abierto)
+            <x-ventana id="ventana-reabrir" titulo="Reabrir el proyecto PGD {{ $proyecto->codigo_pgd }}" icono="rotate-ccw" tono="ambar" ancho="sm" descripcion="El proyecto pasará al estado En curso." :abierta="$errors->has('motivo')">
+                <x-errores />
+                <form method="POST" action="{{ route('proyectos.reabrir', $proyecto) }}" data-exito="Proyecto reabierto.">
+                    @csrf
+                    <x-campo etiqueta="Motivo de reapertura" para="motivo" obligatorio ayuda="Entre 5 y 200 caracteres. Queda en el registro de cambios."><textarea name="motivo" id="motivo" rows="3" required minlength="5" maxlength="200" class="sig-input">{{ old('motivo') }}</textarea></x-campo>
+                    <x-pie-ventana boton="Reabrir proyecto" icono="rotate-ccw" />
+                </form>
+            </x-ventana>
+        @endif
+    @endcan
 </div>
 @endsection

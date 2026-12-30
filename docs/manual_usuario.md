@@ -27,6 +27,14 @@ El sistema garantiza:
 3. **Visión temporal dual:** Permite evaluar la cartera a una fecha de corte común para comités directivos (`CORTE_COMUN`) o mediante el estado más reciente de cada proyecto para supervisión operativa (`ULTIMO_REPORTE_POR_PROYECTO`).
 4. **Analítica y Exportación Segura:** Tablero interactivo con conmutación en caliente entre base relacional y Data Warehouse, reportes imprimibles en A4 y exportaciones CSV neutralizadas contra inyecciones maliciosas.
 
+### Cómo moverse en las pantallas (30/12/2026)
+
+- **Ventanas:** crear y editar proyectos, hitos, cortes, riesgos, objetivos y usuarios se hace en una ventana sobre la misma página. Si falta un dato, la ventana no se cierra y marca el campo por corregir.
+- **Iconos de acción:** en cada tabla, el ojo muestra la ficha, el lápiz edita y el tacho elimina. Al pasar el cursor aparece el nombre de la acción.
+- **Confirmaciones:** antes de eliminar, cerrar, anular o desactivar, el sistema pregunta si está seguro. **Cancelar** no cambia nada.
+- **Asistente:** el botón redondo de la esquina inferior derecha abre el chat en cualquier página.
+- **Celular y tableta:** en el celular las tablas se muestran como tarjetas. En la tableta los iconos de acción quedan fijos a la derecha.
+
 ---
 
 ## 2. Perfiles de Usuario y Credenciales de Demostración
@@ -53,7 +61,7 @@ El perfil de Consulta tiene acceso de solo lectura orientado a la supervisión e
 1. **Catálogo de Cartera (`/proyectos`):**
    - Visualice la lista completa de los 10 proyectos canónicos.
    - Aplique filtros rápidos por estado (`En curso`, `Pendiente`, `Cerrado`) o por área responsable.
-   - Haga clic en **«Ver Ficha»** para examinar la metadata del proyecto, la lista de hitos de línea base y el histórico de cortes presupuestales.
+   - Pulse el nombre del proyecto o el icono del ojo para abrir su ficha. Las pestañas separan cronograma, presupuesto, valor ganado, riesgos, compras, beneficios, documentos e historial.
 
 2. **Tablero Gerencial de Control (`/tablero`):**
    - **4 Tarjetas de KPIs Principales:**
@@ -61,19 +69,18 @@ El perfil de Consulta tiene acceso de solo lectura orientado a la supervisión e
      - *Presupuesto Planificado vs Gasto Acumulado:* Comparativa consolidada de importes ejecutados.
      - *Desviación Presupuestal Global:* Diferencia porcentual entre lo planificado y lo gastado.
      - *Proyectos con Retraso:* Cantidad y porcentaje de proyectos activos con hitos vencidos.
-   - **Conmutador de Origen de Datos:**
-     - Botón `OPERATIVO`: Consulta directa a la base transaccional (`seguimiento_gd`).
-     - Botón `DATA WAREHOUSE`: Consulta a las vistas dimensionales (`dw_seguimiento_gd`).
-   - **Selector de Modalidad Temporal:**
-     - *Corte Común:* Simula la foto de la cartera a una fecha específica (ej. 30/06/2024).
-     - *Último Reporte por Proyecto:* Toma el corte más reciente de cada proyecto individualmente.
-   - **Gráficos Interactivos (Chart.js):**
-     - Evolución temporal de Planificado vs Gasto Acumulado.
-     - Distribución de proyectos por estado de avance.
+   - **Filtros:** fecha de corte, estado, objetivo y responsable. Se aplican solos al elegirlos.
+   - **Opciones de cálculo:** no filtran proyectos, definen cómo se calculan los indicadores.
+     - *Fecha común:* Todos los proyectos en la misma fecha (ej. 30/06/2024).
+     - *Último reporte:* Toma el corte más reciente de cada proyecto individualmente.
+     - *Base operativa:* Datos registrados en este momento (`seguimiento_gd`).
+     - *Data Mart:* Copia para análisis (`dw_seguimiento_gd`), según su última carga.
+   - **Gráficos interactivos:** avance de hitos, proyectos por estado, plan y gasto por proyecto, evolución e inversión por objetivo. Al pulsar un estado o un objetivo se filtra todo el tablero.
    - **Panel de Alertas de Cronograma (RF08):**
      - Semáforo de advertencia para hitos vencidos no cerrados y proyectos con sobregasto.
 
 3. **Exportación de Reportes (`/reportes`):**
+   - Antes de generar se eligen los proyectos, el contenido (indicadores, objetivos, detalle, hitos vencidos, riesgos), el título, las observaciones y el formato.
    - **Vista Imprimible / Guardar PDF (`/reportes/imprimir`):** Formato optimizado para A4 apaisado con resumen gerencial, estado de cartera y firma de conformidad.
    - **Descarga CSV (`/reportes/csv`):** Archivo delimitado por comas con codificación UTF-8 y marca BOM para compatibilidad directa con Microsoft Excel en español.
 
@@ -84,9 +91,8 @@ El responsable tiene autorización de edición exclusiva sobre los proyectos asi
 
 1. **Actualización de Hitos de Proyecto:**
    - Ingrese a la ficha de su proyecto asignado (ej. `010 - Servicio Software Factory (FONAFE 5)`).
-   - En la sección **Hitos**, haga clic en **«Editar Hito»**.
+   - En la pestaña **Cronograma**, pulse el lápiz del hito.
    - Para concluir un hito:
-     - Marque la casilla **Concluido**.
      - Ingrese la **Fecha de Cierre** real y la referencia documental de evidencia (ej. `Acta de Conformidad N° 014-2024-TIC`).
    - Para modificar la **Línea Base** (fecha prevista o inclusión):
      - El sistema exigirá obligatoriamente un **Motivo Justificado**. Si no se provee motivo, la transacción será rechazada por el servidor.
@@ -114,11 +120,12 @@ El administrador posee privilegios gerenciales ampliados para la gobernanza del 
    - **Reapertura de Proyecto Cerrado:**
      - El administrador puede reabrir un proyecto cerrado siempre que ingrese un **Motivo de Reapertura** formal. La acción queda registrada en `bitacora_motivo`.
 
-2. **Auditoría Gerencial de Cambios (`/auditoria`):**
+2. **Registro de cambios (`/auditoria`):**
    - Registro cronológico inmutable de todas las mutaciones realizadas en la cartera.
    - Filtros de auditoría por:
      - Actor o responsable.
      - Tabla auditada (`proyecto`, `hito`, `avance_presupuestal`).
+     - Tipo de cambio (creación, modificación o eliminación).
      - Rango de fechas.
    - Inspección detallada del valor anterior (`valor_anterior`) versus el nuevo valor (`valor_nuevo`).
    - La bitácora tiene privilegios de `SELECT` e `INSERT` únicamente; cualquier intento de `UPDATE` o `DELETE` es abortado por el motor MariaDB.

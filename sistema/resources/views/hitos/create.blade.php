@@ -1,14 +1,14 @@
-@extends('layouts.app')
+@extends(request()->boolean('ventana') ? 'layouts.ventana' : 'layouts.app')
 
 @section('title', 'Registrar hito')
 
 @section('content')
 <div class="max-w-xl mx-auto space-y-6" x-data="{ enviando: false }">
-    <div class="flex items-end justify-between gap-4">
+    <div class="flex items-end justify-between gap-4" data-solo-pagina>
         <div class="min-w-0">
             <h1 class="sig-titulo flex items-center gap-3"><x-icon-tile icon="flag" tono="solido" size="sm" /><span>Registrar hito</span></h1>
             <p class="text-sm text-slate-600 mt-1 truncate">
-                <span translate="no" class="tabular-nums font-semibold text-brand-800">PGD {{ $proyecto->codigo_pgd }}</span> — {{ $proyecto->nombre }}
+                <span translate="no" class="tabular-nums font-semibold text-brand-800">PGD {{ $proyecto->codigo_pgd }}</span> {{ $proyecto->nombre }}
             </p>
         </div>
         <a href="{{ route('proyectos.show', $proyecto) }}" class="sig-btn-secondary shrink-0">Volver</a>
@@ -24,8 +24,8 @@
         </x-alert>
     @endif
 
-    <form method="POST" action="{{ route('proyectos.hitos.store', $proyecto) }}" @submit="enviando = true"
-          class="sig-panel p-6 space-y-5">
+    <form method="POST" action="{{ route('proyectos.hitos.store', $proyecto) }}" @submit="enviando = true" @sig-error="enviando = false"
+          data-formulario data-exito="Hito registrado." class="sig-panel p-6 space-y-5">
         @csrf
 
         <div>
@@ -64,8 +64,8 @@
             </label>
         </div>
 
-        <div class="pt-4 border-t border-slate-100 flex justify-end gap-2">
-            <a href="{{ route('proyectos.show', $proyecto) }}" class="sig-btn-secondary">Cancelar</a>
+        <div class="sig-form-pie">
+            <a href="{{ route('proyectos.show', $proyecto) }}" data-cerrar class="sig-btn-secondary">Cancelar</a>
             <button type="submit" :disabled="enviando" class="sig-btn-primary">
                 <span x-text="enviando ? 'Guardando…' : 'Guardar hito'">Guardar hito</span>
             </button>

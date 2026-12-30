@@ -70,6 +70,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/etl/ejecutar', [\App\Http\Controllers\EtlController::class, 'ejecutar'])->name('etl.ejecutar');
 
     // Reportes y Exportación (RF06 - Etapa 13 - Gate G3)
+    Route::get('/reportes', [\App\Http\Controllers\ReporteController::class, 'index'])->name('reportes.index');
     Route::get('/reportes/imprimir', [\App\Http\Controllers\ReporteController::class, 'imprimir'])->name('reportes.imprimir');
     Route::get('/reportes/csv', [\App\Http\Controllers\ReporteController::class, 'exportarCsv'])->name('reportes.csv');
 
@@ -117,9 +118,13 @@ Route::middleware('auth')->group(function () {
     // Gestión gerencial de la cartera (prioridad 2 de la auditoría)
     Route::get('/priorizacion', [\App\Http\Controllers\PriorizacionController::class, 'index'])->name('priorizacion.index');
     Route::put('/priorizacion/pesos', [\App\Http\Controllers\PriorizacionController::class, 'guardarPesos'])->name('priorizacion.pesos');
+    Route::get('/priorizacion/proyectos/{proyecto}/calificar', [\App\Http\Controllers\PriorizacionController::class, 'calificar'])->name('priorizacion.calificar');
     Route::post('/priorizacion/proyectos/{proyecto}', [\App\Http\Controllers\PriorizacionController::class, 'evaluar'])->name('priorizacion.evaluar');
 
     Route::get('/riesgos', [\App\Http\Controllers\RiesgoController::class, 'index'])->name('riesgos.index');
+    Route::get('/riesgos/crear', [\App\Http\Controllers\RiesgoController::class, 'create'])->name('riesgos.create');
+    Route::post('/riesgos', [\App\Http\Controllers\RiesgoController::class, 'guardar'])->name('riesgos.store');
+    Route::get('/riesgos/{riesgo}/editar', [\App\Http\Controllers\RiesgoController::class, 'edit'])->whereNumber('riesgo')->name('riesgos.edit');
     Route::post('/proyectos/{proyecto}/riesgos', [\App\Http\Controllers\RiesgoController::class, 'store'])->name('proyectos.riesgos.store');
     Route::put('/riesgos/{riesgo}', [\App\Http\Controllers\RiesgoController::class, 'update'])->whereNumber('riesgo')->name('riesgos.update');
 

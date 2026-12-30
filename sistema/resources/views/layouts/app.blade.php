@@ -105,7 +105,7 @@
 
         <main id="contenido-principal" class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7 space-y-6">
             @if (session('success'))
-                <div role="status" aria-live="polite">
+                <div role="status" aria-live="polite" data-aviso-exito>
                     <x-alert type="success">{{ session('success') }}</x-alert>
                 </div>
             @endif
@@ -118,11 +118,17 @@
             @yield('content')
         </main>
 
-        <footer class="px-4 sm:px-6 lg:px-8 py-3.5 text-xs text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-1 border-t border-slate-200/80 bg-white/60">
+        <footer class="no-print px-4 sm:px-6 lg:px-8 py-3.5 text-xs text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-1 border-t border-slate-200/80 bg-white/60">
             <span>Prototipo académico local. Proyectos y montos del PGD 2023–2026; seguimiento y gastos demostrativos.</span>
             <span translate="no" class="font-medium">SIGELECTRO</span>
         </footer>
     </div>
 </div>
+
+@include('layouts.partials.ventanas')
+@include('asistente.partials.plantillas')
+@unless(request()->routeIs('asistente*'))
+    @include('layouts.partials.asistente-flotante')
+@endunless
 </body>
 </html>
