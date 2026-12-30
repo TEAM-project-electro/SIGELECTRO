@@ -137,4 +137,19 @@ class ModulosUxTest extends TestCase
         }
         $this->get('/asistente')->assertOk()->assertDontSee('id="panel-asistente"', false)->assertSee('Cómo usarlo');
     }
+
+    public function test_el_reporte_dice_que_abarca_y_sus_totales_cuadran(): void
+    {
+        $r = $this->como('cgarcia')->get('/reportes/imprimir?secciones[]=indicadores&secciones[]=detalle')->assertOk()
+            ->assertSee('(toda la cartera)')->assertSee('Lectura de los resultados')->assertSee('Tienen hitos vencidos los proyectos 005, 013 y 024.');
+        $resumen = $r->viewData('datos')['resumen'];
+        $filas = $r->viewData('por_estado')->flatten(1);
+        $this->assertSame(['En curso', 'Pendiente', 'Cerrado'], $r->viewData('por_estado')->keys()->all());
+        $this->assertCount($resumen['total_proyectos'], $filas);
+        $this->assertEqualsWithDelta($resumen['monto_total_cartera'], $filas->sum('monto'), 0.001);
+        $this->assertEqualsWithDelta($resumen['desviacion_presupuestal']['gasto_acumulado'], $filas->sum(fn ($p) => $p['financiero']['tiene_corte'] ? $p['financiero']['gasto_acumulado'] : 0), 0.001);
+
+        $this->get('/reportes/imprimir?estado=Pendiente')->assertOk()->assertSee('(estado: Pendiente)')->assertDontSee('(toda la cartera)')->assertDontSee('Con retraso</span>', false);
+        $this->get('/reportes/imprimir?q=zzzz')->assertOk()->assertSee('Ningún proyecto cumple los filtros.');
+    }
 }

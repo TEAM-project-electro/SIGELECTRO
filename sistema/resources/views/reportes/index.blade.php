@@ -68,12 +68,12 @@
             <p class="flex items-center justify-between text-sm font-bold text-slate-900">Vista previa<span class="text-xs font-medium text-slate-600" x-text="formato === 'pdf' ? 'A4 ' + (orientacion === 'portrait' ? 'vertical' : 'horizontal') : 'CSV'"></span></p>
             <div class="mt-3 grid place-items-center rounded-xl bg-slate-100 p-4 min-h-[15rem]">
                 <div class="sig-hoja" :class="orientacion === 'portrait' || formato === 'csv' ? 'aspect-[1/1.35] w-[13rem]' : 'aspect-[1.414] w-full'" aria-hidden="true">
-                    <p class="text-2xs font-bold text-brand-800 leading-tight line-clamp-2" x-text="titulo || 'Reporte Gerencial de Cartera PGD'"></p>
-                    <span class="block h-0.5 w-8 bg-energy-500 rounded"></span>
-                    <span x-show="observaciones.trim()" class="block h-3 rounded-sm border-l-2 border-brand-600 bg-brand-50"></span>
-                    <div x-show="tiene('indicadores')" class="grid grid-cols-4 gap-1">@foreach(['bg-brand-500', 'bg-rose-500', 'bg-amber-500', 'bg-violet-500'] as $c)<span class="h-5 rounded-sm bg-slate-100 border-t-2 {{ str_replace('bg-', 'border-', $c) }}"></span>@endforeach</div>
+                    <p class="text-2xs font-bold text-slate-900 leading-tight line-clamp-2" x-text="titulo || 'Reporte Gerencial de Cartera PGD'"></p>
+                    <span class="block h-0.5 w-full bg-slate-900"></span>
+                    <span x-show="observaciones.trim()" class="block h-3 rounded-sm border-l-2 border-slate-900 bg-slate-100"></span>
+                    <div x-show="tiene('indicadores')" class="grid grid-cols-4 gap-1">@for($i = 0; $i < 4; $i++)<span class="h-5 border border-slate-400 bg-white"></span>@endfor</div>
                     @foreach(['objetivos' => 3, 'detalle' => 5, 'vencidos' => 2, 'riesgos' => 2] as $s => $filas)
-                        <div x-show="tiene('{{ $s }}')" class="space-y-[3px]"><span class="block h-1.5 rounded-sm {{ $s === 'riesgos' || $s === 'vencidos' ? 'bg-rose-200' : 'bg-brand-200' }}"></span>@for($i = 0; $i < $filas; $i++)<span class="block h-1 rounded-sm bg-slate-200"></span>@endfor</div>
+                        <div x-show="tiene('{{ $s }}')" class="space-y-[3px]"><span class="block h-1.5 bg-slate-900"></span>@for($i = 0; $i < $filas; $i++)<span class="block h-1 rounded-sm bg-slate-200"></span>@endfor</div>
                     @endforeach
                 </div>
             </div>
