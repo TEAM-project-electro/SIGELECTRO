@@ -7,6 +7,9 @@
                    @if(request()->routeIs($e['activo'])) aria-current="page" @endif>
                     <x-icon :name="$e['icono']" class="w-5 h-5" />
                     <span class="sig-texto truncate">{{ $e['texto'] }}</span>
+                    @if($e['ruta'] === 'usuarios.index' && ($pedidos = \App\Services\RecuperacionClave::pendientes()->count()))
+                        <span class="sig-cuenta-nav ml-auto rounded-full bg-amber-500 px-2 text-xs font-bold text-brand-950 text-center tabular-nums" title="Personas que olvidaron su contraseña">{{ $pedidos }}</span>
+                    @endif
                     @if($e['ruta'] === 'alertas.index' && $totalAlertas > 0)
                         <span class="sig-cuenta-nav ml-auto rounded-full bg-rose-700 px-2 text-xs font-bold text-white text-center tabular-nums">{{ $totalAlertas }}</span>
                     @endif

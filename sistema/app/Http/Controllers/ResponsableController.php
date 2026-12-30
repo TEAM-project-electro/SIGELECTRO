@@ -32,7 +32,27 @@ class ResponsableController extends Controller
         $aCargo = \App\Models\Proyecto::query()->toBase()->groupBy('id_responsable')->selectRaw('id_responsable, COUNT(*) as n')->pluck('n', 'id_responsable');
         $usuarios->each(fn ($u) => $u->setAttribute('proyectos_count', (int) ($aCargo[$u->id_responsable] ?? 0)));
 
-        return view('usuarios.index', compact('usuarios'));
+        $solicitudes = \App\Services\RecuperacionClave::pendientes();
+
+        return view('usuarios.index', compact('usuarios', 'solicitudes'));
+    }
+
+    /** Genera el enlace temporal con el que la persona define su nueva contraseña. El Administrador nunca la conoce. */
+    public function enlaceClave(Responsable $responsable): mixed
+    {
+        Gate::authorize('update', $responsable);
+        abort_unless($responsable->activo, 422, 'La cuenta está inactiva.');
+        $url = \App\Services\RecuperacionClave::enlace($responsable->id_responsable);
+
+        return redirect()->route('usuarios.index')->with('enlace_clave', ['nombre' => $responsable->nombre, 'url' => $url]);
+    }
+
+    public function descartarSolicitud(Responsable $responsable): mixed
+    {
+        Gate::authorize('update', $responsable);
+        \App\Services\RecuperacionClave::descartar($responsable->id_responsable);
+
+        return redirect()->route('usuarios.index')->with('success', 'Solicitud descartada.');
     }
 
     /**

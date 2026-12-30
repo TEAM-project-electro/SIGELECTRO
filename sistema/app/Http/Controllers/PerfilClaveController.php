@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\ClavesPublicasLegadas;
 use App\Services\DatabaseTransactionService;
+use App\Support\ClavePrivada;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -42,16 +42,9 @@ class PerfilClaveController extends Controller
             ]);
         }
 
-        if (
-            strlen($claveNueva) < 12
-            || strlen($claveNueva) > 72
-            || trim($claveNueva) === ''
-            || $claveNueva !== trim($claveNueva)
-            || str_contains($claveNueva, "\0")
-            || ClavesPublicasLegadas::contiene($claveNueva)
-        ) {
+        if (!ClavePrivada::cumple($claveNueva)) {
             throw ValidationException::withMessages([
-                'clave_nueva' => 'La nueva contraseña debe tener entre 12 y 72 caracteres, sin espacios al inicio o final, y no ser una clave demostrativa pública.',
+                'clave_nueva' => ClavePrivada::MENSAJE,
             ]);
         }
 

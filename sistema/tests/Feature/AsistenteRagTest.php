@@ -141,7 +141,7 @@ class AsistenteRagTest extends TestCase
         $this->actingAs(Responsable::findOrFail(4))
             ->postJson('/asistente/decidir', [
                 'escenario' => 'riesgo_proyecto',
-                'id_proyecto' => 1,
+                'id_proyecto' => DB::table('proyecto')->where('codigo_pgd', '005')->value('id_proyecto'),
             ])
             ->assertOk()
             ->assertJsonCount(1, 'ranking')
