@@ -1,4 +1,4 @@
-{{-- Hoja de estilo del documento: escala de grises, para que se lea igual en pantalla, en PDF y en una impresora sin color. --}}
+{{-- Hoja de estilo del documento. La base es en escala de grises; «.color» solo cambia los tonos, nunca la información. --}}
 <style>
     .rep { --tinta: #111; --texto: #333; --tenue: #595959; --linea: #c9c9c9; --suave: #f3f3f3; --banda: #e4e4e4;
         width: 100%; max-width: {{ $orientacion === 'portrait' ? '210mm' : '297mm' }}; margin: 0 auto; padding: 12mm; background: #fff; color: var(--texto);
@@ -63,6 +63,39 @@
     .rep-pie { margin-top: 8mm; padding-top: 3mm; border-top: 1px solid var(--linea); font-size: 9.5px; color: var(--tenue); break-inside: avoid; }
     .rep-pie dl { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6mm; }
     .rep-pie dt, .rep-pie dd { display: inline; }
+
+    @if($tinta === 'color')
+    .rep.color { --tinta: #00244d; --texto: #334155; --tenue: #52627a; --linea: #cbd8e6; --suave: #eef5fc; --banda: #e6eff9; }
+    .rep.color .rep-cabecera { border-bottom-color: #0057a8; position: relative; }
+    .rep.color .rep-cabecera::after { content: ""; position: absolute; left: 0; bottom: -3px; width: 34mm; height: 3px; background: #3ba62d; }
+    .rep.color .rep-cabecera img { filter: none; }
+    .rep.color .rep-sello { border-color: #b45309; background: #fffbeb; color: #92400e; }
+    .rep.color .rep-nota { border-left-color: #0057a8; background: #f6fafe; }
+    .rep.color .rep-ficha div { background: #f8fbfe; }
+    .rep.color .rep-seccion > h2 > span { background: #0057a8; }
+    .rep.color .rep-cifras { border-color: var(--linea); }
+    .rep.color .rep-cifras > div { border-top: 4px solid #0057a8; }
+    .rep.color .rep-cifras .k-avance { border-top-color: #2d8821; }
+    .rep.color .rep-cifras .k-retraso { border-top-color: #be123c; }
+    .rep.color .rep-cifras .k-desvio { border-top-color: #b45309; }
+    .rep.color .rep-barra { background: #dfe8f1; }
+    .rep.color .rep-barra i { background: #1672c2; }
+    .rep.color .k-avance .rep-barra i, .rep.color .t-avance .rep-barra i { background: #2d8821; }
+    .rep.color .k-retraso .rep-barra i { background: #be123c; }
+    .rep.color .k-retraso b.alerta, .rep.color td b.alerta { color: #be123c; }
+    .rep.color .k-desvio .rep-barra i { background: #b45309; }
+    .rep.color .rep-lectura li::before { background: #3ba62d; }
+    .rep.color th { background: #00305f; }
+    .rep.color th.grupo { border-color: #5f86ad; }
+    .rep.color .e-pendiente .rep-barra i { background: #d97706; }
+    .rep.color .e-cerrado .rep-barra i { background: #5b6b82; }
+    .rep.color tr.estado td { background: #e3eefa; }
+    .rep.color tr.estado.e-pendiente td { background: #fdf0db; }
+    .rep.color tr.estado.e-cerrado td { background: #e8ecf1; }
+    .rep.color .rep-marca { border-color: #2d8821; background: #effaf0; color: #236b1a; }
+    .rep.color .rep-marca.fuerte { border-color: #be123c; background: #be123c; color: #fff; }
+    .rep.color .rep-marca.media { border-color: #d97706; background: #fef3c7; color: #7c2d12; }
+    @endif
 
     @media screen and (max-width: 760px) {
         .rep { padding: 5mm; }

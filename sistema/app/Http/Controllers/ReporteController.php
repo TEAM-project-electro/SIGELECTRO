@@ -69,6 +69,7 @@ class ReporteController extends Controller
             'titulo' => ['nullable', 'string', 'max:100'],
             'observaciones' => ['nullable', 'string', 'max:600'],
             'orientacion' => ['nullable', Rule::in(['landscape', 'portrait'])],
+            'tinta' => ['nullable', Rule::in(['gris', 'color'])],
         ]);
 
         $modo = $validated['modo'] ?? IndicadoresService::MODO_CORTE_COMUN;
@@ -107,6 +108,7 @@ class ReporteController extends Controller
             'titulo' => $validated['titulo'] ?? null ?: 'Reporte Gerencial de Cartera PGD',
             'observaciones' => $validated['observaciones'] ?? null,
             'orientacion' => $validated['orientacion'] ?? 'landscape',
+            'tinta' => $validated['tinta'] ?? 'gris',
             'por_objetivo' => in_array('objetivos', $secciones, true) ? $this->resumenPorObjetivo($proyectos) : collect(),
             'vencidos' => in_array('vencidos', $secciones, true) ? $this->hitosVencidos($proyectos) : collect(),
             'riesgos' => in_array('riesgos', $secciones, true) ? $this->riesgosAbiertos($proyectos) : collect(),

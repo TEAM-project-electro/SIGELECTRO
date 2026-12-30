@@ -152,4 +152,12 @@ class ModulosUxTest extends TestCase
         $this->get('/reportes/imprimir?estado=Pendiente')->assertOk()->assertSee('(estado: Pendiente)')->assertDontSee('(toda la cartera)')->assertDontSee('Con retraso</span>', false);
         $this->get('/reportes/imprimir?q=zzzz')->assertOk()->assertSee('Ningún proyecto cumple los filtros.');
     }
+
+    public function test_el_reporte_se_genera_en_blanco_y_negro_o_a_color(): void
+    {
+        $this->como('cgarcia')->get('/reportes')->assertOk()->assertSee('Tinta del reporte');
+        $this->get('/reportes/imprimir')->assertOk()->assertSee('<main class="rep gris">', false)->assertDontSee('.rep.color', false);
+        $this->get('/reportes/imprimir?tinta=color')->assertOk()->assertSee('<main class="rep color">', false)->assertSee('.rep.color', false);
+        $this->getJson('/reportes/imprimir?tinta=neon')->assertUnprocessable();
+    }
 }

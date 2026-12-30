@@ -10,7 +10,7 @@
         'secciones' => array_values(array_intersect(array_keys($secciones), $elegidas)),
         'estado' => (string) request('estado', ''), 'objetivo' => (string) request('id_objetivo', ''), 'responsable' => (string) request('id_responsable', ''),
         'fecha' => (string) request('fecha_corte', $fechas->first()), 'modo' => (string) request('modo', 'CORTE_COMUN'),
-        'orientacion' => (string) request('orientacion', 'landscape'),
+        'orientacion' => (string) request('orientacion', 'landscape'), 'tinta' => request('tinta') === 'color' ? 'color' : 'gris',
         'titulo' => (string) request('titulo', 'Reporte Gerencial de Cartera PGD'), 'observaciones' => (string) request('observaciones', ''),
         'rutas' => ['pdf' => route('reportes.imprimir'), 'csv' => route('reportes.csv')],
     ];
@@ -59,21 +59,24 @@
                 <div x-show="formato === 'pdf'" class="mt-4 flex flex-wrap items-center gap-3">
                     <span class="text-xs font-semibold text-slate-700">Hoja A4</span>
                     <div class="sig-segmento" role="group" aria-label="Orientación de la hoja">@foreach(['landscape' => 'Horizontal', 'portrait' => 'Vertical'] as $o => $t)<button type="button" @click="orientacion = '{{ $o }}'" :aria-pressed="(orientacion === '{{ $o }}').toString()">{{ $t }}</button>@endforeach</div>
+                    <span class="text-xs font-semibold text-slate-700 sm:ml-3">Tinta</span>
+                    <div class="sig-segmento" role="group" aria-label="Tinta del reporte">@foreach(['gris' => 'Blanco y negro', 'color' => 'Color'] as $t => $n)<button type="button" @click="tinta = '{{ $t }}'" :aria-pressed="(tinta === '{{ $t }}').toString()">{{ $n }}</button>@endforeach</div>
+                    <input type="hidden" name="tinta" :value="tinta" :disabled="formato !== 'pdf'">
                     <input type="hidden" name="orientacion" :value="orientacion" :disabled="formato !== 'pdf'">
                 </div>
             </fieldset>
         </div>
 
         <aside class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-20 sig-panel p-5" aria-label="Vista previa">
-            <p class="flex items-center justify-between text-sm font-bold text-slate-900">Vista previa<span class="text-xs font-medium text-slate-600" x-text="formato === 'pdf' ? 'A4 ' + (orientacion === 'portrait' ? 'vertical' : 'horizontal') : 'CSV'"></span></p>
+            <p class="flex items-center justify-between text-sm font-bold text-slate-900">Vista previa<span class="text-xs font-medium text-slate-600" x-text="formato === 'pdf' ? 'A4 ' + (orientacion === 'portrait' ? 'vertical' : 'horizontal') + (tinta === 'color' ? ', color' : ', blanco y negro') : 'CSV'"></span></p>
             <div class="mt-3 grid place-items-center rounded-xl bg-slate-100 p-4 min-h-[15rem]">
                 <div class="sig-hoja" :class="orientacion === 'portrait' || formato === 'csv' ? 'aspect-[1/1.35] w-[13rem]' : 'aspect-[1.414] w-full'" aria-hidden="true">
                     <p class="text-2xs font-bold text-slate-900 leading-tight line-clamp-2" x-text="titulo || 'Reporte Gerencial de Cartera PGD'"></p>
-                    <span class="block h-0.5 w-full bg-slate-900"></span>
+                    <span class="block h-0.5 w-full" :class="tono('bg-brand-600')"></span>
                     <span x-show="observaciones.trim()" class="block h-3 rounded-sm border-l-2 border-slate-900 bg-slate-100"></span>
-                    <div x-show="tiene('indicadores')" class="grid grid-cols-4 gap-1">@for($i = 0; $i < 4; $i++)<span class="h-5 border border-slate-400 bg-white"></span>@endfor</div>
+                    <div x-show="tiene('indicadores')" class="grid grid-cols-4 gap-1">@foreach(['border-t-energy-600', 'border-t-rose-700', 'border-t-amber-600', 'border-t-brand-600'] as $c)<span class="h-5 border bg-white" :class="tono('border-slate-300 border-t-2 {{ $c }}', 'border-slate-400')"></span>@endforeach</div>
                     @foreach(['objetivos' => 3, 'detalle' => 5, 'vencidos' => 2, 'riesgos' => 2] as $s => $filas)
-                        <div x-show="tiene('{{ $s }}')" class="space-y-[3px]"><span class="block h-1.5 bg-slate-900"></span>@for($i = 0; $i < $filas; $i++)<span class="block h-1 rounded-sm bg-slate-200"></span>@endfor</div>
+                        <div x-show="tiene('{{ $s }}')" class="space-y-[3px]"><span class="block h-1.5" :class="tono('bg-brand-800')"></span>@for($i = 0; $i < $filas; $i++)<span class="block h-1 rounded-sm bg-slate-200"></span>@endfor</div>
                     @endforeach
                 </div>
             </div>
