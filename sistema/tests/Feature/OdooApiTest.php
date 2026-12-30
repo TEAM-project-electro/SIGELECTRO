@@ -21,6 +21,9 @@ class OdooApiTest extends TestCase
 
     private bool $conInventario = true;
 
+    /** Campo con lo recibido en stock.move: quantity_done en Odoo 16, quantity desde Odoo 17. */
+    private string $recibido = 'quantity_done';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -50,6 +53,7 @@ class OdooApiTest extends TestCase
                 $metodo === 'version' => ['server_version' => '16.0'],
                 $args[4] === 'context_get' => ['lang' => 'es_PE'],
                 $args[4] === 'search_count' => count($this->lineas),
+                $args[4] === 'fields_get' && $args[3] === 'stock.move' => $this->recibido === 'quantity_done' ? ['quantity_done' => ['type' => 'float']] : [],
                 $args[4] === 'fields_get' => $this->conInventario ? ['move_ids' => ['type' => 'one2many']] : [],
                 $args[3] === 'stock.move' => $this->movimientos(),
                 $args[3] === 'stock.picking' => [
@@ -66,8 +70,8 @@ class OdooApiTest extends TestCase
     private function movimientos(): array
     {
         return [
-            ['id' => 1, 'purchase_line_id' => [1, 'x'], 'picking_id' => [50, 'WH/IN/00001'], 'product_uom_qty' => 1.0, 'quantity_done' => 1.0, 'state' => 'done'],
-            ['id' => 2, 'purchase_line_id' => [1, 'x'], 'picking_id' => [51, 'WH/IN/00002'], 'product_uom_qty' => 1.0, 'quantity_done' => 0.0, 'state' => 'assigned'],
+            ['id' => 1, 'purchase_line_id' => [1, 'x'], 'picking_id' => [50, 'WH/IN/00001'], 'product_uom_qty' => 1.0, $this->recibido => 1.0, 'state' => 'done'],
+            ['id' => 2, 'purchase_line_id' => [1, 'x'], 'picking_id' => [51, 'WH/IN/00002'], 'product_uom_qty' => 1.0, $this->recibido => 0.0, 'state' => 'assigned'],
         ];
     }
 
@@ -121,6 +125,20 @@ class OdooApiTest extends TestCase
         app(ImportadorOdooService::class)->confirmarDesdeCsv("ID externo,Referencia de pedido,Descripción,Cantidad,Cantidad recibida,Total\n"
             .'__export__.purchase_order_line_1_ab12cd34,P00001,Firewall PROYGD-005,2,2,70800', 1);
         $this->get($ficha)->assertSee('Recibido completo')->assertSee('WH/IN/00002')->assertSee('Pago: 30 días');
+    }
+
+    public function test_lee_lo_recibido_con_el_campo_de_odoo_17_en_adelante(): void
+    {
+        $this->recibido = 'quantity';
+        $this->simularOdoo();
+        $this->sincronizarYGuardar();
+        $recepciones = json_decode((string) DB::table('abastecimiento_compra')->where('orden_compra', 'P00001')->value('recepciones'), true);
+        $this->assertSame(['1.00', '1.00'], array_column($recepciones, 'cantidad'));
+        Http::assertSent(function (Request $r) {
+            $args = $r['params']['args'];
+
+            return ($args[3] ?? '') === 'stock.move' && $args[4] === 'search_read' && ((array) $args[6])['fields'][3] === 'quantity';
+        });
     }
 
     public function test_sin_inventario_se_leen_las_compras_y_se_avisa(): void

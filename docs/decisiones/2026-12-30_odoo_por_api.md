@@ -25,3 +25,4 @@ Exportar un CSV de Odoo e importarlo obligaba a elegir columnas, descargar, subi
 - No es tiempo real: los datos se actualizan al sincronizar.
 - La página publicada solo puede sincronizar con un Odoo accesible por internet con HTTPS.
 - JSON-RPC se retirará en Odoo 22; al migrar habrá que cambiar `ClienteOdoo`.
+- Comprobado con Odoo Community 16.0 y 20.0. El Odoo del equipo es la versión 20.0.

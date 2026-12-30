@@ -242,17 +242,19 @@ Cumpliendo con la **Decisión 5** del contrato maestro, el sistema aplica el pri
 | `sig_etl` | `127.0.0.1` | `dw_seguimiento_gd` | `SELECT, INSERT, UPDATE, DELETE, EXECUTE` | Ejecución del procedimiento `sp_etl_cargar`. |
 | `bi_lector` | `127.0.0.1` | `dw_seguimiento_gd` | `SELECT` en vistas y dimensiones | Conector de lectura para Power BI y Excel. |
 
-### Conexión con Odoo 16 por API
+### Conexión con Odoo 20 por API
+
+El equipo usa Odoo Community 20.0 en Docker Compose, en el puerto 8070 y con la base `sigelectrocentro`. La conexión también funciona con Odoo 16.
 
 SIGELECTRO lee Odoo con su API externa JSON-RPC (`/jsonrpc`). `ClienteOdoo` solo ofrece lecturas; `SincronizadorOdooService` compara y `ImportadorOdooService` guarda, igual que con el CSV.
 
-1. En Odoo, cree un usuario para la integración con el permiso **Compras / Usuario**. Odoo no trae un permiso de solo lectura para Compras: la garantía de no escribir está en el código de SIGELECTRO.
-2. Ingrese a Odoo con ese usuario y abra **Preferencias → Seguridad de la cuenta → Nueva clave API**. Copie la clave: Odoo no la vuelve a mostrar.
+1. En Odoo, cree un usuario para la integración con el permiso **Compras / Usuario**. Ese permiso deja escribir, por eso en Odoo 20 conviene crear una clave de solo lectura (paso 2). Además, SIGELECTRO no tiene ningún código que escriba en Odoo.
+2. Ingrese a Odoo con ese usuario, abra **Mis preferencias → Seguridad** y pulse **Crear clave API de solo lectura** (*Create Read-only API Key*). Copie la clave: Odoo no la vuelve a mostrar. La clave vence; en Odoo 20 dura un mes si no se elige otra fecha, y hasta 90 días para un usuario interno. Al vencer, se crea otra. En Odoo 16 la opción es **Preferencias → Seguridad de la cuenta → Nueva clave API**.
 3. En `sistema/.env`, agregue o complete:
 
 ```dotenv
-ODOO_URL=http://localhost:8069
-ODOO_BASE=sigelectro_odoo
+ODOO_URL=http://localhost:8070
+ODOO_BASE=sigelectrocentro
 ODOO_USUARIO=usuario_de_odoo
 ODOO_CLAVE_API=
 ```
@@ -261,7 +263,7 @@ ODOO_CLAVE_API=
 
 Modelos leídos: `purchase.order` y `purchase.order.line` (ERP, Compras); `stock.move` y `stock.picking` (SCM, Inventario). Al actualizar una instalación anterior, ejecute `php artisan migrate --database=mysql --force`: agrega `fecha_prevista`, `condicion_pago` y `recepciones` a `abastecimiento_compra`.
 
-La clave equivale a una contraseña: no se versiona ni se muestra en pantalla. Sin cifrar (`http`) solo se acepta en la misma computadora o en la red local; un Odoo en internet debe usar `https`. En Render, las cuatro variables se completan en el panel del servicio, y ese Odoo debe ser accesible desde internet. La API JSON-RPC existe en Odoo 16, y Odoo anunció su retiro en la versión 22.
+La clave equivale a una contraseña: no se versiona ni se muestra en pantalla. Sin cifrar (`http`) solo se acepta en la misma computadora o en la red local; un Odoo en internet debe usar `https`. En Render, las cuatro variables se completan en el panel del servicio, y ese Odoo debe ser accesible desde internet. La API JSON-RPC funciona en Odoo 16 y 20, y Odoo anunció su retiro en la versión 22. Lo recibido se lee de `stock.move.quantity_done` en Odoo 16 y de `quantity` desde Odoo 17; `SincronizadorOdooService` elige el campo que exista.
 
 ---
 
