@@ -42,7 +42,7 @@ class ProyectoSeeder extends Seeder
             ],
             [
                 'codigo_pgd' => '011',
-                'nombre' => 'Enlaces de fibra optica en subestaciones',
+                'nombre' => 'Enlaces de fibra óptica en subestaciones',
                 'ogd_codigo' => 'OGD 03',
                 'monto' => 2500000.00,
                 'anio_inicio' => 2023,
@@ -53,7 +53,7 @@ class ProyectoSeeder extends Seeder
             ],
             [
                 'codigo_pgd' => '013',
-                'nombre' => 'Implementacion de SAP S/4 HANA',
+                'nombre' => 'Implementación de SAP S/4 HANA',
                 'ogd_codigo' => 'OGD 06',
                 'monto' => 2000000.00,
                 'anio_inicio' => 2023,
@@ -64,7 +64,7 @@ class ProyectoSeeder extends Seeder
             ],
             [
                 'codigo_pgd' => '014',
-                'nombre' => 'Actualizacion del marco de gobierno e incorporacion del Comite de Gobierno Digital',
+                'nombre' => 'Actualización del marco de gobierno e incorporación del Comité de Gobierno Digital',
                 'ogd_codigo' => 'OGD 02',
                 'monto' => 120000.00,
                 'anio_inicio' => 2023,
@@ -86,7 +86,7 @@ class ProyectoSeeder extends Seeder
             ],
             [
                 'codigo_pgd' => '020',
-                'nombre' => 'Transicion al protocolo IPv6',
+                'nombre' => 'Transición al protocolo IPv6',
                 'ogd_codigo' => 'OGD 03',
                 'monto' => 400000.00,
                 'anio_inicio' => 2023,
@@ -97,7 +97,7 @@ class ProyectoSeeder extends Seeder
             ],
             [
                 'codigo_pgd' => '022',
-                'nombre' => 'Publicacion de datos abiertos en la Plataforma Nacional de Datos Abiertos',
+                'nombre' => 'Publicación de datos abiertos en la Plataforma Nacional de Datos Abiertos',
                 'ogd_codigo' => 'OGD 05',
                 'monto' => 108000.00,
                 'anio_inicio' => 2023,
@@ -108,7 +108,7 @@ class ProyectoSeeder extends Seeder
             ],
             [
                 'codigo_pgd' => '023',
-                'nombre' => 'Implementacion y certificacion del sistema de gestion de seguridad de la informacion (NTP ISO/IEC 27001:2014)',
+                'nombre' => 'Implementación y certificación del sistema de gestión de seguridad de la información (NTP ISO/IEC 27001:2014)',
                 'ogd_codigo' => 'OGD 04',
                 'monto' => 212000.00,
                 'anio_inicio' => 2023,
@@ -119,7 +119,7 @@ class ProyectoSeeder extends Seeder
             ],
             [
                 'codigo_pgd' => '024',
-                'nombre' => 'Mesa de partes digital integrada al sistema de gestion documental',
+                'nombre' => 'Mesa de partes digital integrada al sistema de gestión documental',
                 'ogd_codigo' => 'OGD 05',
                 'monto' => 100000.00,
                 'anio_inicio' => 2023,

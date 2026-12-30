@@ -117,6 +117,13 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+# 5b. Ejemplos de los modulos gerenciales (opcional, marcados como demostrativos)
+$ejemplos = Read-Host "Cargar ejemplos demostrativos de riesgos, priorizacion y compras? (S/N)"
+if ($ejemplos -match '^[sS]') {
+    & php artisan db:seed --class=DemostracionGerencialSeeder --force
+    if ($LASTEXITCODE -ne 0) { throw 'Fallo la carga de ejemplos demostrativos.' }
+}
+
 # 6. Compilacion de Activos Vite
 Write-Host "6. Compilando activos frontend con Vite..." -ForegroundColor Yellow
 & npm.cmd run build

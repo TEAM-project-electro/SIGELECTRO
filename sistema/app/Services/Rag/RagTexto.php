@@ -9,6 +9,7 @@ class RagTexto
         'de','la','el','en','y','a','los','las','del','se','que','por','un','una','con','para','es','al',
         'lo','como','mas','o','su','sus','son','sin','sobre','este','esta','estos','estas','ser','no','si',
         'cual','cuales','cuantos','cuantas','que','qui','me','mi','le','les','ya','hay','fue','muy','tambien',
+        'va','van','tiene','tienen','hace','hacen','puede','pueden','quien','quienes','cuanto','cuanta',
         'the','of','and','to','is',
     ];
 

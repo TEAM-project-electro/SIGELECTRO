@@ -43,8 +43,13 @@ TXT;
             return $resultado;
         }
 
+        $fragmentos = $this->cartera->fragmentos($usuario);
+        $encontradas = $this->recuperador->buscar($pregunta, $fragmentos);
+        if ($encontradas !== []) {
+            $encontradas = $this->priorizar($pregunta, $encontradas, $fragmentos);
+        }
         $fuentes = [];
-        foreach ($this->recuperador->buscar($pregunta, $this->cartera->fragmentos($usuario)) as $i => $f) {
+        foreach ($encontradas as $i => $f) {
             $fuentes[] = $f + ['id' => 'F'.($i + 1)];
         }
 
@@ -62,10 +67,90 @@ TXT;
             'modo' => 'extractivo', 'fuentes' => $fuentes, 'motivo' => null,
             'respuesta' => $fuentes === []
                 ? self::SIN_INFORMACION
-                : 'Estos son los fragmentos de las fuentes autorizadas más relacionados con su consulta. Revise las citas para el detalle.',
+                : $this->redactarLocal($fuentes),
         ];
         $this->registrar($usuario, $pregunta, $resultado);
         return $resultado;
+    }
+
+    /**
+     * Pone primero la fuente que responde a la intención de la pregunta: definiciones y cálculos en los documentos,
+     * instrucciones en el manual, y cifras o situación actual en los datos en vivo. El resto conserva su orden.
+     */
+    private function priorizar(string $pregunta, array $fuentes, array $cartera): array
+    {
+        $q = RagTexto::normalizar($pregunta);
+        $retraso = (bool) preg_match('/retras|atras|vencid|demor/', $q);
+        $subir = function (callable $es) use (&$fuentes): bool {
+            foreach ($fuentes as $i => $f) {
+                if ($es($f)) {
+                    unset($fuentes[$i]);
+                    $fuentes = array_merge([$f], $fuentes);
+                    return true;
+                }
+            }
+            return false;
+        };
+
+        if (preg_match('/\bcalcul|formula|\bmide|que es|que significa|defin/', $q)) {
+            $kpi = $retraso ? 'KPI 2' : (str_contains($q, 'desviacion') ? 'KPI 3' : (preg_match('/avance|hito/', $q) ? 'KPI 1' : null));
+            ($kpi && $subir(fn ($f) => str_starts_with($f['seccion'], $kpi))) || $subir(fn ($f) => $f['origen'] !== 'cartera');
+        } elseif (preg_match('/\bcomo (?:se )?(?:puedo |debo )?(?:registr|agreg|cre[aoe]|edit|cierr|cerr|import|export|cambi|carg|modific|ingres)/', $q)) {
+            $subir(fn ($f) => str_ends_with($f['origen'], 'manual_usuario.md')) || $subir(fn ($f) => $f['origen'] !== 'cartera');
+        } elseif ($fuentes[0]['origen'] !== 'cartera' || $retraso) {
+            $seccion = null;
+            if ($retraso && preg_match('/proyecto|cartera/', $q) && !preg_match('/\b0\d{2}\b/', $q)) {
+                $seccion = 'Proyectos con retraso';
+            } elseif (preg_match('/cuant[oa]s? proyectos|(?:monto|avance|resumen|estado|situacion|indicador\w*) .*cartera/', $q)) {
+                $seccion = 'Resumen de indicadores';
+            }
+            if ($seccion !== null && !$subir(fn ($f) => $f['origen'] === 'cartera' && $f['seccion'] === $seccion)) {
+                $vivo = array_map(fn ($f) => $f + ['puntaje' => 0.0], array_values(array_filter($cartera, fn ($f) => $f['seccion'] === $seccion)));
+                $fuentes = array_slice(array_merge($vivo, $fuentes), 0, max(1, count($fuentes)));
+            }
+        }
+
+        return array_values($fuentes);
+    }
+
+    /** Sin modelo generativo: responde con el texto literal de la fuente más relacionada, siempre con su cita. */
+    private function redactarLocal(array $fuentes): string
+    {
+        $f = $fuentes[0];
+        if ($f['origen'] === 'cartera') {
+            $partes = preg_split('/\.\s+(?=\p{Lu})/u', rtrim($f['texto'], '.')) ?: [$f['texto']];
+            $respuesta = "Según los datos en vivo de la cartera [F1]:\n- ".implode("\n- ", $partes);
+        } else {
+            $respuesta = "Según **{$f['titulo']}**, sección «".str_replace('`', '', $f['seccion'])."» [F1]:\n".$this->extracto($f['texto']);
+        }
+        $otras = array_map(fn ($o) => "[{$o['id']}]", array_slice($fuentes, 1));
+
+        return $respuesta.($otras === [] ? '' : "\n\nTambién se relacionan con su consulta ".implode(', ', $otras).'.');
+    }
+
+    /** Primeras líneas completas del fragmento, sin encabezados Markdown y sin cortar frases ni tablas a la mitad. */
+    private function extracto(string $texto, int $maximo = 700): string
+    {
+        $lineas = [];
+        $largo = 0;
+        foreach (preg_split('/\R/u', trim($texto)) ?: [] as $linea) {
+            if (preg_match('/^\s*#{1,6}\s/u', $linea)) {
+                continue;
+            }
+            if ($largo > 0 && $largo + mb_strlen($linea) > $maximo) {
+                break;
+            }
+            $lineas[] = $linea;
+            $largo += mb_strlen($linea);
+        }
+        $salida = trim(implode("\n", $lineas));
+        if (mb_strlen($salida) > $maximo) {
+            $corte = mb_substr($salida, 0, $maximo);
+            $punto = mb_strrpos($corte, '. ');
+            $salida = $punto !== false && $punto > 200 ? mb_substr($corte, 0, $punto + 1) : $corte.'…';
+        }
+
+        return $salida;
     }
 
     /** Capa 4: la pregunta y los fragmentos viajan como datos delimitados y neutralizados. */

@@ -18,51 +18,51 @@ class SeguimientoSeeder extends Seeder
         // 1. HITOS DEMOSTRATIVOS (24 hitos de línea base + 1 hito fuera de línea base)
         $hitos = [
             // 005 - Equipos de ciberseguridad (En curso)
-            ['cod' => '005', 'desc' => 'Adquisicion de equipamiento de seguridad', 'prev' => '2023-03-15', 'cie' => '2023-03-15', 'evi' => 'Acta de conformidad N° 012-TIC', 'lb' => 1],
-            ['cod' => '005', 'desc' => 'Instalacion y configuracion en sede central', 'prev' => '2024-09-15', 'cie' => null, 'evi' => null, 'lb' => 1], // Vencido al 30/09/2024
+            ['cod' => '005', 'desc' => 'Adquisición de equipamiento de seguridad', 'prev' => '2023-03-15', 'cie' => '2023-03-15', 'evi' => 'Acta de conformidad N° 012-TIC', 'lb' => 1],
+            ['cod' => '005', 'desc' => 'Instalación y configuración en sede central', 'prev' => '2024-09-15', 'cie' => null, 'evi' => null, 'lb' => 1], // Vencido al 30/09/2024
             ['cod' => '005', 'desc' => 'Despliegue y pruebas de seguridad perimetral', 'prev' => '2023-08-15', 'cie' => '2024-10-01', 'evi' => 'Conformidad total para pase a cierre', 'lb' => 1],
 
             // 010 - Software Factory (En curso)
-            ['cod' => '010', 'desc' => 'Terminos de referencia y contratacion', 'prev' => '2023-04-30', 'cie' => '2023-04-28', 'evi' => 'Contrato N° 045-2023-ELCTO', 'lb' => 1],
-            ['cod' => '010', 'desc' => 'Pase a produccion Sprint 1 a 6', 'prev' => '2024-05-31', 'cie' => '2024-05-30', 'evi' => 'Informe de entrega Fabrica v1', 'lb' => 1],
-            ['cod' => '010', 'desc' => 'Entrega de paquetes de automatizacion FONAFE', 'prev' => '2025-11-30', 'cie' => null, 'evi' => null, 'lb' => 1], // En plazo
+            ['cod' => '010', 'desc' => 'Términos de referencia y contratación', 'prev' => '2023-04-30', 'cie' => '2023-04-28', 'evi' => 'Contrato N° 045-2023-ELCTO', 'lb' => 1],
+            ['cod' => '010', 'desc' => 'Pase a producción Sprint 1 a 6', 'prev' => '2024-05-31', 'cie' => '2024-05-30', 'evi' => 'Informe de entrega Fábrica v1', 'lb' => 1],
+            ['cod' => '010', 'desc' => 'Entrega de paquetes de automatización FONAFE', 'prev' => '2025-11-30', 'cie' => null, 'evi' => null, 'lb' => 1], // En plazo
 
             // 011 - Fibra optica en subestaciones (En curso)
-            ['cod' => '011', 'desc' => 'Estudio de ingenieria y tendido en subestaciones', 'prev' => '2023-08-30', 'cie' => '2023-08-25', 'evi' => 'Informe tecnico de enlace SET Huancayo', 'lb' => 1],
+            ['cod' => '011', 'desc' => 'Estudio de ingeniería y tendido en subestaciones', 'prev' => '2023-08-30', 'cie' => '2023-08-25', 'evi' => 'Informe técnico de enlace SET Huancayo', 'lb' => 1],
             // Hito fuera de linea base vencido (comprobacion Decision 2: no genera retraso)
             ['cod' => '011', 'desc' => 'Prueba piloto de enlace redundante microondas', 'prev' => '2024-02-15', 'cie' => null, 'evi' => null, 'lb' => 0],
 
             // 013 - SAP S/4 HANA (En curso)
-            ['cod' => '013', 'desc' => 'Definicion de alcance y Business Blueprint', 'prev' => '2023-06-30', 'cie' => '2023-06-25', 'evi' => 'Documento BBP firmado', 'lb' => 1],
-            ['cod' => '013', 'desc' => 'Configuracion base del modulo financiero FICO', 'prev' => '2023-12-15', 'cie' => '2023-12-10', 'evi' => 'Acta de pase a pruebas FICO', 'lb' => 1],
-            ['cod' => '013', 'desc' => 'Migracion de datos historicos maestros', 'prev' => '2024-08-30', 'cie' => null, 'evi' => null, 'lb' => 1], // Vencido al 30/09/2024
-            ['cod' => '013', 'desc' => 'Capacitacion a usuarios clave de operaciones', 'prev' => '2025-06-30', 'cie' => null, 'evi' => null, 'lb' => 1], // En plazo
+            ['cod' => '013', 'desc' => 'Definición de alcance y Business Blueprint', 'prev' => '2023-06-30', 'cie' => '2023-06-25', 'evi' => 'Documento BBP firmado', 'lb' => 1],
+            ['cod' => '013', 'desc' => 'Configuración base del módulo financiero FICO', 'prev' => '2023-12-15', 'cie' => '2023-12-10', 'evi' => 'Acta de pase a pruebas FICO', 'lb' => 1],
+            ['cod' => '013', 'desc' => 'Migración de datos históricos maestros', 'prev' => '2024-08-30', 'cie' => null, 'evi' => null, 'lb' => 1], // Vencido al 30/09/2024
+            ['cod' => '013', 'desc' => 'Capacitación a usuarios clave de operaciones', 'prev' => '2025-06-30', 'cie' => null, 'evi' => null, 'lb' => 1], // En plazo
 
             // 014 - Comite de Gobierno Digital (Cerrado)
-            ['cod' => '014', 'desc' => 'Actualizacion de resolucion de conformacion de comite', 'prev' => '2023-05-15', 'cie' => '2023-05-10', 'evi' => 'Resolucion de Gerencia N° 088-2023', 'lb' => 1],
-            ['cod' => '014', 'desc' => 'Aprobacion del reglamento interno de gobernanza digital', 'prev' => '2023-11-30', 'cie' => '2023-11-28', 'evi' => 'Acta de sesion de comite N° 04', 'lb' => 1],
+            ['cod' => '014', 'desc' => 'Actualización de resolución de conformación de comité', 'prev' => '2023-05-15', 'cie' => '2023-05-10', 'evi' => 'Resolución de Gerencia N° 088-2023', 'lb' => 1],
+            ['cod' => '014', 'desc' => 'Aprobación del reglamento interno de gobernanza digital', 'prev' => '2023-11-30', 'cie' => '2023-11-28', 'evi' => 'Acta de sesión de comité N° 04', 'lb' => 1],
 
             // 017 - Competencias digitales (En curso)
-            ['cod' => '017', 'desc' => 'Diagnostico de brechas digitales del personal', 'prev' => '2023-07-31', 'cie' => '2023-07-20', 'evi' => 'Informe de evaluacion de competencias', 'lb' => 1],
-            ['cod' => '017', 'desc' => 'Ejecucion de talleres de herramientas colaborativas', 'prev' => '2024-04-30', 'cie' => '2024-04-25', 'evi' => 'Registro de asistencia y aprobacion', 'lb' => 1],
-            ['cod' => '017', 'desc' => 'Programa de certificacion en gestion agil y datos', 'prev' => '2025-10-31', 'cie' => null, 'evi' => null, 'lb' => 1], // En plazo
+            ['cod' => '017', 'desc' => 'Diagnóstico de brechas digitales del personal', 'prev' => '2023-07-31', 'cie' => '2023-07-20', 'evi' => 'Informe de evaluación de competencias', 'lb' => 1],
+            ['cod' => '017', 'desc' => 'Ejecución de talleres de herramientas colaborativas', 'prev' => '2024-04-30', 'cie' => '2024-04-25', 'evi' => 'Registro de asistencia y aprobación', 'lb' => 1],
+            ['cod' => '017', 'desc' => 'Programa de certificación en gestión ágil y datos', 'prev' => '2025-10-31', 'cie' => null, 'evi' => null, 'lb' => 1], // En plazo
 
             // 020 - IPv6 (En curso)
-            ['cod' => '020', 'desc' => 'Plan de direccionamiento y evaluacion de routers de borde', 'prev' => '2023-09-30', 'cie' => '2023-09-15', 'evi' => 'Plan de asignacion IPv6', 'lb' => 1],
-            ['cod' => '020', 'desc' => 'Habilitacion de dual stack en servidores de servicios web', 'prev' => '2024-03-31', 'cie' => '2024-03-28', 'evi' => 'Informe de prueba de conectividad IPv6', 'lb' => 1],
-            ['cod' => '020', 'desc' => 'Migracion total de subredes zonales Huancayo y Tarma', 'prev' => '2025-05-31', 'cie' => null, 'evi' => null, 'lb' => 1], // En plazo
+            ['cod' => '020', 'desc' => 'Plan de direccionamiento y evaluación de routers de borde', 'prev' => '2023-09-30', 'cie' => '2023-09-15', 'evi' => 'Plan de asignación IPv6', 'lb' => 1],
+            ['cod' => '020', 'desc' => 'Habilitación de dual stack en servidores de servicios web', 'prev' => '2024-03-31', 'cie' => '2024-03-28', 'evi' => 'Informe de prueba de conectividad IPv6', 'lb' => 1],
+            ['cod' => '020', 'desc' => 'Migración total de subredes zonales Huancayo y Tarma', 'prev' => '2025-05-31', 'cie' => null, 'evi' => null, 'lb' => 1], // En plazo
 
             // 022 - Datos Abiertos (Cerrado)
-            ['cod' => '022', 'desc' => 'Identificacion y clasificacion de datasets institucionales', 'prev' => '2023-06-30', 'cie' => '2023-06-15', 'evi' => 'Catalogo de datos priorizados', 'lb' => 1],
-            ['cod' => '022', 'desc' => 'Publicacion en plataforma nacional de datos abiertos', 'prev' => '2023-10-31', 'cie' => '2023-10-25', 'evi' => 'Enlace a datosabiertos.gob.pe publicado', 'lb' => 1],
+            ['cod' => '022', 'desc' => 'Identificación y clasificación de datasets institucionales', 'prev' => '2023-06-30', 'cie' => '2023-06-15', 'evi' => 'Catálogo de datos priorizados', 'lb' => 1],
+            ['cod' => '022', 'desc' => 'Publicación en plataforma nacional de datos abiertos', 'prev' => '2023-10-31', 'cie' => '2023-10-25', 'evi' => 'Enlace a datosabiertos.gob.pe publicado', 'lb' => 1],
 
             // 023 - SGSI ISO 27001 (Cerrado)
-            ['cod' => '023', 'desc' => 'Analisis de riesgos de seguridad de informacion (SoA)', 'prev' => '2023-05-31', 'cie' => '2023-05-20', 'evi' => 'Matriz de riesgos aprobada', 'lb' => 1],
-            ['cod' => '023', 'desc' => 'Auditoria externa y obtencion de certificacion ISO 27001', 'prev' => '2023-12-15', 'cie' => '2023-12-12', 'evi' => 'Certificado de conformidad ISO/IEC 27001', 'lb' => 1],
+            ['cod' => '023', 'desc' => 'Análisis de riesgos de seguridad de información (SoA)', 'prev' => '2023-05-31', 'cie' => '2023-05-20', 'evi' => 'Matriz de riesgos aprobada', 'lb' => 1],
+            ['cod' => '023', 'desc' => 'Auditoría externa y obtención de certificación ISO 27001', 'prev' => '2023-12-15', 'cie' => '2023-12-12', 'evi' => 'Certificado de conformidad ISO/IEC 27001', 'lb' => 1],
 
             // 024 - Mesa de partes digital (En curso)
-            ['cod' => '024', 'desc' => 'Desarrollo e integracion con sistema de tramite documentario', 'prev' => '2023-08-31', 'cie' => '2023-08-20', 'evi' => 'Acta de puesta en marcha MPV', 'lb' => 1],
-            ['cod' => '024', 'desc' => 'Implementacion de casilla electronica y notificaciones', 'prev' => '2024-05-31', 'cie' => null, 'evi' => null, 'lb' => 1], // Vencido
+            ['cod' => '024', 'desc' => 'Desarrollo e integración con sistema de trámite documentario', 'prev' => '2023-08-31', 'cie' => '2023-08-20', 'evi' => 'Acta de puesta en marcha MPV', 'lb' => 1],
+            ['cod' => '024', 'desc' => 'Implementación de casilla electrónica y notificaciones', 'prev' => '2024-05-31', 'cie' => null, 'evi' => null, 'lb' => 1], // Vencido
         ];
 
         foreach ($hitos as $h) {
@@ -72,6 +72,7 @@ class SeguimientoSeeder extends Seeder
                     'descripcion' => $h['desc'],
                 ],
                 [
+                    'descripcion' => $h['desc'], // Corrige tildes en bases ya sembradas.
                     'fecha_prevista' => $h['prev'],
                     'fecha_cierre' => $h['cie'],
                     'evidencia' => $h['evi'],

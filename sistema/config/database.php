@@ -41,6 +41,7 @@ return [
 
         'mysql' => [
             'driver' => 'mysql',
+            'timezone' => env('DB_TIMEZONE', '-05:00'),
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3307'),
@@ -61,6 +62,7 @@ return [
 
         'auth' => [
             'driver' => 'mysql',
+            'timezone' => env('DB_TIMEZONE', '-05:00'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3307'),
             'database' => env('DB_DATABASE', 'seguimiento_gd'),
@@ -75,6 +77,7 @@ return [
 
         'lector' => [
             'driver' => 'mysql',
+            'timezone' => env('DB_TIMEZONE', '-05:00'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3307'),
             'database' => env('DB_DATABASE', 'seguimiento_gd'),
@@ -89,6 +92,7 @@ return [
 
         'escritor' => [
             'driver' => 'mysql',
+            'timezone' => env('DB_TIMEZONE', '-05:00'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3307'),
             'database' => env('DB_DATABASE', 'seguimiento_gd'),
@@ -103,6 +107,7 @@ return [
 
         'dw_migrador' => [
             'driver' => 'mysql',
+            'timezone' => env('DB_TIMEZONE', '-05:00'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3307'),
             'database' => env('DW_DB_DATABASE', 'dw_seguimiento_gd'),
@@ -117,6 +122,7 @@ return [
 
         'dw_etl' => [
             'driver' => 'mysql',
+            'timezone' => env('DB_TIMEZONE', '-05:00'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3307'),
             'database' => env('DW_DB_DATABASE', 'dw_seguimiento_gd'),
@@ -131,6 +137,7 @@ return [
 
         'dw_lector' => [
             'driver' => 'mysql',
+            'timezone' => env('DB_TIMEZONE', '-05:00'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3307'),
             'database' => env('DW_DB_DATABASE', 'dw_seguimiento_gd'),

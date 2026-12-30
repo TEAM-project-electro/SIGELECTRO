@@ -6,6 +6,7 @@
     $pp = $gestion['presupuesto'];
     $vg = $gestion['valor_ganado'];
     $soles = fn ($v) => $v === null ? '—' : 'S/ '.number_format((float) $v, 2);
+    $demostrativo = \Illuminate\Support\Facades\DB::table('compromiso_presupuestal')->where('id_proyecto', $proyecto->id_proyecto)->where('documento', 'like', 'DEMO-%')->exists();
     $variante = ['Crítico' => 'danger', 'Medio' => 'warning', 'Bajo' => 'success'];
     $responsables = \App\Models\Responsable::where('activo', 1)->orderBy('nombre')->get(['id_responsable', 'nombre']);
     $pestanas = [
@@ -40,6 +41,12 @@
     </div>
 
     {{-- ===================== PRESUPUESTO ===================== --}}
+    @if ($demostrativo)
+        <p class="mx-5 mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900" role="note">
+            Este bloque contiene ejemplos demostrativos (pesos de hitos, compromisos, riesgos y beneficios). No son datos oficiales de la empresa.
+        </p>
+    @endif
+
     <div x-show="pestana === 'presupuesto'" x-cloak class="p-5 space-y-5" role="tabpanel">
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
             @foreach ([
@@ -144,7 +151,7 @@
     <div x-show="pestana === 'avance'" x-cloak class="p-5 space-y-5" role="tabpanel">
         <p class="text-xs text-slate-600">
             Evaluado al <span class="font-mono font-semibold">{{ $vg['fecha'] }}</span>{{ $vg['fecha_corte'] ? ' (último corte del proyecto)' : '' }}.
-            El avance físico pondera los hitos de línea base cerrados{{ $vg['ponderado'] ? ' con los pesos aprobados' : '; sin pesos aprobados usa igual peso para todos' }}.
+            El avance físico pondera los hitos de línea base cerrados{{ $vg['ponderado'] ? ($demostrativo ? ' con pesos demostrativos' : ' con los pesos aprobados') : '; sin pesos aprobados usa igual peso para todos' }}.
         </p>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             @foreach ([

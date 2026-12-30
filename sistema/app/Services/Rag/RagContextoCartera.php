@@ -36,12 +36,16 @@ class RagContextoCartera
             ),
         ]];
 
+        $retrasados = [];
         foreach ($datos['proyectos'] as $p) {
             $modelo = new Proyecto();
             $modelo->id_proyecto = $p['id_proyecto'];
             $modelo->id_responsable = $p['responsable']['id_responsable'];
             if (!Gate::forUser($usuario)->allows('view', $modelo)) {
                 continue;
+            }
+            if ($p['hitos']['con_retraso']) {
+                $retrasados[] = "Proyecto {$p['codigo_pgd']}, {$p['nombre']}: {$p['hitos']['vencidos_lb']} hito(s) vencido(s), responsable {$p['responsable']['nombre']}";
             }
             $f = $p['financiero'];
             $fragmentos[] = [
@@ -61,6 +65,14 @@ class RagContextoCartera
                 ),
             ];
         }
+        $fragmentos[] = [
+            'origen' => 'cartera',
+            'titulo' => 'Datos vivos de la cartera PGD',
+            'seccion' => 'Proyectos con retraso',
+            'texto' => 'Proyectos con retraso (atrasados, con hitos vencidos) en el último corte: '.count($retrasados).'. '
+                .($retrasados === [] ? 'Ningún proyecto que usted puede consultar tiene retraso.' : implode('. ', $retrasados).'.'),
+        ];
+
         return $fragmentos;
     }
 }

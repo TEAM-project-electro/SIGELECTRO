@@ -2,11 +2,11 @@
 
 > **La inteligencia artificial en la era digital: innovación en la gestión y seguimiento de proyectos mediante un sistema de información gerencial. Caso Electrocentro S. A., Huancayo.**
 
-![Laravel 12](https://img.shields.io/badge/Laravel-12.71-FF2D20?style=flat-square&logo=laravel&logoColor=white)
+![Laravel 12](https://img.shields.io/badge/Laravel-12.78-FF2D20?style=flat-square&logo=laravel&logoColor=white)
 ![PHP 8.3](https://img.shields.io/badge/PHP-8.3-777BB4?style=flat-square&logo=php&logoColor=white)
 ![MariaDB 10.11](https://img.shields.io/badge/MariaDB-10.11-003545?style=flat-square&logo=mariadb&logoColor=white)
 ![Power BI](https://img.shields.io/badge/Power%20BI-Desktop-F2C811?style=flat-square&logo=powerbi&logoColor=black)
-![Tests](https://img.shields.io/badge/Pruebas-177%20aprobadas-2E7D32?style=flat-square)
+![Tests](https://img.shields.io/badge/Pruebas-198%20aprobadas-2E7D32?style=flat-square)
 
 Prototipo funcional de **Sistema de Información Gerencial (SIG)** desarrollado en la **Universidad Nacional de Huancavelica (UNH) — E. P. Ingeniería de Sistemas** para el seguimiento de la cartera de proyectos del área de **Gestión de Proyectos del Gobierno Digital** de **Electrocentro S. A.** (10 proyectos estratégicos del PGD 2023–2026 por **S/ 8,623,550.00**, alineados a 6 Objetivos de Gobierno Digital `OGD 01`–`OGD 06`).
 
@@ -95,7 +95,7 @@ Cada usuario autenticado puede cambiar su propia contraseña desde **Mi clave** 
 | `scripts/arrancar.ps1` | Inicia MariaDB 10.11 (`:3307`) y el servidor web Laravel (`:8000`). |
 | `scripts/iniciar_mariadb.ps1` / `detener_mariadb.ps1` | Control independiente del servicio MariaDB 10.11. |
 | `scripts/respaldo_db.ps1` / `restaurar_db.ps1` | Respaldo lógico completo y restauración verificada sobre esquemas descartables con privilegios mínimos (`scripts/ajustar_permisos.php`). |
-| `scripts/probar.ps1` | Ejecuta la batería completa de pruebas automatizadas (**177 pruebas aprobadas** sobre esquemas aislados `_test`). |
+| `scripts/probar.ps1` | Ejecuta la batería completa de pruebas automatizadas (**198 pruebas aprobadas** sobre esquemas aislados `_test`). |
 
 ---
 

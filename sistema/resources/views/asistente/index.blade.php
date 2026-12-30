@@ -155,7 +155,7 @@
                 <div class="flex items-end gap-2 rounded-2xl border border-slate-300 bg-white pl-3.5 pr-1.5 py-1.5 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-600/20 transition-colors">
                     <textarea id="pregunta" name="pregunta" rows="1" required
                               minlength="{{ config('rag.pregunta_min') }}" maxlength="{{ config('rag.pregunta_max') }}"
-                              placeholder="Escriba su pregunta… por ejemplo: ¿Qué proyectos presentan retraso?"
+                              placeholder="¿Qué proyectos presentan retraso?"
                               class="flex-1 resize-none border-0 bg-transparent p-0 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-0 max-h-40"></textarea>
                     <button type="submit" data-chat-enviar class="shrink-0 w-9 h-9 rounded-xl bg-brand-800 text-white flex items-center justify-center hover:bg-brand-900 active:bg-brand-950 disabled:opacity-50 disabled:cursor-not-allowed transition-colors" aria-label="Enviar pregunta">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 12h14M13 6l6 6-6 6"/></svg>

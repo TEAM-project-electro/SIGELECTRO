@@ -18,7 +18,7 @@ flowchart TD
         PowerBI["Microsoft Power BI Desktop (Conexión CSV / MySQL)"]
     end
 
-    subgraph Aplicacion["Capa de Negocio y Control (Laravel 12.71.0 / PHP 8.3)"]
+    subgraph Aplicacion["Capa de Negocio y Control (Laravel 12.78.0 / PHP 8.3)"]
         Routes["Enrutador Seguro y Rate Limiter (Max 5 login/min)"]
         Policies["Políticas de Autorización (Admin, Resp, Consulta)"]
         Controllers["Controladores Web y API JSON"]
