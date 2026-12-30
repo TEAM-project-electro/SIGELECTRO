@@ -242,6 +242,25 @@ Cumpliendo con la **Decisión 5** del contrato maestro, el sistema aplica el pri
 | `sig_etl` | `127.0.0.1` | `dw_seguimiento_gd` | `SELECT, INSERT, UPDATE, DELETE, EXECUTE` | Ejecución del procedimiento `sp_etl_cargar`. |
 | `bi_lector` | `127.0.0.1` | `dw_seguimiento_gd` | `SELECT` en vistas y dimensiones | Conector de lectura para Power BI y Excel. |
 
+### Conexión con Odoo 16 por API
+
+SIGELECTRO lee Odoo con su API externa JSON-RPC (`/jsonrpc`). `ClienteOdoo` solo ofrece lecturas; `SincronizadorOdooService` compara y `ImportadorOdooService` guarda, igual que con el CSV.
+
+1. En Odoo, cree un usuario para la integración con el permiso **Compras / Usuario**. Odoo no trae un permiso de solo lectura para Compras: la garantía de no escribir está en el código de SIGELECTRO.
+2. Ingrese a Odoo con ese usuario y abra **Preferencias → Seguridad de la cuenta → Nueva clave API**. Copie la clave: Odoo no la vuelve a mostrar.
+3. En `sistema/.env`, agregue o complete:
+
+```dotenv
+ODOO_URL=http://localhost:8069
+ODOO_BASE=sigelectro_odoo
+ODOO_USUARIO=usuario_de_odoo
+ODOO_CLAVE_API=
+```
+
+4. Ejecute `php artisan config:clear` y pulse **Probar conexión** en la pantalla Compras de Odoo.
+
+La clave equivale a una contraseña: no se versiona ni se muestra en pantalla. Sin cifrar (`http`) solo se acepta en la misma computadora o en la red local; un Odoo en internet debe usar `https`. En Render, las cuatro variables se completan en el panel del servicio, y ese Odoo debe ser accesible desde internet. La API JSON-RPC existe en Odoo 16, y Odoo anunció su retiro en la versión 22.
+
 ---
 
 ## 6. Procedimiento de Respaldo y Recuperación ante Desastres

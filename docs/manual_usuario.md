@@ -143,6 +143,14 @@ El administrador posee privilegios gerenciales ampliados para la gobernanza del 
    - Desde el Tablero Gerencial o mediante el comando de consola `php artisan etl:cargar`, el administrador puede refrescar las tablas dimensionales.
    - El panel muestra la fecha del último refresco, la cantidad de filas cargadas y el tiempo de respuesta.
 
+4. **Compras de Odoo (`/abastecimiento/importar`):**
+   - Se abre desde **Proyectos → Compras de Odoo**, o desde la pestaña Compras de un proyecto.
+   - **Sincronizar con Odoo** lee las órdenes confirmadas y muestra cuáles son nuevas, cuáles cambiaron y cuáles hay que corregir. Nada se guarda hasta pulsar **Guardar**.
+   - Cada compra se une a su proyecto por el código `PROYGD-005`, escrito en Odoo en la descripción de la línea, en el documento de origen o en la referencia del proveedor. Si falta, la línea se aparta con el aviso y las demás sí se pueden guardar.
+   - Una orden cancelada o borrada en Odoo se avisa, pero no se borra del SIG. Un importe en otra moneda no se guarda, porque el SIG trabaja en soles.
+   - **Probar conexión** indica qué falla: Odoo apagado, clave incorrecta, base inexistente o falta de permiso.
+   - Si Odoo no responde, la carga por CSV sigue disponible en **Respaldo**.
+
 ---
 
 ## 4. Interpretación Correcta de los KPIs Gerenciales

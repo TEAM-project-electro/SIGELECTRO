@@ -178,6 +178,8 @@ class AsistenteRagTest extends TestCase
 
     public function test_el_asistente_ve_las_compras_importadas_de_odoo(): void
     {
+        // No depende de lo que dejen otras pruebas.
+        app(\App\Services\ImportadorOdooService::class)->confirmarDesdeCsv(file_get_contents(base_path('../docs/odoo/odoo_sigelectro_p00001.csv')), 1);
         $compra = \Illuminate\Support\Facades\DB::table('abastecimiento_compra')->orderByDesc('fecha_orden')->orderByDesc('id_abastecimiento')->first();
         $this->assertNotNull($compra);
         $fragmento = collect(app(\App\Services\Rag\RagContextoCartera::class)->fragmentos(Responsable::findOrFail(4)))

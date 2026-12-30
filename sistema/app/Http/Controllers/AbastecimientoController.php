@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\OdooException;
 use App\Models\AbastecimientoCompra;
 use App\Models\Proyecto;
+use App\Services\ClienteOdoo;
 use App\Services\ImportadorOdooService;
+use App\Services\SincronizadorOdooService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,8 +16,71 @@ use Illuminate\View\View;
 
 class AbastecimientoController extends Controller
 {
-    public function __construct(private readonly ImportadorOdooService $importador)
+    public function __construct(
+        private readonly ImportadorOdooService $importador,
+        private readonly SincronizadorOdooService $sincronizador,
+        private readonly ClienteOdoo $odoo,
+    ) {
+    }
+
+    /** Comprueba la conexión sin traer ni guardar compras. */
+    public function probar(Request $request): RedirectResponse
     {
+        Gate::authorize('import', AbastecimientoCompra::class);
+        $destino = redirect()->route('abastecimiento.importar', array_filter(['proyecto' => $request->integer('id_proyecto')]));
+        try {
+            $prueba = $this->odoo->probar();
+        } catch (OdooException $e) {
+            return $destino->withErrors(['odoo' => $e->getMessage()]);
+        }
+
+        return $destino->with('success', "Conexión correcta con Odoo {$prueba['version']}: {$prueba['lineas']} líneas de compra confirmadas.");
+    }
+
+    /** Lee Odoo y muestra qué cambiaría; no guarda nada. */
+    public function sincronizar(Request $request): View|RedirectResponse
+    {
+        Gate::authorize('import', AbastecimientoCompra::class);
+        $idProyecto = $request->integer('id_proyecto');
+        try {
+            return $this->pantalla($idProyecto, ['odoo' => $this->sincronizador->previsualizar()]);
+        } catch (OdooException $e) {
+            return redirect()->route('abastecimiento.importar', array_filter(['proyecto' => $idProyecto]))->withErrors(['odoo' => $e->getMessage()]);
+        }
+    }
+
+    public function confirmarSincronizacion(Request $request): View|RedirectResponse
+    {
+        Gate::authorize('import', AbastecimientoCompra::class);
+        $datos = $request->validate(['huella' => ['required', 'string', 'size:64'], 'id_proyecto' => ['nullable', 'integer']]);
+        $idProyecto = (int) ($datos['id_proyecto'] ?? 0);
+        $volver = redirect()->route('abastecimiento.importar', array_filter(['proyecto' => $idProyecto]));
+        try {
+            $resumen = $this->sincronizador->confirmar($datos['huella'], (int) Auth::id(), (string) Auth::user()->usuario);
+            if ($resumen === null) {
+                return $this->pantalla($idProyecto, ['odoo' => $this->sincronizador->previsualizar(), 'cambioEnOdoo' => true]);
+            }
+        } catch (OdooException $e) {
+            return $volver->withErrors(['odoo' => $e->getMessage()]);
+        }
+
+        return $volver->with('success', "Compras sincronizadas con Odoo: {$resumen['insertadas']} nuevas y {$resumen['actualizadas']} actualizadas.");
+    }
+
+    /** @param array<string, mixed> $datos */
+    private function pantalla(int $idProyecto, array $datos = []): View
+    {
+        return view('abastecimiento.importar', $datos + [
+            'proyecto' => $idProyecto ? Proyecto::find($idProyecto) : null,
+            'configurado' => $this->odoo->configurado(),
+            'ultima' => $this->sincronizador->ultima(),
+            'compras' => AbastecimientoCompra::with('proyecto')->orderByDesc('fecha_orden')->orderBy('orden_compra')->get(),
+            'odoo' => null,
+            'cambioEnOdoo' => false,
+            'previsualizacion' => null,
+            'contenidoCsvB64' => null,
+            'archivoNombre' => null,
+        ]);
     }
 
     public function descargarPlantilla(): \Symfony\Component\HttpFoundation\StreamedResponse
@@ -56,15 +122,7 @@ class AbastecimientoController extends Controller
     {
         Gate::authorize('import', AbastecimientoCompra::class);
 
-        $idProyecto = $request->integer('proyecto');
-        $proyecto = $idProyecto ? Proyecto::find($idProyecto) : null;
-
-        return view('abastecimiento.importar', [
-            'proyecto' => $proyecto,
-            'previsualizacion' => null,
-            'contenidoCsvB64' => null,
-            'archivoNombre' => null,
-        ]);
+        return $this->pantalla($request->integer('proyecto'));
     }
 
     public function previsualizar(Request $request): View
@@ -80,11 +138,7 @@ class AbastecimientoController extends Controller
         $contenido = (string) file_get_contents($archivo->getRealPath());
         $previsualizacion = $this->importador->previsualizarDesdeCsv($contenido);
 
-        $idProyecto = $request->integer('id_proyecto');
-        $proyecto = $idProyecto ? Proyecto::find($idProyecto) : null;
-
-        return view('abastecimiento.importar', [
-            'proyecto' => $proyecto,
+        return $this->pantalla($request->integer('id_proyecto'), [
             'previsualizacion' => $previsualizacion,
             'contenidoCsvB64' => base64_encode($contenido),
             'archivoNombre' => $archivo->getClientOriginalName(),

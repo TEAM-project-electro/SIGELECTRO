@@ -7,6 +7,9 @@
     <span>{{ $metricas['total_proyectos'] }} {{ $metricas['total_proyectos'] == 1 ? 'proyecto' : 'proyectos' }} por <strong class="font-semibold text-slate-900 tabular-nums">S/ {{ number_format($metricas['monto_total'], 2) }}</strong></span>
     @if($metricas['con_retraso'] > 0)<x-badge variant="danger" icon="clock-alert">{{ $metricas['con_retraso'] }} con retraso</x-badge>@endif
     <x-slot:acciones>
+        @can('import', App\Models\AbastecimientoCompra::class)
+            <a href="{{ route('abastecimiento.importar') }}" class="sig-btn-secondary h-10 px-4 text-sm"><x-icon name="shopping-cart" class="w-4 h-4" />Compras de Odoo</a>
+        @endcan
         @can('create', App\Models\Proyecto::class)
             <a href="{{ route('proyectos.create') }}" data-ventana="Nuevo proyecto" class="sig-btn-primary h-10 px-4 text-sm"><x-icon name="plus" class="w-4 h-4" />Nuevo proyecto</a>
         @endcan

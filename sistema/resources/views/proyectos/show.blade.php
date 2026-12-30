@@ -279,10 +279,10 @@
         <div class="px-5 py-3.5 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
             <div>
                 <h2 class="text-base font-bold text-slate-900">Compras y recepciones</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Abastecimiento vinculado desde Odoo (no altera los indicadores presupuestales del SIG).{{ $proyecto->compras->contains(fn ($c) => str_starts_with((string) $c->archivo_origen, 'DEMO_')) ? ' Incluye una compra de ejemplo de la base de prueba de Odoo.' : '' }}</p>
+                <p class="text-xs text-slate-500 mt-0.5">Abastecimiento vinculado desde Odoo (no altera los indicadores presupuestales del SIG).</p>
             </div>
             @can('import', \App\Models\AbastecimientoCompra::class)
-                <a href="{{ route('abastecimiento.importar', ['proyecto' => $proyecto->id_proyecto]) }}" class="sig-btn-primary"><x-icon name="upload" class="w-4 h-4" />Importar CSV Odoo</a>
+                <a href="{{ route('abastecimiento.importar', ['proyecto' => $proyecto->id_proyecto]) }}" class="sig-btn-primary"><x-icon name="rotate-cw" class="w-4 h-4" />Sincronizar con Odoo</a>
             @endcan
         </div>
         <div class="overflow-x-auto">
