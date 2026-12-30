@@ -44,7 +44,13 @@ export BI_DB_PASSWORD="$(gen_pass)"
 php /var/www/html/docker/bootstrap_nube.php --init-db
 
 echo "=== [3/6] Escribiendo configuración de entorno de producción ==="
-APP_KEY_FINAL="${APP_KEY:-base64:$(php -r 'echo base64_encode(random_bytes(32));')}"
+APP_KEY_FINAL="$(php -r '
+$k = trim((string) getenv("APP_KEY"));
+if (str_starts_with($k, "APP_KEY=")) { $k = trim(substr($k, 8)); }
+$ok = str_starts_with($k, "base64:") && strlen(base64_decode(substr($k, 7), true) ?: "") === 32;
+echo $ok ? $k : "base64:" . base64_encode(random_bytes(32));
+')"
+export APP_KEY="${APP_KEY_FINAL}"
 cat > /var/www/html/sistema/.env <<EOF
 APP_NAME="SIG Electrocentro"
 APP_ENV=${APP_ENV:-production}
